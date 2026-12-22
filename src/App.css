@@ -1018,3 +1018,193 @@ html {
     padding: 16px;
   }
 }
+
+
+/* =========================================
+   APX JOBS - SPIDER-MAN WEB THEME
+   Colors + CSS web pattern only. Layout unchanged.
+========================================= */
+
+:root {
+  --spidey-red: #e62429;
+  --spidey-blue: #0756a8;
+  --spidey-blue-deep: #071a33;
+  --spidey-black: #080d16;
+  --spidey-panel: #101b2b;
+  --spidey-line: rgba(75, 156, 255, 0.22);
+  --spidey-white: #f4f7fb;
+}
+
+body {
+  color: var(--spidey-white);
+  background: var(--spidey-black);
+}
+
+.navbar {
+  background: #080d16;
+  border-bottom: 1px solid rgba(230, 36, 41, 0.45);
+}
+
+.logo { color: #fff; }
+.logo span, .navlinks a:hover, .navlinks a.active { color: var(--spidey-red); }
+.navlinks a { color: #d8e4f3; }
+.navlinks button,
+.searchbox button,
+.job-card button,
+.course-card button,
+.feature button,
+.submit-enroll {
+  background: var(--spidey-red);
+  color: #fff;
+}
+.navlinks button:hover,
+.searchbox button:hover,
+.job-card button:hover,
+.course-card button:hover,
+.feature button:hover,
+.submit-enroll:hover {
+  background: var(--spidey-blue);
+}
+.navlinks .login {
+  color: #fff;
+  background: var(--spidey-blue);
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #081426;
+  background-image:
+    repeating-radial-gradient(circle at 50% 0%, transparent 0 34px, rgba(77, 157, 255, .13) 35px 36px, transparent 37px 66px),
+    repeating-conic-gradient(from 0deg at 50% 0%, transparent 0deg 14deg, rgba(77, 157, 255, .12) 14.4deg 14.8deg, transparent 15.2deg 30deg),
+    linear-gradient(135deg, #07101e, #0a2344 58%, #111827);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 15%, rgba(4, 8, 15, .55) 100%);
+}
+.hero h1, .section-title h2 { color: #fff; }
+.hero h1 span, .tagline { color: #ff4248; }
+.subtitle, .popular, .section-title > p:not(.tagline) { color: #c3d2e5; }
+
+.searchbox {
+  background: rgba(8, 18, 33, .92);
+  border: 1px solid rgba(89, 164, 255, .45);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .28);
+}
+.searchbox input { color: #fff; }
+.searchbox input::placeholder { color: #9fb1c8; }
+
+.jobs-section, .features {
+  background-color: #0b1422;
+  background-image:
+    repeating-radial-gradient(circle at 100% 0%, transparent 0 42px, rgba(75, 156, 255, .08) 43px 44px, transparent 45px 82px);
+}
+.courses-section { background: #080d16; }
+.job-card, .course-card, .feature {
+  color: #f4f7fb;
+  background: linear-gradient(145deg, #14243a, #0d1727);
+  border: 1px solid rgba(82, 151, 235, .32);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+}
+.job-card:hover, .course-card:hover {
+  border-color: rgba(230, 36, 41, .8);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .35), 0 0 18px rgba(230, 36, 41, .12);
+}
+.course-category {
+  color: #fff;
+  background: rgba(7, 86, 168, .55);
+  border: 1px solid rgba(104, 174, 255, .35);
+}
+.job-card h3, .course-card h3, .feature h3, .course-price { color: #fff; }
+.job-company, .job-details p, .course-card > p:not(.installment),
+.installment, .feature p { color: #b8c8dc; }
+.job-details { border-color: rgba(160, 190, 225, .2); }
+.feature h2 { color: #ff4248; }
+
+.closing-section {
+  background-color: #07101e;
+  background-image:
+    repeating-radial-gradient(circle at 50% 100%, transparent 0 34px, rgba(75, 156, 255, .13) 35px 36px, transparent 37px 66px),
+    repeating-conic-gradient(from 180deg at 50% 100%, transparent 0deg 14deg, rgba(75, 156, 255, .1) 14.4deg 14.8deg, transparent 15.2deg 30deg);
+  border-top: 1px solid rgba(230, 36, 41, .45);
+}
+.closing-section .tagline { color: #ff7478; }
+.closing-section button { background: var(--spidey-red); color: #fff; }
+.closing-section button:hover { background: var(--spidey-blue); }
+
+.enroll-modal {
+  color: #f4f7fb;
+  background: #101b2b;
+  border: 1px solid rgba(75, 156, 255, .4);
+}
+.enroll-modal h2, .enroll-modal form label { color: #fff; }
+.modal-course { color: #ff6267; }
+.close-modal { color: #fff; background: #24364d; }
+.fee-box { color: #fff; background: #142b49; }
+.fee-box p { color: #c5d4e6; }
+.enroll-modal form label input:not([type="checkbox"]) {
+  color: #fff;
+  background: #091321;
+  border-color: #38516f;
+}
+.enroll-modal form label input::placeholder { color: #9aacc2; }
+.enroll-modal form label input:focus { border-color: #ff4248; }
+.demo-note { color: #9fb1c8; }
+
+footer {
+  color: #d8e4f3;
+  background: #060a12;
+  border-top: 1px solid rgba(75, 156, 255, .25);
+}
+footer h2 { color: #fff; }
+footer p { color: #9fb1c8; }
+
+.back-to-top {
+  background: var(--spidey-red);
+  box-shadow: 0 5px 20px rgba(230, 36, 41, .28);
+}
+.back-to-top:hover { background: var(--spidey-blue); }
+
+/* Admin dashboard receives the same red / blue / dark palette. */
+.admin-page { color: #f4f7fb; background: #080d16; }
+.admin-header { background: #050a12; border-bottom: 1px solid rgba(230, 36, 41, .5); }
+.admin-header-actions button,
+.admin-login-card button { background: var(--spidey-blue); }
+.admin-header-actions button:last-child { background: var(--spidey-red); }
+.admin-content > h2 { color: #fff; }
+.admin-stat-card, .admin-table-section, .admin-login-card {
+  color: #f4f7fb;
+  background: #101b2b;
+  border: 1px solid rgba(75, 156, 255, .3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+}
+.admin-stat-card p, .admin-table td, .admin-login-card p { color: #b8c8dc; }
+.admin-stat-card h2, .admin-login-card h1 { color: #ff4248; }
+.admin-table-section h2, .admin-login-card h2, .admin-login-card label { color: #fff; }
+.admin-search, .admin-login-card input {
+  color: #fff;
+  background: #091321;
+  border-color: #38516f;
+}
+.admin-search::placeholder, .admin-login-card input::placeholder { color: #9aacc2; }
+.admin-search:focus { border-color: #ff4248; }
+.admin-table th { color: #fff; background: #142b49; }
+.admin-table td { border-color: rgba(160, 190, 225, .18); }
+.admin-table tr:hover td { background: #172941; }
+.admin-loading, .admin-login-page {
+  background-color: #07101e;
+  background-image:
+    repeating-radial-gradient(circle at 50% 0%, transparent 0 34px, rgba(75, 156, 255, .11) 35px 36px, transparent 37px 66px),
+    repeating-conic-gradient(from 0deg at 50% 0%, transparent 0deg 14deg, rgba(75, 156, 255, .1) 14.4deg 14.8deg, transparent 15.2deg 30deg);
+}
+.admin-error { color: #fecaca; background: rgba(185, 28, 28, .22); border: 1px solid rgba(248, 113, 113, .35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .job-card, .course-card, button { transition: none; }
+}
