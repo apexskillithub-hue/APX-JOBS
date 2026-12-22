@@ -575,7 +575,7 @@ function App() {
   }
 
   async function loadAdmin() {
-    const [c, co, j, a, e, jobData, companyData] = await Promise.all([
+    const results = await Promise.all([
       supabase.from('candidate_profiles').select('*', { count: 'exact', head: true }),
       supabase.from('company_profiles').select('*', { count: 'exact', head: true }),
       supabase.from('jobs').select('*', { count: 'exact', head: true }),
@@ -584,12 +584,18 @@ function App() {
       supabase.from('jobs').select('*').order('created_at', { ascending: false }),
       supabase.from('company_profiles').select('*').order('created_at', { ascending: false })
     ])
+    const [c, co, j, a, e, jobData, companyData] = results
+    const failed = results.find(result => result.error)
+    if (failed) {
+      notice(`Admin dashboard data load failed: ${failed.error.message}`, true)
+      return
+    }
 
     setAdminStats({
-      candidates: c.count || 0,
-      companies: co.count || 0,
-      jobs: j.count || 0,
-      applications: a.count || 0
+      candidates: c.count ?? 0,
+      companies: co.count ?? 0,
+      jobs: j.count ?? 0,
+      applications: a.count ?? 0
     })
     setEnquiries(e.data || [])
     setAllJobs(jobData.data || [])
@@ -761,27 +767,47 @@ function App() {
     ))
   }
 
-  function downloadCSV() {
+  function downloadExcel() {
+    const escapeXml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
+    })[char])
     const rows = [
-      ['Name', 'Mobile', 'Email', 'Program', 'Qualification', 'Status', 'Date'],
+      ['APX WORKS — Student & Service Enquiries'],
+      [`Generated: ${new Date().toLocaleString('en-IN')}`],
+      [`Total enquiries: ${enquiries.length}`],
+      [],
+      ['Name', 'Mobile', 'Email', 'Course / Service', 'Qualification / Organization', 'Status', 'Submitted Date'],
       ...enquiries.map(e => [
         e.full_name, e.mobile, e.email, e.program_name,
-        e.qualification, e.status, e.created_at
+        e.qualification, e.status,
+        e.created_at ? new Date(e.created_at).toLocaleString('en-IN') : ''
       ])
     ]
-
-    const csv = rows.map(row =>
-      row.map(v => `"${String(v ?? '').replaceAll('"', '""')}"`).join(',')
-    ).join('\n')
-
-    const url = URL.createObjectURL(new Blob([csv], {
-      type: 'text/csv;charset=utf-8;'
-    }))
+    const xmlRows = rows.map(row =>
+      `<Row>${row.map(value =>
+        `<Cell><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
+      ).join('')}</Row>`
+    ).join('')
+    const workbook = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Worksheet ss:Name="Enquiries"><Table>${xmlRows}</Table>
+ <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+  <FreezePanes/><FrozenNoSplit/><SplitHorizontal>5</SplitHorizontal><TopRowBottomPane>5</TopRowBottomPane>
+ </WorksheetOptions></Worksheet>
+</Workbook>`
+    const blob = new Blob(['\\uFEFF', workbook], { type: 'application/vnd.ms-excel;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'APX-WORKS-Enquiries.csv'
+    a.download = 'APX-WORKS-Enquiries.xls'
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(url)
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   const filteredJobs = jobs.filter(j =>
@@ -1113,8 +1139,8 @@ function App() {
         </div>
         <div className="apx-card">
           <h3>Course, Internship, Workshop & Business Enquiries</h3>
-          <button className="apx-btn" onClick={downloadCSV}>Download Enquiries CSV</button>
-          <button className="apx-btn2" onClick={loadAdmin}>Refresh</button>
+          <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
+          <button className="apx-btn2" onClick={loadAdmin}>Refresh Dashboard</button>
           <div className="apx-tablewrap">
             <table className="apx-table">
               <thead><tr>{['Name', 'Mobile', 'Email', 'Enquiry', 'Qualification', 'Status', 'Update'].map(x => <th key={x}>{x}</th>)}</tr></thead>
