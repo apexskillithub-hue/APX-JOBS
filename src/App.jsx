@@ -660,7 +660,6 @@ function App() {
         <div className="apx-logo">APX JOBS</div>
         <div>
           <button onClick={() => setPage('home')}>Home</button>
-          <button onClick={() => { setPage('jobs'); loadJobs() }}>Find Jobs</button>
           <button onClick={() => setPage('services')}>Our Services</button>
           <button onClick={() => setPage('courses')}>Courses</button>
           {session ? <>
@@ -842,7 +841,6 @@ function App() {
           {!savedJobs.length && <p className="apx-muted">Saved jobs levu.</p>}
         </div>
         {Notifications()}
-        <button className="apx-btn" onClick={() => setPage('jobs')}>Browse Jobs</button>
       </section>
     )
   }
@@ -1041,12 +1039,12 @@ function App() {
               <span>Learning • Careers • New Opportunities</span>
             </div>
             <p className="apx-hero-tag">APX WORKS | CAREERS, TRAINING & HIRING PLATFORM</p>
-            <h1>Build Skills. Find Jobs. Grow Careers.</h1>
+            <h1>Build Skills. Grow Careers.</h1>
             <p>
               APX WORKS brings together IT and Non-IT training, college internships,
-              workshops, recruitment, company empanelment and job opportunities through APX JOBS.
+              workshops, recruitment and company empanelment through APX JOBS.
             </p>
-            <button className="apx-btn" onClick={() => setPage('jobs')}>Explore Jobs</button>
+            <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Send Enquiry</button>
             <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
           </section>
 
@@ -1058,7 +1056,6 @@ function App() {
               <div className="apx-card"><h3>College Workshops</h3><p>Technology workshops, career guidance and interview preparation.</p><button className="apx-btn" onClick={() => setPage('college')}>Explore Workshops</button></div>
               <div className="apx-card"><h3>Job Placements</h3><p>Candidate preparation, recruitment coordination and placement assistance.</p><button className="apx-btn" onClick={() => setPage('services')}>Learn More</button></div>
               <div className="apx-card"><h3>Company Empanelment</h3><p>Partner with APX WORKS for hiring and recruitment services.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'Company Empanelment' }); setPage('enquiry') }}>Partner With Us</button></div>
-              <div className="apx-card"><h3>Find Jobs</h3><p>Explore active IT and Non-IT job openings.</p><button className="apx-btn" onClick={() => setPage('jobs')}>Find Jobs</button></div>
             </div>
           </section>
 
@@ -1066,10 +1063,6 @@ function App() {
           <section className="apx-section"><h2>College Internships & Workshops</h2>{CollegeCards()}</section>
           <section className="apx-section"><h2>Recruitment & Corporate Services</h2>{HiringCards()}</section>
 
-          <section className="apx-section apx-card">
-            <h2>For Recruiters</h2><p>Manage applicants and hiring activities for assigned companies.</p>
-            <p className="apx-muted">Recruiter access is provided by an authorized company/admin.</p>
-          </section>
           <section className="apx-section apx-card">
             <h2>About APX WORKS</h2>
             <p>APX WORKS supports students, job seekers, colleges and companies through skill development, internships, workshops and recruitment services. APX JOBS is the online careers and hiring platform of APX WORKS.</p>
@@ -1081,7 +1074,6 @@ function App() {
           </section>
         </>}
 
-        {page === 'jobs' && JobList()}
 
         {page === 'courses' && <section className="apx-section"><h2>APX WORKS Training Programs</h2><p>IT and Non-IT skill development programs.</p>{CourseCards()}</section>}
 
