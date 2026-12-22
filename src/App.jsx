@@ -268,52 +268,31 @@ function App() {
   }, [session])
 
   async function identifyUser(user) {
-    if (user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-      const { data } = await supabase.from('app_admins')
-        .select('user_id').eq('user_id', user.id).maybeSingle()
-
-      if (data) {
-        setRole('admin')
-        setPage('admin')
-        loadAdmin()
-        return
-      }
-    }
-
-    const { data: recruiter } = await supabase.from('recruiter_profiles')
-      .select('*').eq('user_id', user.id).eq('is_active', true).maybeSingle()
-
-    if (recruiter) {
-      setRole('recruiter')
-      setPage('recruiter')
-      await loadRecruiter(recruiter)
+    const isAdminEmail = user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+    if (!isAdminEmail) {
+      await supabase.auth.signOut()
+      setSession(null)
+      setRole('')
+      setPage('home')
+      notice('APX JOBS lo Admin account maatrame login avvagaladu. Enquiry form use cheyyandi.', true)
       return
     }
 
-    const { data: candidateData } = await supabase.from('candidate_profiles')
-      .select('*').eq('user_id', user.id).maybeSingle()
+    const { data, error } = await supabase.from('app_admins')
+      .select('user_id').eq('user_id', user.id).maybeSingle()
 
-    if (candidateData) {
-      setRole('candidate')
-      setPage('candidate')
-      setCandidate(candidateData)
-      await loadCandidate(user.id)
+    if (error || !data) {
+      await supabase.auth.signOut()
+      setSession(null)
+      setRole('')
+      setPage('home')
+      notice('Mee account ki Admin access ledu. APX WORKS administrator ni contact cheyyandi.', true)
       return
     }
 
-    const { data: companyData } = await supabase.from('company_profiles')
-      .select('*').eq('user_id', user.id).maybeSingle()
-
-    if (companyData) {
-      setRole('company')
-      setPage('company')
-      setCompany(companyData)
-      await loadCompany(user.id)
-      return
-    }
-
-    setRole(user.user_metadata?.role || 'candidate')
-    setPage('profile-setup')
+    setRole('admin')
+    setPage('admin')
+    loadAdmin()
   }
 
   async function register(e) {
@@ -689,7 +668,7 @@ function App() {
             <button onClick={logout}>Logout</button>
           </> : (
             <button onClick={() => { setPage('auth'); setAuthMode('login') }}>
-              Login / Register
+              Admin Login
             </button>
           )}
         </div>
@@ -783,27 +762,14 @@ function App() {
   function AuthPage() {
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>{authMode === 'login' ? 'Login to APX JOBS' : 'Create APX JOBS Account'}</h2>
-        <button className="apx-btn2" onClick={() => setAuthMode('login')}>Login</button>
-        <button className="apx-btn2" onClick={() => setAuthMode('register')}>Register</button>
+        <h2>APX JOBS Admin Login</h2>
+        <p className="apx-muted">Authorized APX WORKS administrators only.</p>
         {Notice()}
-        <form onSubmit={authMode === 'login' ? login : register}>
-          {authMode === 'register' && <>
-            <label className="apx-label">Account Type
-              <select className="apx-input" value={authRole} onChange={e => setAuthRole(e.target.value)}>
-                <option value="candidate">Candidate</option>
-                <option value="company">Company</option>
-              </select>
-            </label>
-            <Field label="Full Name / Contact Person" value={name} onChange={setName} required />
-            {authRole === 'company' && <Field label="Company Name" value={companyName} onChange={setCompanyName} required />}
-            <Field label="Mobile" value={mobile} onChange={setMobile} required />
-          </>}
-          <Field label="Email" value={email} onChange={setEmail} type="email" required />
+        <form onSubmit={login}>
+          <Field label="Admin Email" value={email} onChange={setEmail} type="email" required />
           <Field label="Password" value={password} onChange={setPassword} type="password" required />
-          <button className="apx-btn">{authMode === 'login' ? 'Login' : 'Create Account'}</button>
+          <button className="apx-btn">Admin Login</button>
         </form>
-        <p className="apx-muted">Recruiter accounts are created by an authorized company/admin. Public recruiter registration is disabled.</p>
       </div>
     )
   }
@@ -1100,14 +1066,6 @@ function App() {
           <section className="apx-section"><h2>College Internships & Workshops</h2>{CollegeCards()}</section>
           <section className="apx-section"><h2>Recruitment & Corporate Services</h2>{HiringCards()}</section>
 
-          <section className="apx-section apx-card">
-            <h2>For Candidates</h2><p>Create your profile, save jobs, apply for openings and track application status.</p>
-            <button className="apx-btn" onClick={() => { setAuthRole('candidate'); setAuthMode('register'); setPage('auth') }}>Candidate Register</button>
-          </section>
-          <section className="apx-section apx-card">
-            <h2>For Companies</h2><p>Register your company, publish job openings and connect with candidates.</p>
-            <button className="apx-btn" onClick={() => { setAuthRole('company'); setAuthMode('register'); setPage('auth') }}>Company Register</button>
-          </section>
           <section className="apx-section apx-card">
             <h2>For Recruiters</h2><p>Manage applicants and hiring activities for assigned companies.</p>
             <p className="apx-muted">Recruiter access is provided by an authorized company/admin.</p>
