@@ -254,6 +254,45 @@ body{background:#fff!important;color:#172b45!important}
 }
 
 
+/* APX JOBS theme switching: system preference by default, manual override available */
+.apx-app{min-height:100vh;transition:background .25s ease,color .25s ease}
+@media(prefers-color-scheme:dark){
+  .apx-app[data-theme="system"]{background:#0b1220;color:#e8eef8}
+  .apx-app[data-theme="system"] .apx-nav,
+  .apx-app[data-theme="system"] .apx-footer{background:rgba(12,20,34,.97)!important;color:#d7e2f1!important;border-color:#26364d!important}
+  .apx-app[data-theme="system"] .apx-main{background:#0b1220!important;color:#e8eef8!important}
+  .apx-app[data-theme="system"] .apx-hero{background-color:#111f35!important;background-image:repeating-radial-gradient(circle at 50% 0%,transparent 0 35px,rgba(92,164,255,.16) 36px 37px,transparent 38px 68px),repeating-conic-gradient(from 0deg at 50% 0%,transparent 0deg 14deg,rgba(230,36,41,.14) 14.4deg 14.8deg,transparent 15.2deg 30deg),linear-gradient(135deg,#101b2d,#142b49 58%,#2a1824)!important;color:#f3f7ff!important;border-color:#314966!important}
+  .apx-app[data-theme="system"] .apx-card{background:#121e30!important;color:#e8eef8!important;border-color:#2b3c54!important;box-shadow:0 5px 20px rgba(0,0,0,.24)!important}
+  .apx-app[data-theme="system"] .apx-card h3,.apx-app[data-theme="system"] .apx-card b,.apx-app[data-theme="system"] .apx-section h2{color:#f3f7ff!important}
+  .apx-app[data-theme="system"] .apx-muted,.apx-app[data-theme="system"] .apx-empty{color:#a8b8cc!important}
+  .apx-app[data-theme="system"] .apx-weather{background:rgba(16,30,49,.9)!important;color:#dbeafe!important;border-color:#38516f!important}
+  .apx-app[data-theme="system"] .apx-input,.apx-app[data-theme="system"] select,.apx-app[data-theme="system"] textarea{background:#0c1728!important;color:#edf4ff!important;border-color:#3a506d!important}
+  .apx-app[data-theme="system"] .apx-label{color:#dce8f7!important}
+  .apx-app[data-theme="system"] .apx-table th{background:#1b2d45!important;color:#f3f7ff!important}
+  .apx-app[data-theme="system"] .apx-table td{color:#dce8f7!important;border-color:#2b3c54!important}
+  .apx-app[data-theme="system"] .apx-notice{background:#132c49!important;color:#b9dcff!important;border-color:#31577f!important}
+  .apx-app[data-theme="system"] .apx-error{background:#3b1d27!important;color:#ffc7cc!important;border-color:#71313d!important}
+  .apx-app[data-theme="system"] .apx-nav button{background:#15243a!important;color:#e5efff!important;border-color:#405775!important}
+  .apx-app[data-theme="system"] .apx-pill{background:#173456!important;color:#b9dcff!important;border-color:#31577f!important}
+}
+.apx-app[data-theme="dark"]{background:#0b1220;color:#e8eef8}
+.apx-app[data-theme="dark"] .apx-nav,.apx-app[data-theme="dark"] .apx-footer{background:rgba(12,20,34,.97)!important;color:#d7e2f1!important;border-color:#26364d!important}
+.apx-app[data-theme="dark"] .apx-main{background:#0b1220!important;color:#e8eef8!important}
+.apx-app[data-theme="dark"] .apx-hero{background-color:#111f35!important;background-image:repeating-radial-gradient(circle at 50% 0%,transparent 0 35px,rgba(92,164,255,.16) 36px 37px,transparent 38px 68px),repeating-conic-gradient(from 0deg at 50% 0%,transparent 0deg 14deg,rgba(230,36,41,.14) 14.4deg 14.8deg,transparent 15.2deg 30deg),linear-gradient(135deg,#101b2d,#142b49 58%,#2a1824)!important;color:#f3f7ff!important;border-color:#314966!important}
+.apx-app[data-theme="dark"] .apx-card{background:#121e30!important;color:#e8eef8!important;border-color:#2b3c54!important;box-shadow:0 5px 20px rgba(0,0,0,.24)!important}
+.apx-app[data-theme="dark"] .apx-card h3,.apx-app[data-theme="dark"] .apx-card b,.apx-app[data-theme="dark"] .apx-section h2{color:#f3f7ff!important}
+.apx-app[data-theme="dark"] .apx-muted,.apx-app[data-theme="dark"] .apx-empty{color:#a8b8cc!important}
+.apx-app[data-theme="dark"] .apx-weather{background:rgba(16,30,49,.9)!important;color:#dbeafe!important;border-color:#38516f!important}
+.apx-app[data-theme="dark"] .apx-input,.apx-app[data-theme="dark"] select,.apx-app[data-theme="dark"] textarea{background:#0c1728!important;color:#edf4ff!important;border-color:#3a506d!important}
+.apx-app[data-theme="dark"] .apx-label{color:#dce8f7!important}
+.apx-app[data-theme="dark"] .apx-table th{background:#1b2d45!important;color:#f3f7ff!important}
+.apx-app[data-theme="dark"] .apx-table td{color:#dce8f7!important;border-color:#2b3c54!important}
+.apx-app[data-theme="dark"] .apx-notice{background:#132c49!important;color:#b9dcff!important;border-color:#31577f!important}
+.apx-app[data-theme="dark"] .apx-error{background:#3b1d27!important;color:#ffc7cc!important;border-color:#71313d!important}
+.apx-app[data-theme="dark"] .apx-nav button{background:#15243a!important;color:#e5efff!important;border-color:#405775!important}
+.apx-app[data-theme="dark"] .apx-pill{background:#173456!important;color:#b9dcff!important;border-color:#31577f!important}
+.apx-app[data-theme="light"]{background:#fff;color:#172b45}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -274,6 +313,7 @@ function Field({ label, value, onChange, type = 'text', required = false, placeh
 
 function App() {
   const [page, setPage] = useState('home')
+  const [themeMode, setThemeMode] = useState('system')
   const [session, setSession] = useState(null)
   const [role, setRole] = useState('')
   const [loading, setLoading] = useState(true)
@@ -326,6 +366,10 @@ function App() {
   const [interview, setInterview] = useState({
     applicationId: '', scheduledAt: '', mode: 'online', meetingLink: '', location: ''
   })
+
+  function cycleTheme() {
+    setThemeMode(current => current === 'system' ? 'dark' : current === 'dark' ? 'light' : 'system')
+  }
 
   function notice(text, error = false) {
     setMessage(text)
@@ -757,6 +801,7 @@ function App() {
       <header className="apx-nav">
         <div className="apx-logo">APX JOBS</div>
         <div>
+          <button onClick={cycleTheme} aria-label="Change color theme">Theme: {themeMode === 'system' ? 'System' : themeMode === 'dark' ? 'Dark' : 'Light'}</button>
           <button onClick={() => setPage('home')}>Home</button>
           <button onClick={() => setPage('services')}>Our Services</button>
           <button onClick={() => setPage('courses')}>Courses</button>
@@ -1126,6 +1171,7 @@ function App() {
   return (
     <>
       <style>{css}</style>
+      <div className="apx-app" data-theme={themeMode}>
       {Header()}
 
       <main className="apx-main">
@@ -1216,6 +1262,7 @@ function App() {
         <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
         <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
       </footer>
+      </div>
     </>
   )
 }
