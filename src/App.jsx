@@ -156,6 +156,72 @@ a{color:#1a73e8}
   .apx-nav>div:last-child{display:flex;flex-wrap:wrap}
   .apx-section h2{font-size:23px}
 }
+
+/* APX JOBS — SPIDER-MAN THEME (applies to the live .apx-* interface) */
+:root{
+  --spider-red:#e62429;
+  --spider-blue:#0756a8;
+  --spider-deep:#071426;
+  --spider-panel:#101d30;
+  --spider-text:#f4f7fb;
+}
+body{background:#080d16;color:var(--spider-text)}
+.apx-nav{
+  background:rgba(8,13,22,.96);border-bottom:1px solid rgba(230,36,41,.55);
+  box-shadow:0 5px 22px rgba(0,0,0,.3)
+}
+.apx-logo,.apx-footer b{
+  background:linear-gradient(90deg,#ff4248,#fff 48%,#2d91ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.apx-nav button,.apx-btn,.apx-btn2{
+  background:var(--spider-red);color:#fff;border:1px solid rgba(255,255,255,.12)
+}
+.apx-nav button:hover,.apx-btn:hover,.apx-btn2:hover{background:var(--spider-blue);color:#fff}
+.apx-main{color:var(--spider-text)}
+.apx-hero{
+  color:#fff;border:1px solid rgba(67,151,255,.38);
+  background-color:#071426;
+  background-image:
+    repeating-radial-gradient(circle at 50% 0%,transparent 0 35px,rgba(91,169,255,.2) 36px 37px,transparent 38px 68px),
+    repeating-conic-gradient(from 0deg at 50% 0%,transparent 0deg 14deg,rgba(91,169,255,.16) 14.4deg 14.8deg,transparent 15.2deg 30deg),
+    linear-gradient(135deg,#080d16,#092b52 58%,#111827);
+  box-shadow:0 12px 38px rgba(0,0,0,.38)
+}
+.apx-hero:before,.apx-hero:after{background:radial-gradient(circle,rgba(230,36,41,.28),rgba(7,86,168,.08) 65%,transparent 70%);border-radius:0}
+.apx-hero-tag{color:#ff555b}
+.apx-weather{color:#e7f1ff;background:rgba(8,19,35,.82);border:1px solid rgba(90,166,255,.45)}
+.apx-section{
+  padding:4px 0;
+  background-image:repeating-radial-gradient(circle at 100% 0%,transparent 0 43px,rgba(77,156,255,.07) 44px 45px,transparent 46px 84px)
+}
+.apx-section h2{color:#fff}
+.apx-card{
+  color:#f4f7fb;background:linear-gradient(145deg,#14243a,#0d1727);
+  border:1px solid rgba(82,151,235,.35);
+  box-shadow:0 8px 24px rgba(0,0,0,.24)
+}
+.apx-card h3,.apx-card b{color:#fff}
+.apx-price{color:#ff555b}
+.apx-muted,.apx-empty{color:#bdcce0}
+.apx-pill{color:#fff;background:rgba(7,86,168,.58);border:1px solid rgba(104,174,255,.35)}
+.apx-input{
+  color:#fff;background:#081426;border:1px solid rgba(112,158,211,.45)
+}
+.apx-input::placeholder{color:#9fb1c8}
+.apx-label{color:#dce8f7}
+.apx-input:focus{border-color:#e62429;box-shadow:0 0 0 3px rgba(230,36,41,.18)}
+.apx-btn2{background:#0756a8}
+.apx-notice{background:rgba(7,86,168,.22);color:#b9dcff;border:1px solid rgba(77,156,255,.3)}
+.apx-error{background:rgba(230,36,41,.18);color:#ffb8bb;border-color:rgba(230,36,41,.4)}
+.apx-table th{background:#132943;color:#fff}
+.apx-table td{color:#dce8f7;border-bottom:1px solid rgba(160,190,225,.2)}
+.apx-table tr:hover td{background:rgba(7,86,168,.16)}
+.apx-footer{
+  color:#c3d2e5;background:#080d16;
+  border-top:1px solid rgba(230,36,41,.5)
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
