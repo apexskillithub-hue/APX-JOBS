@@ -1,0 +1,1175 @@
+
+import { useEffect, useState } from 'react'
+import { supabase } from './supabaseClient'
+
+const ADMIN_EMAIL = 'manjunadh@apxworks.onmicrosoft.com'
+
+const courses = [
+  { name: 'Java + AI', fee: 9999, duration: '2 Months Training + 1 Month Mock Interviews', category: 'IT' },
+  { name: 'Python & AI', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
+  { name: 'Full Stack Development', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
+  { name: 'Software Testing', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
+  { name: 'HR Training', fee: 9999, duration: '1 Month Online Training', category: 'Non-IT' },
+  { name: 'Non-IT Career Training', fee: 9999, duration: '3 Weeks Training', category: 'Non-IT' }
+]
+
+const collegeServices = [
+  { name: 'Full Stack Web Development Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'HTML, CSS, JavaScript, React, Node.js and practical project exposure.' },
+  { name: 'Python Programming Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Python fundamentals, programming exercises and mini projects.' },
+  { name: 'AI & Machine Learning Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Artificial Intelligence and Machine Learning fundamentals with practical exposure.' },
+  { name: 'Data Analytics Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Excel, SQL, Power BI and data analysis projects.' },
+  { name: 'Cyber Security Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Cyber security fundamentals, security awareness and practical learning.' },
+  { name: 'Software Testing Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Manual testing, test cases and software quality assurance basics.' },
+  { name: 'HR & Recruitment Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'HR operations, recruitment process, screening and interview coordination.' },
+  { name: 'Digital Marketing Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Digital marketing, social media and online campaign fundamentals.' },
+  { name: 'Business Administration Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Business operations, administration and professional skills.' },
+  { name: 'Business Development Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Business development, communication and client relationship skills.' },
+  { name: 'Finance & Accounting Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Finance, accounting and basic business reporting exposure.' },
+  { name: 'College Workshops', fee: 2000, category: 'College Program', duration: 'As per college schedule', description: 'Technology, AI, resume building, interview skills and career guidance workshops.' }
+]
+
+const hiringServices = [
+  { name: 'Job Placement Assistance', description: 'Candidate sourcing, profile preparation, interview coordination and recruitment support.' },
+  { name: 'Company Empanelment', description: 'Onboard companies into the APX WORKS hiring network for recruitment collaboration.' },
+  { name: 'Recruitment Services', description: 'Candidate screening, shortlisting, interview coordination and hiring support.' },
+  { name: 'Corporate Training', description: 'Customized IT and non-IT training programs for organizations.' }
+]
+
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:#f8f9fc;
+  color:#202124;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;font-weight:600;transition:all .2s ease}
+button:hover{transform:translateY(-1px)}
+a{color:#1a73e8}
+.apx-nav{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid #e8eaed;
+  padding:13px 5%;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+}
+.apx-logo{
+  font-size:25px;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(90deg,#4285f4,#34a853,#fbbc05,#ea4335);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.apx-nav button{
+  background:white;color:#3c4043;border:1px solid #dadce0;
+  border-radius:22px;padding:9px 14px;margin:3px;
+}
+.apx-nav button:hover{background:#f1f3f4}
+.apx-main{max-width:1200px;margin:auto;padding:28px 20px}
+.apx-hero{
+  position:relative;overflow:hidden;
+  padding:75px 35px;border-radius:28px;
+  text-align:center;color:#202124;
+  background:linear-gradient(135deg,#e8f0fe 0%,#fce8e6 45%,#e6f4ea 100%);
+  margin-bottom:28px;
+  box-shadow:0 10px 35px rgba(60,64,67,.08);
+}
+.apx-hero:before{
+  content:"";position:absolute;width:230px;height:230px;
+  border-radius:50%;background:rgba(251,188,5,.22);
+  top:-110px;right:7%;animation:apx-float 7s ease-in-out infinite;
+}
+.apx-hero:after{
+  content:"";position:absolute;width:180px;height:180px;
+  border-radius:50%;background:rgba(66,133,244,.13);
+  bottom:-100px;left:8%;animation:apx-float 9s ease-in-out infinite reverse;
+}
+.apx-hero>*{position:relative;z-index:1}
+.apx-hero h1{font-size:clamp(32px,5vw,52px);line-height:1.12;letter-spacing:-1.8px;margin:14px auto}
+.apx-hero p{max-width:760px;margin:12px auto;line-height:1.8}
+.apx-hero-tag{font-weight:800;color:#1a73e8;letter-spacing:1px}
+.apx-weather{
+  display:inline-flex;align-items:center;gap:9px;
+  background:rgba(255,255,255,.75);border:1px solid #fff;
+  border-radius:30px;padding:9px 16px;margin-bottom:12px;
+  font-size:13px;color:#5f6368;
+}
+.apx-sun{display:inline-block;font-size:22px;animation:apx-spin 16s linear infinite}
+.apx-cloud{display:inline-block;font-size:22px;animation:apx-float 3s ease-in-out infinite}
+@keyframes apx-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes apx-spin{to{transform:rotate(360deg)}}
+.apx-section{margin:38px 0}
+.apx-section h2{font-size:27px;letter-spacing:-.5px}
+.apx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:17px}
+.apx-card{
+  background:white;border:1px solid #e8eaed;border-radius:20px;
+  padding:21px;box-shadow:0 3px 14px rgba(60,64,67,.045);
+  margin-bottom:14px;transition:transform .2s,box-shadow .2s;
+}
+.apx-card:hover{box-shadow:0 8px 25px rgba(60,64,67,.09)}
+.apx-card h3{margin-top:0;letter-spacing:-.3px}
+.apx-price{font-size:29px;font-weight:800;color:#188038;margin:12px 0}
+.apx-muted{color:#70757a;font-size:14px;line-height:1.7}
+.apx-btn{
+  background:#1a73e8;color:white;border:0;
+  padding:11px 18px;border-radius:22px;margin:4px;
+}
+.apx-btn:hover{background:#1558b0}
+.apx-btn2{
+  background:#f1f3f4;color:#3c4043;border:0;
+  padding:10px 15px;border-radius:22px;margin:4px;
+}
+.apx-btn2:hover{background:#e8eaed}
+.apx-input{
+  display:block;width:100%;padding:13px 14px;
+  border:1px solid #dadce0;border-radius:12px;
+  margin:7px 0 15px;background:#fff;outline:none;
+}
+.apx-input:focus{border:1px solid #1a73e8;box-shadow:0 0 0 3px #1a73e81c}
+.apx-label{font-size:14px;font-weight:600;display:block;color:#3c4043}
+.apx-notice{padding:13px 16px;border-radius:12px;margin:12px 0;background:#e6f4ea;color:#137333}
+.apx-error{background:#fce8e6;color:#c5221f}
+.apx-tablewrap{overflow-x:auto}
+.apx-table{width:100%;border-collapse:collapse;font-size:14px}
+.apx-table th{background:#f1f3f4;text-align:left;padding:12px;white-space:nowrap}
+.apx-table td{padding:12px;border-bottom:1px solid #eceff1}
+.apx-footer{
+  background:#fff;color:#5f6368;text-align:center;
+  padding:32px 18px;margin-top:45px;border-top:1px solid #e8eaed;
+}
+.apx-footer b{
+  font-size:22px;font-weight:900;
+  background:linear-gradient(90deg,#4285f4,#34a853,#fbbc05,#ea4335);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.apx-pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#e8f0fe;color:#1967d2;font-size:12px;font-weight:700}
+.apx-empty{padding:20px;color:#70757a;text-align:center}
+@media(max-width:650px){
+  .apx-main{padding:18px 13px}
+  .apx-hero{padding:48px 18px;border-radius:20px}
+  .apx-hero h1{font-size:34px}
+  .apx-nav{align-items:flex-start}
+  .apx-nav>div:last-child{display:flex;flex-wrap:wrap}
+  .apx-section h2{font-size:23px}
+}
+`
+
+function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
+  return (
+    <label className="apx-label">
+      {label}
+      <input
+        className="apx-input"
+        type={type}
+        value={value ?? ''}
+        required={required}
+        placeholder={placeholder}
+        onChange={e => onChange(e.target.value)}
+      />
+    </label>
+  )
+}
+
+function App() {
+  const [page, setPage] = useState('home')
+  const [session, setSession] = useState(null)
+  const [role, setRole] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [message, setMessage] = useState('')
+  const [isError, setIsError] = useState(false)
+
+  const [authMode, setAuthMode] = useState('login')
+  const [authRole, setAuthRole] = useState('candidate')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
+  const [mobile, setMobile] = useState('')
+  const [companyName, setCompanyName] = useState('')
+
+  const [jobs, setJobs] = useState([])
+  const [search, setSearch] = useState('')
+  const [location, setLocation] = useState('')
+  const [jobType, setJobType] = useState('All')
+
+  const [candidate, setCandidate] = useState({
+    full_name: '', mobile: '', email: '', qualification: '',
+    skills: '', preferred_location: '', resume_url: ''
+  })
+
+  const [company, setCompany] = useState({
+    company_name: '', contact_person: '', official_email: '', mobile: '', location: ''
+  })
+
+  const [jobForm, setJobForm] = useState({
+    title: '', description: '', location: '', salary: '',
+    job_type: 'Full Time', openings: 1
+  })
+
+  const [myJobs, setMyJobs] = useState([])
+  const [applications, setApplications] = useState([])
+  const [savedJobs, setSavedJobs] = useState([])
+  const [applicants, setApplicants] = useState([])
+  const [notifications, setNotifications] = useState([])
+  const [enquiries, setEnquiries] = useState([])
+  const [allJobs, setAllJobs] = useState([])
+  const [companies, setCompanies] = useState([])
+  const [adminStats, setAdminStats] = useState({
+    candidates: 0, companies: 0, jobs: 0, applications: 0
+  })
+
+  const [enquiryForm, setEnquiryForm] = useState({
+    full_name: '', mobile: '', email: '', program_name: '', qualification: ''
+  })
+
+  const [interview, setInterview] = useState({
+    applicationId: '', scheduledAt: '', mode: 'online', meetingLink: '', location: ''
+  })
+
+  function notice(text, error = false) {
+    setMessage(text)
+    setIsError(error)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  useEffect(() => {
+    let active = true
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (active) {
+        setSession(data.session)
+        setLoading(false)
+      }
+    })
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+    })
+
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    loadJobs()
+  }, [])
+
+  useEffect(() => {
+    if (!session?.user) {
+      setRole('')
+      return
+    }
+    identifyUser(session.user)
+  }, [session])
+
+  async function identifyUser(user) {
+    if (user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      const { data } = await supabase.from('app_admins')
+        .select('user_id').eq('user_id', user.id).maybeSingle()
+
+      if (data) {
+        setRole('admin')
+        setPage('admin')
+        loadAdmin()
+        return
+      }
+    }
+
+    const { data: recruiter } = await supabase.from('recruiter_profiles')
+      .select('*').eq('user_id', user.id).eq('is_active', true).maybeSingle()
+
+    if (recruiter) {
+      setRole('recruiter')
+      setPage('recruiter')
+      await loadRecruiter(recruiter)
+      return
+    }
+
+    const { data: candidateData } = await supabase.from('candidate_profiles')
+      .select('*').eq('user_id', user.id).maybeSingle()
+
+    if (candidateData) {
+      setRole('candidate')
+      setPage('candidate')
+      setCandidate(candidateData)
+      await loadCandidate(user.id)
+      return
+    }
+
+    const { data: companyData } = await supabase.from('company_profiles')
+      .select('*').eq('user_id', user.id).maybeSingle()
+
+    if (companyData) {
+      setRole('company')
+      setPage('company')
+      setCompany(companyData)
+      await loadCompany(user.id)
+      return
+    }
+
+    setRole(user.user_metadata?.role || 'candidate')
+    setPage('profile-setup')
+  }
+
+  async function register(e) {
+    e.preventDefault()
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { role: authRole, full_name: name } }
+    })
+
+    if (error) return notice(error.message, true)
+
+    if (!data.session || !data.user) {
+      notice('Registration successful. Email confirmation avasaram unte email verify chesi login avvandi.')
+      setAuthMode('login')
+      return
+    }
+
+    if (authRole === 'candidate') {
+      const result = await supabase.from('candidate_profiles').upsert({
+        user_id: data.user.id, full_name: name, mobile, email
+      })
+      if (result.error) return notice(result.error.message, true)
+    } else {
+      const result = await supabase.from('company_profiles').upsert({
+        user_id: data.user.id,
+        company_name: companyName,
+        contact_person: name,
+        official_email: email,
+        mobile
+      })
+      if (result.error) return notice(result.error.message, true)
+    }
+
+    notice('Account created successfully.')
+  }
+
+  async function login(e) {
+    e.preventDefault()
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) notice(error.message, true)
+    else notice('Login successful.')
+  }
+
+  async function logout() {
+    await supabase.auth.signOut()
+    setSession(null)
+    setRole('')
+    setPage('home')
+    notice('Logged out.')
+  }
+
+  async function loadJobs() {
+    const { data, error } = await supabase.from('jobs')
+      .select('*').eq('status', 'active').order('created_at', { ascending: false })
+
+    if (error) return
+
+    const ids = [...new Set((data || []).map(j => j.company_user_id).filter(Boolean))]
+    let companyRows = []
+
+    if (ids.length) {
+      const result = await supabase.from('company_profiles')
+        .select('user_id,company_name').in('user_id', ids)
+      companyRows = result.data || []
+    }
+
+    setJobs((data || []).map(j => ({
+      ...j,
+      company_name: companyRows.find(c => c.user_id === j.company_user_id)?.company_name || 'APX WORKS Partner'
+    })))
+  }
+
+  async function loadCandidate(userId) {
+    const [a, s, n] = await Promise.all([
+      supabase.from('job_applications').select('*')
+        .eq('candidate_user_id', userId).order('created_at', { ascending: false }),
+      supabase.from('saved_jobs').select('*').eq('candidate_user_id', userId),
+      supabase.from('user_notifications').select('*')
+        .eq('user_id', userId).order('created_at', { ascending: false })
+    ])
+    setApplications(a.data || [])
+    setSavedJobs(s.data || [])
+    setNotifications(n.data || [])
+  }
+
+  async function loadCompany(userId) {
+    const [j, n] = await Promise.all([
+      supabase.from('jobs').select('*')
+        .eq('company_user_id', userId).order('created_at', { ascending: false }),
+      supabase.from('user_notifications').select('*')
+        .eq('user_id', userId).order('created_at', { ascending: false })
+    ])
+    setMyJobs(j.data || [])
+    setNotifications(n.data || [])
+    await loadApplicants(j.data || [])
+  }
+
+  async function loadApplicants(companyJobs) {
+    const ids = companyJobs.map(j => j.id)
+    if (!ids.length) {
+      setApplicants([])
+      return
+    }
+
+    const { data: apps } = await supabase.from('job_applications')
+      .select('*').in('job_id', ids).order('created_at', { ascending: false })
+
+    const candidateIds = [...new Set((apps || []).map(a => a.candidate_user_id))]
+    let profiles = []
+
+    if (candidateIds.length) {
+      const result = await supabase.from('candidate_profiles')
+        .select('*').in('user_id', candidateIds)
+      profiles = result.data || []
+    }
+
+    setApplicants((apps || []).map(a => ({
+      ...a,
+      candidate: profiles.find(p => p.user_id === a.candidate_user_id),
+      job: companyJobs.find(j => j.id === a.job_id)
+    })))
+  }
+
+  async function loadRecruiter(recruiter) {
+    const { data: recruiterJobs } = await supabase.from('jobs')
+      .select('*').eq('company_user_id', recruiter.company_user_id)
+
+    setMyJobs(recruiterJobs || [])
+    await loadApplicants(recruiterJobs || [])
+
+    const { data: n } = await supabase.from('user_notifications')
+      .select('*').eq('user_id', recruiter.user_id)
+      .order('created_at', { ascending: false })
+
+    setNotifications(n || [])
+  }
+
+  async function loadAdmin() {
+    const [c, co, j, a, e, jobData, companyData] = await Promise.all([
+      supabase.from('candidate_profiles').select('*', { count: 'exact', head: true }),
+      supabase.from('company_profiles').select('*', { count: 'exact', head: true }),
+      supabase.from('jobs').select('*', { count: 'exact', head: true }),
+      supabase.from('job_applications').select('*', { count: 'exact', head: true }),
+      supabase.from('course_enquiries').select('*').order('created_at', { ascending: false }),
+      supabase.from('jobs').select('*').order('created_at', { ascending: false }),
+      supabase.from('company_profiles').select('*').order('created_at', { ascending: false })
+    ])
+
+    setAdminStats({
+      candidates: c.count || 0,
+      companies: co.count || 0,
+      jobs: j.count || 0,
+      applications: a.count || 0
+    })
+    setEnquiries(e.data || [])
+    setAllJobs(jobData.data || [])
+    setCompanies(companyData.data || [])
+  }
+
+  async function saveCandidate(e) {
+    e.preventDefault()
+    const { error } = await supabase.from('candidate_profiles').upsert({
+      user_id: session.user.id,
+      full_name: candidate.full_name,
+      mobile: candidate.mobile,
+      email: candidate.email || session.user.email,
+      qualification: candidate.qualification,
+      skills: candidate.skills,
+      preferred_location: candidate.preferred_location,
+      resume_url: candidate.resume_url
+    })
+    if (error) return notice(error.message, true)
+    notice('Candidate profile saved.')
+  }
+
+  async function saveCompany(e) {
+    e.preventDefault()
+    const { error } = await supabase.from('company_profiles').upsert({
+      user_id: session.user.id,
+      company_name: company.company_name,
+      contact_person: company.contact_person,
+      official_email: company.official_email,
+      mobile: company.mobile,
+      location: company.location
+    })
+    if (error) return notice(error.message, true)
+    notice('Company profile saved.')
+  }
+
+  async function postJob(e) {
+    e.preventDefault()
+    const { error } = await supabase.from('jobs').insert({
+      company_user_id: session.user.id,
+      title: jobForm.title,
+      description: jobForm.description,
+      location: jobForm.location,
+      salary: jobForm.salary,
+      job_type: jobForm.job_type,
+      openings: Number(jobForm.openings) || 1,
+      status: 'pending'
+    })
+    if (error) return notice(error.message, true)
+
+    notice('Job submitted for admin approval.')
+    setJobForm({
+      title: '', description: '', location: '', salary: '',
+      job_type: 'Full Time', openings: 1
+    })
+    loadCompany(session.user.id)
+  }
+
+  async function applyJob(jobId) {
+    if (!session) {
+      setPage('auth')
+      setAuthMode('login')
+      return notice('Job apply cheyyadaniki candidate login avvandi.')
+    }
+    if (role !== 'candidate') return notice('Candidate account tho login avvali.', true)
+
+    const { error } = await supabase.from('job_applications').insert({
+      job_id: jobId,
+      candidate_user_id: session.user.id
+    })
+    if (error) return notice(error.message, true)
+
+    notice('Job application submitted.')
+    loadCandidate(session.user.id)
+  }
+
+  async function saveJob(jobId) {
+    if (!session || role !== 'candidate') return notice('Candidate login avvandi.', true)
+
+    const { error } = await supabase.from('saved_jobs').insert({
+      job_id: jobId,
+      candidate_user_id: session.user.id
+    })
+    if (error) return notice(error.message, true)
+
+    notice('Job saved.')
+    loadCandidate(session.user.id)
+  }
+
+  async function updateApplication(id, status) {
+    const { error } = await supabase.from('job_applications')
+      .update({ application_status: status }).eq('id', id)
+    if (error) return notice(error.message, true)
+
+    notice('Application status updated.')
+    if (role === 'company') loadCompany(session.user.id)
+
+    if (role === 'recruiter') {
+      const { data: r } = await supabase.from('recruiter_profiles')
+        .select('*').eq('user_id', session.user.id).maybeSingle()
+      if (r) loadRecruiter(r)
+    }
+  }
+
+  async function updateJob(id, status) {
+    const { error } = await supabase.from('jobs').update({ status }).eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Job status updated.')
+    loadAdmin()
+    loadJobs()
+  }
+
+  async function updateEnquiry(id, status) {
+    const { error } = await supabase.from('course_enquiries')
+      .update({ status }).eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Enquiry status updated.')
+    loadAdmin()
+  }
+
+  async function submitEnquiry(e) {
+    e.preventDefault()
+    const { error } = await supabase.from('course_enquiries').insert(enquiryForm)
+    if (error) return notice(error.message, true)
+
+    notice('Your enquiry has been submitted. APX WORKS team will contact you.')
+    setEnquiryForm({
+      full_name: '', mobile: '', email: '', program_name: '', qualification: ''
+    })
+  }
+
+  async function scheduleInterview(e) {
+    e.preventDefault()
+    const app = applicants.find(a => a.id === interview.applicationId)
+    if (!app) return notice('Applicant select cheyyandi.', true)
+
+    const companyUserId = role === 'company'
+      ? session.user.id
+      : myJobs[0]?.company_user_id
+
+    if (!companyUserId) return notice('Assigned company details dorakaledu.', true)
+
+    const { error } = await supabase.from('interview_schedules').insert({
+      job_application_id: app.id,
+      company_user_id: companyUserId,
+      candidate_user_id: app.candidate_user_id,
+      scheduled_at: new Date(interview.scheduledAt).toISOString(),
+      interview_mode: interview.mode,
+      meeting_link: interview.meetingLink || null,
+      location: interview.location || null,
+      status: 'scheduled'
+    })
+    if (error) return notice(error.message, true)
+
+    notice('Interview schedule saved.')
+    setInterview({
+      applicationId: '', scheduledAt: '', mode: 'online',
+      meetingLink: '', location: ''
+    })
+  }
+
+  async function markRead(id) {
+    const { error } = await supabase.from('user_notifications')
+      .update({ read_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+
+    setNotifications(old => old.map(n =>
+      n.id === id ? { ...n, read_at: new Date().toISOString() } : n
+    ))
+  }
+
+  function downloadCSV() {
+    const rows = [
+      ['Name', 'Mobile', 'Email', 'Program', 'Qualification', 'Status', 'Date'],
+      ...enquiries.map(e => [
+        e.full_name, e.mobile, e.email, e.program_name,
+        e.qualification, e.status, e.created_at
+      ])
+    ]
+
+    const csv = rows.map(row =>
+      row.map(v => `"${String(v ?? '').replaceAll('"', '""')}"`).join(',')
+    ).join('\n')
+
+    const url = URL.createObjectURL(new Blob([csv], {
+      type: 'text/csv;charset=utf-8;'
+    }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'APX-WORKS-Enquiries.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const filteredJobs = jobs.filter(j =>
+    `${j.title} ${j.company_name} ${j.description || ''}`.toLowerCase().includes(search.toLowerCase()) &&
+    (j.location || '').toLowerCase().includes(location.toLowerCase()) &&
+    (jobType === 'All' || j.job_type === jobType)
+  )
+
+  function Notice() {
+    return message
+      ? <div className={`apx-notice ${isError ? 'apx-error' : ''}`}>{message}</div>
+      : null
+  }
+
+  function Header() {
+    return (
+      <header className="apx-nav">
+        <div className="apx-logo">APX JOBS</div>
+        <div>
+          <button onClick={() => setPage('home')}>Home</button>
+          <button onClick={() => { setPage('jobs'); loadJobs() }}>Find Jobs</button>
+          <button onClick={() => setPage('services')}>Our Services</button>
+          <button onClick={() => setPage('courses')}>Courses</button>
+          {session ? <>
+            <button onClick={() => setPage(role)}>Dashboard</button>
+            <button onClick={logout}>Logout</button>
+          </> : (
+            <button onClick={() => { setPage('auth'); setAuthMode('login') }}>
+              Login / Register
+            </button>
+          )}
+        </div>
+      </header>
+    )
+  }
+
+  function CourseCards() {
+    return (
+      <div className="apx-grid">
+        {courses.map(c => (
+          <div className="apx-card" key={c.name}>
+            <p className="apx-muted">{c.category} TRAINING</p>
+            <h3>{c.name}</h3>
+            <div className="apx-price">₹{c.fee.toLocaleString('en-IN')}</div>
+            <p>{c.duration}</p>
+            <p className="apx-muted">Placement assistance and interview preparation support. Job selection is not guaranteed.</p>
+            <button className="apx-btn" onClick={() => {
+              setEnquiryForm({ ...enquiryForm, program_name: c.name })
+              setPage('enquiry')
+            }}>Enquire Now</button>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  function CollegeCards() {
+    return (
+      <div className="apx-grid">
+        {collegeServices.map(c => (
+          <div className="apx-card" key={c.name}>
+            <p className="apx-muted">{c.category}</p>
+            <h3>{c.name}</h3>
+            <div className="apx-price">₹{c.fee.toLocaleString('en-IN')}</div>
+            <p><b>Duration:</b> {c.duration}</p>
+            <p>{c.description}</p>
+            <button className="apx-btn" onClick={() => {
+              setEnquiryForm({ ...enquiryForm, program_name: c.name })
+              setPage('enquiry')
+            }}>College Enquiry</button>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  function HiringCards() {
+    return (
+      <div className="apx-grid">
+        {hiringServices.map(s => (
+          <div className="apx-card" key={s.name}>
+            <h3>{s.name}</h3>
+            <p>{s.description}</p>
+            <button className="apx-btn2" onClick={() => {
+              setEnquiryForm({ ...enquiryForm, program_name: s.name })
+              setPage('enquiry')
+            }}>Contact APX WORKS</button>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  function JobList() {
+    return (
+      <section className="apx-section">
+        <h2>Find Jobs</h2>
+        <p className="apx-muted">Explore IT and Non-IT opportunities from hiring companies.</p>
+        <div className="apx-card apx-grid">
+          <input className="apx-input" placeholder="Search job title or company" value={search} onChange={e => setSearch(e.target.value)} />
+          <input className="apx-input" placeholder="Location" value={location} onChange={e => setLocation(e.target.value)} />
+          <select className="apx-input" value={jobType} onChange={e => setJobType(e.target.value)}>
+            <option>All</option><option>Full Time</option><option>Part Time</option><option>Contract</option><option>Internship</option>
+          </select>
+        </div>
+        {filteredJobs.length ? filteredJobs.map(j => (
+          <div className="apx-card" key={j.id}>
+            <h3>{j.title}</h3>
+            <b>{j.company_name}</b>
+            <p className="apx-muted">{j.location || 'Location not specified'} · {j.job_type} · {j.salary || 'Salary not specified'}</p>
+            <p>{j.description}</p>
+            <button className="apx-btn" onClick={() => applyJob(j.id)}>Apply Now</button>
+            <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
+          </div>
+        )) : <div className="apx-card apx-empty">Active jobs currently available levu. Please check again later.</div>}
+      </section>
+    )
+  }
+
+  function AuthPage() {
+    return (
+      <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
+        <h2>{authMode === 'login' ? 'Login to APX JOBS' : 'Create APX JOBS Account'}</h2>
+        <button className="apx-btn2" onClick={() => setAuthMode('login')}>Login</button>
+        <button className="apx-btn2" onClick={() => setAuthMode('register')}>Register</button>
+        {Notice()}
+        <form onSubmit={authMode === 'login' ? login : register}>
+          {authMode === 'register' && <>
+            <label className="apx-label">Account Type
+              <select className="apx-input" value={authRole} onChange={e => setAuthRole(e.target.value)}>
+                <option value="candidate">Candidate</option>
+                <option value="company">Company</option>
+              </select>
+            </label>
+            <Field label="Full Name / Contact Person" value={name} onChange={setName} required />
+            {authRole === 'company' && <Field label="Company Name" value={companyName} onChange={setCompanyName} required />}
+            <Field label="Mobile" value={mobile} onChange={setMobile} required />
+          </>}
+          <Field label="Email" value={email} onChange={setEmail} type="email" required />
+          <Field label="Password" value={password} onChange={setPassword} type="password" required />
+          <button className="apx-btn">{authMode === 'login' ? 'Login' : 'Create Account'}</button>
+        </form>
+        <p className="apx-muted">Recruiter accounts are created by an authorized company/admin. Public recruiter registration is disabled.</p>
+      </div>
+    )
+  }
+
+  function EnquiryPage() {
+    return (
+      <div className="apx-card" style={{ maxWidth: 600, margin: '25px auto' }}>
+        <h2>APX WORKS Enquiry Form</h2>
+        <p className="apx-muted">Course, internship, workshop, recruitment or company empanelment enquiry.</p>
+        {Notice()}
+        <form onSubmit={submitEnquiry}>
+          <Field label="Full Name" value={enquiryForm.full_name} onChange={v => setEnquiryForm({ ...enquiryForm, full_name: v })} required />
+          <Field label="Mobile Number" value={enquiryForm.mobile} onChange={v => setEnquiryForm({ ...enquiryForm, mobile: v })} required />
+          <Field label="Email" value={enquiryForm.email} onChange={v => setEnquiryForm({ ...enquiryForm, email: v })} type="email" required />
+          <Field label="Course / Service" value={enquiryForm.program_name} onChange={v => setEnquiryForm({ ...enquiryForm, program_name: v })} required />
+          <Field label="Qualification / Organization" value={enquiryForm.qualification} onChange={v => setEnquiryForm({ ...enquiryForm, qualification: v })} />
+          <button className="apx-btn">Submit Enquiry</button>
+        </form>
+      </div>
+    )
+  }
+
+  function Notifications() {
+    return (
+      <div className="apx-card">
+        <h3>Notifications</h3>
+        {notifications.map(n => (
+          <div key={n.id} style={{ padding: 10, borderBottom: '1px solid #eee' }}>
+            <b>{n.title}</b><p>{n.message}</p>
+            {!n.read_at && <button className="apx-btn2" onClick={() => markRead(n.id)}>Mark as Read</button>}
+          </div>
+        ))}
+        {!notifications.length && <p className="apx-muted">Notifications levu.</p>}
+      </div>
+    )
+  }
+
+  function CandidateDashboard() {
+    return (
+      <section className="apx-section">
+        <h2>Candidate Dashboard</h2>
+        {Notice()}
+        <div className="apx-grid">
+          <div className="apx-card"><h3>Applications</h3><h2>{applications.length}</h2></div>
+          <div className="apx-card"><h3>Saved Jobs</h3><h2>{savedJobs.length}</h2></div>
+          <div className="apx-card"><h3>Unread Notifications</h3><h2>{notifications.filter(n => !n.read_at).length}</h2></div>
+        </div>
+        <div className="apx-card">
+          <h3>My Profile</h3>
+          <form onSubmit={saveCandidate}>
+            <Field label="Full Name" value={candidate.full_name} onChange={v => setCandidate({ ...candidate, full_name: v })} required />
+            <Field label="Mobile" value={candidate.mobile} onChange={v => setCandidate({ ...candidate, mobile: v })} />
+            <Field label="Email" value={candidate.email} onChange={v => setCandidate({ ...candidate, email: v })} />
+            <Field label="Qualification" value={candidate.qualification} onChange={v => setCandidate({ ...candidate, qualification: v })} />
+            <Field label="Skills" value={candidate.skills} onChange={v => setCandidate({ ...candidate, skills: v })} />
+            <Field label="Preferred Location" value={candidate.preferred_location} onChange={v => setCandidate({ ...candidate, preferred_location: v })} />
+            <Field label="Resume URL" value={candidate.resume_url} onChange={v => setCandidate({ ...candidate, resume_url: v })} placeholder="Paste resume link" />
+            <p className="apx-muted">Resume URL save option. Direct resume file upload requires Supabase Storage bucket setup.</p>
+            <button className="apx-btn">Save Profile</button>
+          </form>
+        </div>
+        <div className="apx-card">
+          <h3>My Applications</h3>
+          {applications.map(a => <p key={a.id}>Job: {a.job_id} — <b>{a.application_status}</b></p>)}
+          {!applications.length && <p className="apx-muted">Applications levu.</p>}
+        </div>
+        <div className="apx-card">
+          <h3>Saved Jobs</h3>
+          {savedJobs.map(a => <p key={a.id}>Job: {a.job_id}</p>)}
+          {!savedJobs.length && <p className="apx-muted">Saved jobs levu.</p>}
+        </div>
+        {Notifications()}
+        <button className="apx-btn" onClick={() => setPage('jobs')}>Browse Jobs</button>
+      </section>
+    )
+  }
+
+  function Applicants() {
+    return (
+      <div className="apx-card">
+        <h3>Applicants & Recruitment</h3>
+        {applicants.map(a => (
+          <div key={a.id} style={{ borderBottom: '1px solid #e5eaf1', padding: 12 }}>
+            <b>{a.candidate?.full_name || 'Candidate'}</b> — {a.job?.title}
+            <p className="apx-muted">{a.candidate?.email} · {a.candidate?.mobile} · {a.candidate?.qualification}</p>
+            <p>Skills: {a.candidate?.skills || 'Not provided'}</p>
+            {a.candidate?.resume_url && <a href={a.candidate.resume_url} target="_blank" rel="noreferrer">View Resume</a>}
+            <p>Status: {a.application_status}</p>
+            <button className="apx-btn2" onClick={() => updateApplication(a.id, 'reviewing')}>Reviewing</button>
+            <button className="apx-btn2" onClick={() => updateApplication(a.id, 'shortlisted')}>Shortlist</button>
+            <button className="apx-btn2" onClick={() => updateApplication(a.id, 'rejected')}>Reject</button>
+            <button className="apx-btn2" onClick={() => setInterview({ ...interview, applicationId: a.id })}>Select for Interview</button>
+          </div>
+        ))}
+        {!applicants.length && <p className="apx-muted">Applicants inka leru.</p>}
+        <form onSubmit={scheduleInterview}>
+          <h4>Schedule Interview</h4>
+          <label className="apx-label">Applicant
+            <select className="apx-input" value={interview.applicationId} onChange={e => setInterview({ ...interview, applicationId: e.target.value })}>
+              <option value="">Select applicant</option>
+              {applicants.map(a => <option key={a.id} value={a.id}>{a.candidate?.full_name || 'Candidate'} — {a.job?.title}</option>)}
+            </select>
+          </label>
+          <Field label="Date & Time" type="datetime-local" value={interview.scheduledAt} onChange={v => setInterview({ ...interview, scheduledAt: v })} required />
+          <label className="apx-label">Mode
+            <select className="apx-input" value={interview.mode} onChange={e => setInterview({ ...interview, mode: e.target.value })}>
+              <option value="online">Online</option><option value="in_person">In Person</option><option value="phone">Phone</option>
+            </select>
+          </label>
+          <Field label="Meeting Link" value={interview.meetingLink} onChange={v => setInterview({ ...interview, meetingLink: v })} />
+          <Field label="Location" value={interview.location} onChange={v => setInterview({ ...interview, location: v })} />
+          <button className="apx-btn">Save Interview</button>
+        </form>
+      </div>
+    )
+  }
+
+  function CompanyDashboard() {
+    return (
+      <section className="apx-section">
+        <h2>Company Dashboard</h2>
+        {Notice()}
+        <div className="apx-grid">
+          <div className="apx-card"><h3>My Job Posts</h3><h2>{myJobs.length}</h2></div>
+          <div className="apx-card"><h3>Applicants</h3><h2>{applicants.length}</h2></div>
+        </div>
+        <div className="apx-card">
+          <h3>Company Profile</h3>
+          <form onSubmit={saveCompany}>
+            <Field label="Company Name" value={company.company_name} onChange={v => setCompany({ ...company, company_name: v })} required />
+            <Field label="Contact Person" value={company.contact_person} onChange={v => setCompany({ ...company, contact_person: v })} />
+            <Field label="Official Email" value={company.official_email} onChange={v => setCompany({ ...company, official_email: v })} />
+            <Field label="Mobile" value={company.mobile} onChange={v => setCompany({ ...company, mobile: v })} />
+            <Field label="Location" value={company.location} onChange={v => setCompany({ ...company, location: v })} />
+            <button className="apx-btn">Save Company Profile</button>
+          </form>
+        </div>
+        <div className="apx-card">
+          <h3>Post a Job</h3>
+          <form onSubmit={postJob}>
+            <Field label="Job Title" value={jobForm.title} onChange={v => setJobForm({ ...jobForm, title: v })} required />
+            <label className="apx-label">Description
+              <textarea className="apx-input" rows="4" value={jobForm.description} onChange={e => setJobForm({ ...jobForm, description: e.target.value })} />
+            </label>
+            <Field label="Location" value={jobForm.location} onChange={v => setJobForm({ ...jobForm, location: v })} />
+            <Field label="Salary" value={jobForm.salary} onChange={v => setJobForm({ ...jobForm, salary: v })} />
+            <label className="apx-label">Job Type
+              <select className="apx-input" value={jobForm.job_type} onChange={e => setJobForm({ ...jobForm, job_type: e.target.value })}>
+                <option>Full Time</option><option>Part Time</option><option>Contract</option><option>Internship</option>
+              </select>
+            </label>
+            <Field label="Openings" type="number" value={jobForm.openings} onChange={v => setJobForm({ ...jobForm, openings: v })} />
+            <button className="apx-btn">Submit Job for Approval</button>
+          </form>
+        </div>
+        <div className="apx-card">
+          <h3>My Jobs</h3>
+          {myJobs.map(j => <p key={j.id}><b>{j.title}</b> — {j.status} — {j.location}</p>)}
+        </div>
+        {Applicants()}
+      </section>
+    )
+  }
+
+  function RecruiterDashboard() {
+    return (
+      <section className="apx-section">
+        <h2>Recruiter Dashboard</h2>
+        <p className="apx-muted">Assigned company recruitment workspace.</p>
+        <div className="apx-grid">
+          <div className="apx-card"><h3>Assigned Jobs</h3><h2>{myJobs.length}</h2></div>
+          <div className="apx-card"><h3>Applicants</h3><h2>{applicants.length}</h2></div>
+        </div>
+        <div className="apx-card">
+          <h3>Assigned Job Openings</h3>
+          {myJobs.map(j => <p key={j.id}>{j.title} — {j.location} — {j.status}</p>)}
+        </div>
+        {Applicants()}
+        {Notifications()}
+      </section>
+    )
+  }
+
+  function AdminDashboard() {
+    return (
+      <section className="apx-section">
+        <h2>APX JOBS — Super Admin Dashboard</h2>
+        <p className="apx-muted">Admin: {session?.user?.email}</p>
+        {Notice()}
+        <div className="apx-grid">
+          {[
+            ['Candidates', adminStats.candidates],
+            ['Companies', adminStats.companies],
+            ['Jobs', adminStats.jobs],
+            ['Applications', adminStats.applications],
+            ['Course & Service Enquiries', enquiries.length]
+          ].map(([label, value]) => (
+            <div className="apx-card" key={label}><b>{label}</b><h2>{value}</h2></div>
+          ))}
+        </div>
+        <div className="apx-card">
+          <h3>Course, Internship, Workshop & Business Enquiries</h3>
+          <button className="apx-btn" onClick={downloadCSV}>Download Enquiries CSV</button>
+          <button className="apx-btn2" onClick={loadAdmin}>Refresh</button>
+          <div className="apx-tablewrap">
+            <table className="apx-table">
+              <thead><tr>{['Name', 'Mobile', 'Email', 'Enquiry', 'Qualification', 'Status', 'Update'].map(x => <th key={x}>{x}</th>)}</tr></thead>
+              <tbody>
+                {enquiries.map(e => (
+                  <tr key={e.id}>
+                    <td>{e.full_name}</td><td>{e.mobile}</td><td>{e.email}</td><td>{e.program_name}</td><td>{e.qualification}</td><td>{e.status}</td>
+                    <td><select value={e.status} onChange={ev => updateEnquiry(e.id, ev.target.value)}><option>New</option><option>Contacted</option><option>Joined</option></select></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div className="apx-card">
+          <h3>Job Approval Management</h3>
+          <div className="apx-tablewrap">
+            <table className="apx-table">
+              <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                {allJobs.map(j => (
+                  <tr key={j.id}>
+                    <td>{j.title}</td><td>{j.location}</td><td>{j.status}</td>
+                    <td>
+                      <button className="apx-btn2" onClick={() => updateJob(j.id, 'active')}>Approve</button>
+                      <button className="apx-btn2" onClick={() => updateJob(j.id, 'closed')}>Close</button>
+                      <button className="apx-btn2" onClick={() => updateJob(j.id, 'pending')}>Pending</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div className="apx-card">
+          <h3>Registered Companies</h3>
+          <div className="apx-tablewrap">
+            <table className="apx-table">
+              <thead><tr><th>Company</th><th>Contact Person</th><th>Email</th><th>Mobile</th><th>Location</th></tr></thead>
+              <tbody>
+                {companies.map(c => (
+                  <tr key={c.user_id}><td>{c.company_name}</td><td>{c.contact_person}</td><td>{c.official_email}</td><td>{c.mobile}</td><td>{c.location}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (loading) return <div style={{ padding: 40 }}>Loading APX JOBS...</div>
+
+  return (
+    <>
+      <style>{css}</style>
+      {Header()}
+
+      <main className="apx-main">
+        {page === 'home' && <>
+          <section className="apx-hero">
+            <div className="apx-weather">
+              <span className="apx-sun">☀️</span>
+              <span className="apx-cloud">☁️</span>
+              <span>Learning • Careers • New Opportunities</span>
+            </div>
+            <p className="apx-hero-tag">APX WORKS | CAREERS, TRAINING & HIRING PLATFORM</p>
+            <h1>Build Skills. Find Jobs. Grow Careers.</h1>
+            <p>
+              APX WORKS brings together IT and Non-IT training, college internships,
+              workshops, recruitment, company empanelment and job opportunities through APX JOBS.
+            </p>
+            <button className="apx-btn" onClick={() => setPage('jobs')}>Explore Jobs</button>
+            <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
+          </section>
+
+          <section className="apx-section">
+            <h2>Our Business Services</h2>
+            <div className="apx-grid">
+              <div className="apx-card"><h3>Training Programs</h3><p>IT and Non-IT skill development programs.</p><button className="apx-btn" onClick={() => setPage('courses')}>View Courses</button></div>
+              <div className="apx-card"><h3>College Internships</h3><p>Internship opportunities and practical exposure for students.</p><button className="apx-btn" onClick={() => setPage('college')}>Explore Internships</button></div>
+              <div className="apx-card"><h3>College Workshops</h3><p>Technology workshops, career guidance and interview preparation.</p><button className="apx-btn" onClick={() => setPage('college')}>Explore Workshops</button></div>
+              <div className="apx-card"><h3>Job Placements</h3><p>Candidate preparation, recruitment coordination and placement assistance.</p><button className="apx-btn" onClick={() => setPage('services')}>Learn More</button></div>
+              <div className="apx-card"><h3>Company Empanelment</h3><p>Partner with APX WORKS for hiring and recruitment services.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'Company Empanelment' }); setPage('enquiry') }}>Partner With Us</button></div>
+              <div className="apx-card"><h3>Find Jobs</h3><p>Explore active IT and Non-IT job openings.</p><button className="apx-btn" onClick={() => setPage('jobs')}>Find Jobs</button></div>
+            </div>
+          </section>
+
+          <section className="apx-section"><h2>Training & Career Programs</h2>{CourseCards()}<button className="apx-btn" onClick={() => setPage('courses')}>View All Courses</button></section>
+          <section className="apx-section"><h2>College Internships & Workshops</h2>{CollegeCards()}</section>
+          <section className="apx-section"><h2>Recruitment & Corporate Services</h2>{HiringCards()}</section>
+
+          <section className="apx-section apx-card">
+            <h2>For Candidates</h2><p>Create your profile, save jobs, apply for openings and track application status.</p>
+            <button className="apx-btn" onClick={() => { setAuthRole('candidate'); setAuthMode('register'); setPage('auth') }}>Candidate Register</button>
+          </section>
+          <section className="apx-section apx-card">
+            <h2>For Companies</h2><p>Register your company, publish job openings and connect with candidates.</p>
+            <button className="apx-btn" onClick={() => { setAuthRole('company'); setAuthMode('register'); setPage('auth') }}>Company Register</button>
+          </section>
+          <section className="apx-section apx-card">
+            <h2>For Recruiters</h2><p>Manage applicants and hiring activities for assigned companies.</p>
+            <p className="apx-muted">Recruiter access is provided by an authorized company/admin.</p>
+          </section>
+          <section className="apx-section apx-card">
+            <h2>About APX WORKS</h2>
+            <p>APX WORKS supports students, job seekers, colleges and companies through skill development, internships, workshops and recruitment services. APX JOBS is the online careers and hiring platform of APX WORKS.</p>
+          </section>
+          <section className="apx-section apx-card">
+            <h2>Contact APX WORKS</h2>
+            <p>For training, college programs, company empanelment and recruitment enquiries, contact our team.</p>
+            <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Send Enquiry</button>
+          </section>
+        </>}
+
+        {page === 'jobs' && JobList()}
+
+        {page === 'courses' && <section className="apx-section"><h2>APX WORKS Training Programs</h2><p>IT and Non-IT skill development programs.</p>{CourseCards()}</section>}
+
+        {page === 'college' && (
+          <section className="apx-section">
+            <h2>College Programs</h2><p>Internships and workshops for colleges and students.</p>
+            {CollegeCards()}
+            <div className="apx-card"><h3>For Colleges</h3><p>Contact APX WORKS to discuss campus programs, student batches and workshop scheduling.</p>
+              <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'College Partnership Enquiry' }); setPage('enquiry') }}>College Partnership Enquiry</button>
+            </div>
+          </section>
+        )}
+
+        {page === 'services' && <section className="apx-section"><h2>APX WORKS Business Services</h2>{HiringCards()}</section>}
+        {page === 'enquiry' && EnquiryPage()}
+        {page === 'auth' && AuthPage()}
+
+        {page === 'profile-setup' && (
+          <div className="apx-card">
+            <h2>Complete Your Account Setup</h2>
+            <p>Your account is created, but its profile record was not found. Please contact APX WORKS support to complete account setup.</p>
+            <button className="apx-btn" onClick={logout}>Logout</button>
+          </div>
+        )}
+
+        {page === 'candidate' && role === 'candidate' && CandidateDashboard()}
+        {page === 'company' && role === 'company' && CompanyDashboard()}
+        {page === 'recruiter' && role === 'recruiter' && RecruiterDashboard()}
+        {page === 'admin' && role === 'admin' && AdminDashboard()}
+
+        {page === 'admin' && role !== 'admin' && (
+          <div className="apx-card">
+            <h2>Admin Access Restricted</h2>
+            <p>Authorized APX admin account tho login avvali.</p>
+            <button className="apx-btn" onClick={() => { setPage('auth'); setAuthMode('login') }}>Admin Login</button>
+          </div>
+        )}
+      </main>
+
+      <footer className="apx-footer">
+        <b>APX WORKS | APX JOBS</b>
+        <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
+        <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
+      </footer>
+    </>
+  )
+}
+
+export default App
