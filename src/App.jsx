@@ -218,6 +218,42 @@ body{background:#fff!important;color:#172b45!important}
 .apx-footer{color:#61748a!important;background:#fff!important;border-top:2px solid rgba(230,36,41,.18)!important}
 
 
+/* Animated Spider-Man web overlay — lightweight CSS only */
+.apx-hero{isolation:isolate}
+.apx-hero:before{
+  content:"";position:absolute;inset:-45%;z-index:0;pointer-events:none;
+  width:auto;height:auto;border-radius:0!important;
+  background:
+    repeating-radial-gradient(circle at 50% 50%,transparent 0 28px,rgba(7,86,168,.17) 29px 30px,transparent 31px 56px),
+    repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 14deg,rgba(230,36,41,.13) 14.5deg 14.9deg,transparent 15.4deg 30deg);
+  animation:apx-web-rotate 42s linear infinite;
+  opacity:.8
+}
+.apx-hero:after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  width:auto;height:auto;border-radius:0!important;
+  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.7) 49%,transparent 63%);
+  transform:translateX(-120%);
+  animation:apx-web-sweep 7s ease-in-out infinite
+}
+.apx-hero>*{z-index:1}
+.apx-section:not(.apx-card){position:relative}
+.apx-section:not(.apx-card)::after{
+  content:"";position:absolute;top:0;right:0;width:150px;height:150px;
+  pointer-events:none;opacity:.45;
+  background:
+    repeating-radial-gradient(circle at 100% 0%,transparent 0 17px,rgba(7,86,168,.16) 18px 19px,transparent 20px 34px),
+    repeating-conic-gradient(from 0deg at 100% 0%,transparent 0deg 17deg,rgba(230,36,41,.11) 17.5deg 18deg,transparent 18.5deg 36deg);
+  animation:apx-web-pulse 5s ease-in-out infinite alternate
+}
+@keyframes apx-web-rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes apx-web-sweep{0%,15%{transform:translateX(-120%);opacity:0}35%{opacity:.8}65%,100%{transform:translateX(120%);opacity:0}}
+@keyframes apx-web-pulse{from{opacity:.2;transform:scale(.92)}to{opacity:.55;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){
+  .apx-hero:before,.apx-hero:after,.apx-section:not(.apx-card)::after{animation:none!important}
+}
+
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
