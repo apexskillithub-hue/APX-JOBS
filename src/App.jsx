@@ -287,7 +287,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 }
 
 .apx-brand{display:flex;align-items:center;gap:10px;min-width:max-content}
-.apx-brand-mark{width:42px;height:42px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.apx-brand-mark{width:42px;height:42px;object-fit:contain;display:block;box-sizing:border-box;padding:5px;background:#fff;border:2px solid #111;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.8),0 3px 9px rgba(0,0,0,.38)}
 .apx-app .apx-logo{font-size:23px;font-weight:900;letter-spacing:-.8px;background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
 @media(max-width:650px){.apx-brand-mark{width:36px;height:36px}.apx-app .apx-logo{font-size:20px}}
 
