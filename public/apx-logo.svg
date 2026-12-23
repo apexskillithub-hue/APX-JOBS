@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#aeb4bf"/><stop offset="1" stop-color="#f7f7f7"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7777"/><stop offset=".45" stop-color="#f00018"/><stop offset="1" stop-color="#79000b"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<path d="M92 424 229 75Q237 55 256 55t27 20l137 349h-91L256 184 183 424Z" fill="#000" opacity=".38" filter="url(#shadow)"/>
+<path d="M92 424 229 75Q237 55 256 55t27 20l137 349h-91L256 184 183 424Z" fill="url(#silver)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+<path d="M183 424 210 355h94l27 69h-89l-12-31-15 31Z" fill="#15171c"/>
+<path d="M36 405Q147 292 276 246Q375 210 478 171Q440 233 355 277Q232 341 36 405Z" fill="url(#red)" stroke="#ff3b49" stroke-width="4" stroke-linejoin="round"/>
+<path d="M42 399Q175 293 315 246" fill="none" stroke="#ffb2b7" stroke-width="5" opacity=".75"/>
+</svg>
