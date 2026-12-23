@@ -526,7 +526,7 @@ function App() {
   const [trainingPayments, setTrainingPayments] = useState([])
   const [trainingAttendance, setTrainingAttendance] = useState([])
   const [trainingStudentForm, setTrainingStudentForm] = useState({
-    full_name: '', mobile: '', email: '', course_name: 'Java + AI',
+    full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
     course_fee: '18999', batch_name: '', training_start_date: '',
     training_end_date: '', status: 'Enrolled', notes: ''
   })
@@ -970,7 +970,7 @@ function App() {
     const { error } = await supabase.from('training_students').insert(payload)
     if (error) return notice(error.message, true)
     setTrainingStudentForm({
-      full_name: '', mobile: '', email: '', course_name: 'Java + AI',
+      full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
       course_fee: '18999', batch_name: '', training_start_date: '',
       training_end_date: '', status: 'Enrolled', notes: ''
     })
@@ -1620,8 +1620,13 @@ function App() {
               <Field label="Student Full Name" value={trainingStudentForm.full_name} onChange={v => setTrainingStudentForm(p => ({ ...p, full_name: v }))} required />
               <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
               <Field label="Email (optional)" type="email" value={trainingStudentForm.email} onChange={v => setTrainingStudentForm(p => ({ ...p, email: v }))} />
+              <label className="apx-label">Student Category
+                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => setTrainingStudentForm(p => ({ ...p, training_category: e.target.value, course_name: e.target.value === 'IT' ? 'Java + AI' : 'HR Training', course_fee: e.target.value === 'IT' ? '18999' : '9999' }))}>
+                  <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option>
+                </select>
+              </label>
               <label className="apx-label">Course
-                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => setTrainingStudentForm(p => ({ ...p, course_name: e.target.value, course_fee: e.target.value === 'Java + AI' ? '18999' : e.target.value === 'HR Training' ? '9999' : '7999' }))}>
+                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => setTrainingStudentForm(p => ({ ...p, course_name: e.target.value, training_category: e.target.value === 'Java + AI' ? 'IT' : 'Non-IT', course_fee: e.target.value === 'Java + AI' ? '18999' : e.target.value === 'HR Training' ? '9999' : '7999' }))}>
                   <option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option>
                 </select>
               </label>
@@ -1638,25 +1643,31 @@ function App() {
             </div>
             <button className="apx-btn" type="submit">Add Training Student</button>
           </form>
-          <h3 style={{ marginTop: 24 }}>Student Fee & Progress Records</h3>
-          <div className="apx-tablewrap">
-            <table className="apx-table">
-              <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
-              <tbody>
-                {trainingStudents.map(t => {
-                  const paid = trainingPayments.filter(p => p.student_id === t.id).reduce((sum, p) => sum + Number(p.amount || 0), 0)
-                  return <tr key={t.id}>
-                    <td>{t.full_name}</td><td>{t.mobile}</td><td>{t.course_name}</td>
-                    <td>₹{Number(t.course_fee).toLocaleString('en-IN')}</td>
-                    <td>₹{paid.toLocaleString('en-IN')}</td>
-                    <td>₹{Math.max(0, Number(t.course_fee) - paid).toLocaleString('en-IN')}</td>
-                    <td><select value={t.status} onChange={e => updateTrainingStudentStatus(t.id, e.target.value)}>{['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(v => <option key={v}>{v}</option>)}</select></td>
-                  </tr>
-                })}
-              </tbody>
-            </table>
-            {!trainingStudents.length && <p className="apx-muted">No training students added yet.</p>}
-          </div>
+          <h3 style={{ marginTop: 24 }}>Student Fee & Progress Records — Separate Categories</h3>
+          {['IT', 'Non-IT'].map(category => {
+            const categoryStudents = trainingStudents.filter(t => (t.training_category || (t.course_name === 'Java + AI' ? 'IT' : 'Non-IT')) === category)
+            return <div className="apx-card" key={category} style={{ marginTop: 16 }}>
+              <h3>{category === 'IT' ? 'IT Students' : 'Non-IT Students'} ({categoryStudents.length})</h3>
+              <div className="apx-tablewrap">
+                <table className="apx-table">
+                  <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {categoryStudents.map(t => {
+                      const paid = trainingPayments.filter(p => p.student_id === t.id).reduce((sum, p) => sum + Number(p.amount || 0), 0)
+                      return <tr key={t.id}>
+                        <td>{t.full_name}</td><td>{t.mobile}</td><td>{t.course_name}</td>
+                        <td>₹{Number(t.course_fee).toLocaleString('en-IN')}</td>
+                        <td>₹{paid.toLocaleString('en-IN')}</td>
+                        <td>₹{Math.max(0, Number(t.course_fee) - paid).toLocaleString('en-IN')}</td>
+                        <td><select value={t.status} onChange={e => updateTrainingStudentStatus(t.id, e.target.value)}>{['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(v => <option key={v}>{v}</option>)}</select></td>
+                      </tr>
+                    })}
+                  </tbody>
+                </table>
+                {!categoryStudents.length && <p className="apx-muted">No {category} students added yet.</p>}
+              </div>
+            </div>
+          })}
           <h3 style={{ marginTop: 24 }}>Record Course Fee Instalment</h3>
           <form onSubmit={addTrainingPayment}>
             <div className="apx-grid">
