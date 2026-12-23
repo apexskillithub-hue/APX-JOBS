@@ -1691,9 +1691,6 @@ function App() {
             <button onClick={() => { setPage('auth'); setAuthMode('login'); setEmail(''); setPassword('') }}>
               Company Portal
             </button>
-            <button onClick={() => { setPage('auth'); setAuthMode('staff-login'); setEmail('apx.hr@outlook.com'); setPassword('') }}>
-              Employees Login
-            </button>
           </>}
         </div>
       </header>
@@ -2280,8 +2277,8 @@ function App() {
         </div>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🧾 Student & Attendance Activity ({trainingActivity.length}) — Click to Open</summary>
-          <p className="apx-muted">Student and attendance changes are recorded automatically with timestamps.</p>
-          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Time</th><th>Record</th><th>Action</th></tr></thead><tbody>{trainingActivity.map(item => <tr key={item.id}><td>{new Date(item.changed_at).toLocaleString('en-IN')}</td><td>{item.table_name === 'training_students' ? 'Student' : 'Attendance'}</td><td>{item.action}</td></tr>)}</tbody></table></div>
+          <p className="apx-muted">Staff and admin changes recorded automatically with account and timestamp.</p>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Time</th><th>Staff / Admin</th><th>Record</th><th>Action</th></tr></thead><tbody>{trainingActivity.map(item => <tr key={item.id}><td>{new Date(item.changed_at).toLocaleString('en-IN')}</td><td>{item.actor_email || 'APX Account'}</td><td>{item.table_name === 'training_students' ? 'Student' : 'Attendance'}</td><td>{item.action}</td></tr>)}</tbody></table></div>
           {!trainingActivity.length && <p className="apx-muted">Activity records levu.</p>}
         </details>
         <details className="apx-card">
