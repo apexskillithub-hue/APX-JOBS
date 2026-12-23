@@ -536,6 +536,7 @@ function App() {
   })
   const [trainingStudents, setTrainingStudents] = useState([])
   const [editingTrainingStudent, setEditingTrainingStudent] = useState(null)
+  const [trainingStudentReturnCategory, setTrainingStudentReturnCategory] = useState('')
   const [trainingStudentEditForm, setTrainingStudentEditForm] = useState({})
   const [trainingPayments, setTrainingPayments] = useState([])
   const [trainingAttendance, setTrainingAttendance] = useState([])
@@ -563,6 +564,18 @@ function App() {
   const [interview, setInterview] = useState({
     applicationId: '', scheduledAt: '', mode: 'online', meetingLink: '', location: ''
   })
+
+  useEffect(() => {
+    if (!trainingStudentReturnCategory) return
+    const timer = window.setTimeout(() => {
+      document.getElementById(`apx-training-category-${trainingStudentReturnCategory}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      })
+      setTrainingStudentReturnCategory('')
+    }, 120)
+    return () => window.clearTimeout(timer)
+  }, [trainingStudentReturnCategory])
 
   useEffect(() => {
     if (!editingTrainingStudent) return
@@ -1049,12 +1062,15 @@ function App() {
     if (!payload.full_name.trim() || !payload.mobile.trim() || !Number.isFinite(payload.course_fee) || payload.course_fee < 0) {
       return notice('Student name, mobile and valid course fee enter cheyyandi.', true)
     }
+    const currentStudent = trainingStudents.find(student => student.id === editingTrainingStudent)
+    const returnCategory = currentStudent?.training_category || (currentStudent?.course_name === 'Java + AI' ? 'IT' : 'Non-IT')
     const { error } = await supabase.from('training_students').update(payload).eq('id', editingTrainingStudent)
     if (error) return notice(error.message, true)
     setEditingTrainingStudent(null)
     setTrainingStudentEditForm({})
     notice('Student details updated successfully.')
     await loadAdmin({ silent: true })
+    setTrainingStudentReturnCategory(returnCategory)
   }
 
   async function addTrainingPayment(e) {
@@ -1787,7 +1803,7 @@ function App() {
           <h3 style={{ marginTop: 24 }}>Student Fee & Progress Records — Separate Categories</h3>
           {['IT', 'Non-IT'].map(category => {
             const categoryStudents = trainingStudents.filter(t => (t.training_category || (t.course_name === 'Java + AI' ? 'IT' : 'Non-IT')) === category)
-            return <div className="apx-card" key={category} style={{ marginTop: 16 }}>
+            return <div id={`apx-training-category-${category}`} className="apx-card" key={category} style={{ marginTop: 16, scrollMarginTop: 24 }}>
               <h3>{category === 'IT' ? 'IT Students' : 'Non-IT Students'} ({categoryStudents.length})</h3>
               <div className="apx-tablewrap">
                 <table className="apx-table apx-training-fee-table">
