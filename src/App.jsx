@@ -1910,7 +1910,7 @@ function App() {
               <tbody>{demoSessions.map(item => <tr key={item.id}><td>{item.full_name}</td><td>{item.mobile}</td><td>{item.course_name}</td><td>{item.reference_source || '—'}</td><td>{item.demo_date}</td><td>{item.attendance_status}</td><td>{item.status}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_demo_sessions', item.id, `Demo: ${item.full_name}`)}>Delete</button></td></tr>)}</tbody>
             </table></div>
           </details>
-          <h3 style={{ marginTop: 24 }}>Student Records — Category & Batch Folders</h3>
+          <h3 style={{ marginTop: 24 }}>Student Records — {trainingStudents.length} Total Students</h3>
           {['IT', 'Non-IT', 'HR'].map(category => {
             const categoryStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === category)
             const batchNames = [...new Set(categoryStudents.map(student => (student.batch_name || '').trim() || 'Unassigned'))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
@@ -1932,11 +1932,11 @@ function App() {
               {selectedBatch && <div style={{ marginTop: 16 }}>
                 <h4>📁 {selectedBatch} — {batchStudents.length} Students</h4>
                 <div className="apx-tablewrap"><table className="apx-table apx-training-fee-table">
-                  <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Edit</th><th>Delete</th></tr></thead>
-                  <tbody>{batchStudents.map(student => {
+                  <thead><tr><th>S.No.</th><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Edit</th><th>Delete</th></tr></thead>
+                  <tbody>{batchStudents.map((student, studentIndex) => {
                     const paid = trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0)
                     return <tr key={student.id}>
-                      <td>{student.full_name}</td><td>{student.mobile}</td><td>{student.course_name}</td><td>{student.reference_source || '—'}</td>
+                      <td>{studentIndex + 1}</td><td>{student.full_name}</td><td>{student.mobile}</td><td>{student.course_name}</td><td>{student.reference_source || '—'}</td>
                       <td>₹{Number(student.course_fee).toLocaleString('en-IN')}</td><td>₹{paid.toLocaleString('en-IN')}</td>
                       <td>₹{Math.max(0, Number(student.course_fee) - paid).toLocaleString('en-IN')}</td>
                       <td><select value={student.status} onChange={e => updateTrainingStudentStatus(student.id, e.target.value)}>{['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(value => <option key={value}>{value}</option>)}</select></td>
