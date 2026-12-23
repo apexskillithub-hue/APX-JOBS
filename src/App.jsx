@@ -2273,6 +2273,12 @@ function App() {
           </div>
         </div>
         <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🧾 Student & Attendance Activity ({trainingActivity.length}) — Click to Open</summary>
+          <p className="apx-muted">Staff and admin changes recorded automatically with account and timestamp.</p>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Time</th><th>Staff / Admin</th><th>Record</th><th>Action</th></tr></thead><tbody>{trainingActivity.map(item => <tr key={item.id}><td>{new Date(item.changed_at).toLocaleString('en-IN')}</td><td>{item.actor_email || 'APX Account'}</td><td>{item.table_name === 'training_students' ? 'Student' : 'Attendance'}</td><td>{item.action}</td></tr>)}</tbody></table></div>
+          {!trainingActivity.length && <p className="apx-muted">Activity records levu.</p>}
+        </details>
+        <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 College Workshops Management ({colleges.length} Colleges · {collegeWorkshops.length} Programs · {workshopRegistrations.length} Students) — Click to Open</summary>
           <p className="apx-muted">College partnerships, workshop schedules, participant registrations, attendance, payments and certificates. Admin-only records.</p>
           <div className="apx-grid">
