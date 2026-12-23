@@ -959,6 +959,7 @@ function App() {
     e.preventDefault()
     const payload = {
       ...trainingStudentForm,
+      training_category: trainingStudentForm.course_name === 'Java + AI' ? 'IT' : 'Non-IT',
       course_fee: Number(trainingStudentForm.course_fee),
       email: trainingStudentForm.email || null,
       batch_name: trainingStudentForm.batch_name || null,
@@ -1199,20 +1200,18 @@ function App() {
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
     })[char])
     const makeRows = rows => rows.map((row, rowIndex) =>
-      `<Row ss:AutoFitHeight="1" ss:Height="${rowIndex === 0 ? 28 : 22}">${row.map(value =>
-        rowIndex === 0
-          ? `<Cell ss:StyleID="Header"><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
-          : `<Cell ss:StyleID="Body"><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
+      `<Row ss:AutoFitHeight="1" ss:Height="${rowIndex === 0 ? 30 : 24}">${row.map((value, columnIndex) =>
+        `<Cell ss:Index="${columnIndex + 1}" ss:StyleID="${rowIndex === 0 ? 'Header' : 'Body'}"><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
       ).join('')}</Row>`
     ).join('')
     const sheet = (name, headers, records) => {
       const rows = [headers, ...records]
       const columns = headers.map((header, index) => {
         const longest = rows.reduce((max, row) => Math.max(max, String(row[index] ?? '').length), String(header).length)
-        const width = Math.max(95, Math.min(260, longest * 7 + 24))
+        const width = Math.max(index === 0 ? 150 : 110, Math.min(index === 0 ? 240 : 220, longest * 8 + 30))
         return `<Column ss:AutoFitWidth="0" ss:Width="${width}"/>`
       }).join('')
-      return `<Worksheet ss:Name="${name}"><Table>${columns}${makeRows(rows)}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>`
+      return `<Worksheet ss:Name="${name}"><Table ss:ExpandedColumnCount="${headers.length}" ss:ExpandedRowCount="${rows.length}">${columns}${makeRows(rows)}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>`
     }
     const dateText = value => value ? new Date(value).toLocaleString('en-IN') : ''
     const companyName = userId => companies.find(item => item.user_id === userId)?.company_name || ''
@@ -1227,7 +1226,7 @@ function App() {
  <Styles>
   <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Arial" ss:Size="10"/></Style>
   <Style ss:ID="Header"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#202020" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#C90018"/></Borders></Style>
-  <Style ss:ID="Body"><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Arial" ss:Size="10"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E5E5E5"/></Borders></Style>
+  <Style ss:ID="Body"><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="0"/><Font ss:FontName="Arial" ss:Size="10"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E5E5E5"/></Borders></Style>
  </Styles>
  ${sheet('Enquiries', ['Name', 'Mobile', 'Email', 'Course / Service', 'Qualification / Organization', 'Status', 'Submitted Date'], enquiries.map(e => [e.full_name, e.mobile, e.email, e.program_name, e.qualification, e.status, dateText(e.created_at)]))}
  ${sheet('Jobs', ['Company', 'Job Title', 'Location', 'Salary', 'Job Type', 'Openings', 'Status', 'Created Date'], allJobs.map(j => [companyName(j.company_user_id), j.title, j.location, j.salary, j.job_type, j.openings, j.status, dateText(j.created_at)]))}
@@ -1635,7 +1634,7 @@ function App() {
               <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
               <Field label="Email (optional)" type="email" value={trainingStudentForm.email} onChange={v => setTrainingStudentForm(p => ({ ...p, email: v }))} />
               <label className="apx-label">Student Category
-                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => setTrainingStudentForm(p => ({ ...p, training_category: e.target.value, course_name: e.target.value === 'IT' ? 'Java + AI' : 'HR Training', course_fee: e.target.value === 'IT' ? '18999' : '9999' }))}>
+                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => setTrainingStudentForm(p => ({ ...p, training_category: e.target.value, course_name: e.target.value === 'IT' ? 'Java + AI' : 'Non-IT Training', course_fee: e.target.value === 'IT' ? '18999' : '7999' }))}>
                   <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option>
                 </select>
               </label>
