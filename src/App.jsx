@@ -1641,7 +1641,7 @@ function App() {
             <button onClick={logout}>Logout</button>
           </> : (
             <button onClick={() => { setPage('auth'); setAuthMode('login') }}>
-              Career Portal
+              Company Portal
             </button>
           )}
         </div>
@@ -1755,7 +1755,7 @@ function App() {
   function AuthPage() {
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>APX WORKS Career Portal</h2>
+        <h2>APX WORKS Company Portal</h2>
         <p className="apx-muted">For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.</p>
         {Notice()}
         <form onSubmit={login}>
@@ -2543,6 +2543,7 @@ function App() {
             <div className="apx-hero-actions">
               <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Send Enquiry</button>
               <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
+              <button className="apx-btn" onClick={() => setPage('apx-careers')}>APX WORKS Careers</button>
             </div>
           </section>
 
@@ -2593,6 +2594,22 @@ function App() {
         {page === 'courses' && <section className="apx-section"><h2>APX WORKS Training Programs</h2><p>IT and Non-IT skill development programs.</p>{CourseCards()}</section>}
         {page === 'jobs' && JobList()}
 
+        {page === 'apx-careers' && (
+          <section className="apx-section">
+            <div className="apx-hero">
+              <p className="apx-hero-tag">APX WORKS | INTERNAL CAREERS</p>
+              <h1>Build Your Career With APX WORKS</h1>
+              <p>Explore job opportunities within APX WORKS. This portal displays APX WORKS openings only; vacancies from other companies are listed separately under Find Jobs.</p>
+            </div>
+            <div className="apx-card" style={{ maxWidth: 760, margin: '24px auto', textAlign: 'center' }}>
+              <h2>Current Openings</h2>
+              <p>There are no active APX WORKS vacancies at the moment.</p>
+              <p className="apx-muted">Please check back later for new openings.</p>
+              <button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'APX WORKS Career Interest', qualification: '' }); setPage('enquiry') }}>Register Your Interest</button>
+            </div>
+          </section>
+        )}
+
         {page === 'college' && (
           <section className="apx-section">
             <h2>College Programs</h2><p>Internships and workshops for colleges and students.</p>
@@ -2624,7 +2641,7 @@ function App() {
           <div className="apx-card">
             <h2>Admin Access Restricted</h2>
             <p>Authorized APX admin account tho login avvali.</p>
-            <button className="apx-btn" onClick={() => { setPage('auth'); setAuthMode('login') }}>Career Portal</button>
+            <button className="apx-btn" onClick={() => { setPage('auth'); setAuthMode('login') }}>Company Portal</button>
           </div>
         )}
       </main>
