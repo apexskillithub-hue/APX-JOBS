@@ -1,64 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" role="img" aria-label="Snowy Christmas village with glowing cottages and pine trees">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" role="img" aria-label="Blue snowy mountain Christmas scene with a white pine tree, decorated Christmas tree and wooden cabin">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#123d38"/><stop offset=".72" stop-color="#092c29"/><stop offset="1" stop-color="#071f1e"/></linearGradient>
- <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fff6e7"/><stop offset="1" stop-color="#d8d9c9"/></linearGradient>
- <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#a85a38"/><stop offset="1" stop-color="#633322"/></linearGradient>
- <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#fdf0d9"/><stop offset="1" stop-color="#d8d0bc"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#ffcf77" stop-opacity=".8"/><stop offset="1" stop-color="#ffb34c" stop-opacity="0"/></radialGradient>
- <filter id="soft"><feGaussianBlur stdDeviation="16"/></filter>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#07518a"/><stop offset=".58" stop-color="#1685bd"/><stop offset="1" stop-color="#b9e7f8"/></linearGradient>
+ <linearGradient id="mountain" x2="0" y2="1"><stop stop-color="#e8f8ff"/><stop offset=".45" stop-color="#9ed7ef"/><stop offset="1" stop-color="#3c8fbd"/></linearGradient>
+ <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dceff8"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b97832"/><stop offset="1" stop-color="#633719"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9dce9"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
 </defs>
-<rect width="1600" height="620" fill="url(#sky)"/>
-<g fill="#fff2d7" opacity=".8"><circle cx="140" cy="82" r="3"/><circle cx="280" cy="145" r="2"/><circle cx="440" cy="70" r="3"/><circle cx="610" cy="125" r="2"/><circle cx="790" cy="55" r="3"/><circle cx="990" cy="105" r="2"/><circle cx="1190" cy="66" r="3"/><circle cx="1390" cy="130" r="2"/><circle cx="1510" cy="75" r="3"/></g>
-<g fill="#f6d49a" opacity=".75"><path d="M210 75l8 20 21 2-16 14 5 21-18-12-18 12 5-21-16-14 21-2z"/><path d="M1290 90l7 17 18 2-14 12 4 18-15-10-15 10 4-18-14-12 18-2z"/></g>
-<g opacity=".5" filter="url(#soft)"><ellipse cx="800" cy="530" rx="760" ry="72" fill="#020f0e"/></g>
-<!-- pine trees -->
-<g fill="#1c4b3b" stroke="#53745d" stroke-width="5">
- <path d="M80 450l75-180 75 180z"/><path d="M95 390l60-145 60 145z"/><path d="M118 330l37-115 37 115z"/>
- <path d="M290 470l95-230 95 230z"/><path d="M310 390l75-180 75 180z"/><path d="M340 315l45-130 45 130z"/>
- <path d="M1180 455l85-210 85 210z"/><path d="M1200 380l65-165 65 165z"/><path d="M1225 310l40-120 40 120z"/>
- <path d="M1400 470l95-235 95 235z"/><path d="M1420 390l75-180 75 180z"/><path d="M1455 315l40-130 40 130z"/>
+<rect width="1600" height="760" fill="url(#sky)"/>
+<circle cx="1320" cy="135" r="74" fill="#fff7d6" opacity=".45" filter="url(#glow)"/>
+<circle cx="1320" cy="135" r="42" fill="#fff7df" opacity=".7"/>
+<g fill="#fff" opacity=".9"><circle cx="90" cy="88" r="4"/><circle cx="210" cy="155" r="3"/><circle cx="355" cy="72" r="5"/><circle cx="510" cy="130" r="3"/><circle cx="680" cy="68" r="4"/><circle cx="835" cy="155" r="4"/><circle cx="1000" cy="72" r="3"/><circle cx="1150" cy="190" r="4"/><circle cx="1480" cy="78" r="4"/><circle cx="1540" cy="225" r="3"/></g>
+<!-- distant snowy mountain range -->
+<path d="M0 470L170 260 260 350 430 145 590 390 770 190 930 400 1110 220 1270 395 1435 175 1600 410V760H0Z" fill="url(#mountain)"/>
+<path d="M90 365l80-105 60 82 42-31 158-166 68 95-44-21-24 29-36-13-33 42-37-8-44 53-46-13-40 54zM670 310l100-120 74 89 55-44 95 151-76-48-46 16-54-44-44 11-44-30zM1210 318l225-143 80 100-62-25-40 33-41-11-38 42-49-14z" fill="#fff" opacity=".96"/>
+<path d="M0 520q220-65 430 0t420-5q210-60 420 0t330-5v250H0Z" fill="url(#snow)"/>
+<!-- forest silhouettes -->
+<g fill="#073c5c" opacity=".8"><path d="M0 545l55-145 55 145zM55 565l80-190 80 190zM180 565l72-175 72 175zM1280 560l65-160 65 160zM1390 565l85-205 85 205zM1500 570l55-140 55 140z"/></g>
+<!-- snowy white pine tree left -->
+<g transform="translate(105 205)">
+ <path d="M120 0L25 170h57L5 285h78L-8 420h256l-92-135h76l-76-115h57z" fill="#f9fdff" stroke="#c5e6f3" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M120 35L87 170h66zM120 170L58 285h124zM120 285L35 405h170z" fill="#e7f6fc" opacity=".55"/>
+ <rect x="105" y="408" width="30" height="70" fill="#6c4a30"/>
 </g>
-<g fill="#f4ead8"><path d="M88 425q65 25 135 0l-16 24q-48 15-102 0z"/><path d="M298 440q86 27 174 0l-18 26q-70 15-138 0z"/><path d="M1188 430q75 24 155 0l-17 25q-65 16-121 0z"/><path d="M1410 440q86 27 174 0l-18 26q-70 15-138 0z"/></g>
-<!-- left cottage -->
-<g>
- <ellipse cx="400" cy="505" rx="270" ry="22" fill="#020f0e" opacity=".5"/>
- <rect x="180" y="365" width="445" height="140" rx="8" fill="url(#wood)" stroke="#e1b88a" stroke-width="5"/>
- <path d="M145 375l255-160 260 160z" fill="#7e3c2b" stroke="#dba67b" stroke-width="5"/>
- <path d="M130 367q115 18 270-3 150 20 274 1l-18 35q-125 20-255 0-145 20-254 0z" fill="url(#roof)"/>
- <rect x="230" y="410" width="80" height="95" fill="#4c2c20" stroke="#d4a16e" stroke-width="6"/>
- <rect x="345" y="410" width="92" height="95" fill="#4c2c20" stroke="#d4a16e" stroke-width="6"/>
- <rect x="485" y="410" width="80" height="95" fill="#4c2c20" stroke="#d4a16e" stroke-width="6"/>
- <g fill="#ffbd63"><rect x="242" y="423" width="25" height="35"/><rect x="275" y="423" width="23" height="35"/><rect x="359" y="423" width="27" height="35"/><rect x="396" y="423" width="28" height="35"/><rect x="498" y="423" width="24" height="35"/><rect x="530" y="423" width="23" height="35"/></g>
- <path d="M325 505v-58q0-45 65-45t65 45v58z" fill="#3d281f" stroke="#d5a274" stroke-width="5"/>
- <circle cx="435" cy="480" r="5" fill="#e7c48d"/>
+<!-- small pine trees -->
+<g fill="#07506d"><path d="M390 550l70-175 70 175zM410 480l50-135 50 135zM1160 555l80-200 80 200zM1182 470l58-145 58 145z"/></g>
+<!-- wooden cabin on right -->
+<g transform="translate(1030 300)">
+ <ellipse cx="260" cy="380" rx="330" ry="35" fill="#5a9fbd" opacity=".35"/>
+ <rect x="45" y="190" width="475" height="230" rx="8" fill="url(#wood)" stroke="#633d22" stroke-width="10"/>
+ <path d="M0 205L280 15l300 190z" fill="#74401f" stroke="#57321e" stroke-width="10"/>
+ <path d="M-22 196q290 42 620 0l-30 52q-280 35-560 0z" fill="url(#roof)" stroke="#d6edf7" stroke-width="6"/>
+ <path d="M90 245v175M180 245v175M370 245v175M460 245v175" stroke="#8b5228" stroke-width="9"/>
+ <rect x="100" y="265" width="95" height="100" fill="#ffe4a3" stroke="#54351f" stroke-width="12"/>
+ <path d="M147 265v100M100 315h95" stroke="#54351f" stroke-width="9"/>
+ <rect x="340" y="260" width="100" height="160" rx="45" fill="#432719" stroke="#d8b07c" stroke-width="12"/>
+ <circle cx="415" cy="350" r="7" fill="#ffd982"/>
+ <path d="M385 190V65l45-80 45 80v125z" fill="#713c20" stroke="#58321b" stroke-width="8"/>
+ <path d="M365 68q65 25 130 0l-18 30q-45 20-95 0z" fill="url(#roof)"/>
 </g>
-<!-- center small cottage -->
-<g>
- <rect x="690" y="420" width="230" height="90" fill="#75402b" stroke="#d6a77c" stroke-width="4"/>
- <path d="M660 425l145-110 145 110z" fill="#8b4a32" stroke="#d6a77c" stroke-width="4"/>
- <path d="M650 417q150 24 310 0l-15 27q-140 20-280 0z" fill="url(#roof)"/>
- <rect x="735" y="450" width="48" height="60" fill="#39261f" stroke="#d4a16e" stroke-width="4"/><rect x="815" y="450" width="60" height="40" fill="#ffbd63"/>
+<!-- central decorated Christmas tree -->
+<g transform="translate(720 305)">
+ <path d="M125 0L40 150h55L15 265h80L-5 390h265l-100-125h80l-80-115h55z" fill="#087444" stroke="#075637" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M125 10L110 150h30zM125 150L90 265h70zM125 265L70 390h110z" fill="#2c9b65" opacity=".7"/>
+ <rect x="108" y="385" width="36" height="70" fill="#744521"/>
+ <path d="M125-24l13 28 31 4-23 21 6 31-27-16-27 16 6-31L81 8l31-4z" fill="#ffdb62" stroke="#fff0a6" stroke-width="4"/>
+ <g stroke="#f8d36c" stroke-width="7" fill="none"><path d="M58 145q70 65 138 0M30 270q95 75 190 0M0 365q125 82 250 0"/></g>
+ <g fill="#e74b45" stroke="#ffe8b2" stroke-width="3"><circle cx="90" cy="120" r="13"/><circle cx="160" cy="190" r="13"/><circle cx="65" cy="250" r="13"/><circle cx="190" cy="310" r="13"/><circle cx="115" cy="340" r="13"/></g>
+ <g fill="#ffdc61"><circle cx="155" cy="115" r="9"/><circle cx="110" cy="210" r="9"/><circle cx="175" cy="265" r="9"/><circle cx="75" cy="320" r="9"/></g>
+ <g fill="#dff6ff"><rect x="50" y="455" width="54" height="48" rx="4"/><rect x="112" y="455" width="54" height="48" rx="4"/><rect x="174" y="455" width="54" height="48" rx="4"/></g>
+ <g stroke="#e34c43" stroke-width="10"><path d="M77 455v48M139 455v48M201 455v48"/></g>
+ <g stroke="#e34c43" stroke-width="8"><path d="M50 478h54M112 478h54M174 478h54"/></g>
 </g>
-<!-- right grand lodge -->
-<g>
- <ellipse cx="1170" cy="510" rx="300" ry="25" fill="#020f0e" opacity=".5"/>
- <rect x="960" y="350" width="470" height="160" fill="#713c2b" stroke="#d7a477" stroke-width="5"/>
- <path d="M915 360l280-170 285 170z" fill="#8e4a32" stroke="#d4a477" stroke-width="5"/>
- <path d="M895 350q300 24 600 0l-20 42q-280 23-560 0z" fill="url(#roof)"/>
- <rect x="1050" y="405" width="82" height="105" fill="#3b281f" stroke="#d4a477" stroke-width="5"/>
- <rect x="1170" y="410" width="86" height="100" fill="#3b281f" stroke="#d4a477" stroke-width="5"/>
- <rect x="1300" y="405" width="82" height="105" fill="#3b281f" stroke="#d4a477" stroke-width="5"/>
- <g fill="#ffbf68"><rect x="1063" y="420" width="25" height="37"/><rect x="1095" y="420" width="25" height="37"/><rect x="1183" y="425" width="26" height="34"/><rect x="1217" y="425" width="25" height="34"/><rect x="1312" y="420" width="25" height="37"/><rect x="1344" y="420" width="25" height="37"/></g>
- <path d="M1110 510v-60q0-56 78-56t78 56v60z" fill="#3b281f" stroke="#d4a477" stroke-width="5"/>
- <path d="M1190 365v-165l55-105 55 105v165z" fill="#b95e3e" stroke="#e3b68c" stroke-width="5"/>
- <path d="M1180 205q65 18 130 0l-13 28q-55 16-105 0z" fill="url(#roof)"/>
- <path d="M1197 315q48 14 96 0l-10 25q-40 12-76 0z" fill="url(#roof)"/>
- <path d="M1220 365v-58q0-40 27-40t27 40v58z" fill="#3b281f" stroke="#e0b38c" stroke-width="5"/>
-</g>
-<!-- warm windows glow -->
-<g fill="url(#glow)"><circle cx="275" cy="440" r="75"/><circle cx="400" cy="440" r="85"/><circle cx="1085" cy="440" r="85"/><circle cx="1210" cy="445" r="90"/><circle cx="1340" cy="440" r="85"/></g>
-<!-- ornaments -->
-<g><circle cx="680" cy="215" r="24" fill="#c15a3b"/><circle cx="680" cy="215" r="17" fill="none" stroke="#f2c58a" stroke-width="3"/><circle cx="850" cy="180" r="18" fill="#d49b48"/><circle cx="850" cy="180" r="12" fill="none" stroke="#fff0d1" stroke-width="2"/><circle cx="1480" cy="250" r="22" fill="#b54a37"/><circle cx="1480" cy="250" r="15" fill="none" stroke="#f4d4a2" stroke-width="3"/></g>
-<g fill="#f4ead8"><path d="M0 520q180 28 360 0t360 0 360 0 520 0v100H0z"/><path d="M0 520q180 28 360 0t360 0 360 0 520 0" fill="none" stroke="#fff7e9" stroke-width="12"/></g>
-<g fill="#fff" opacity=".85"><circle cx="180" cy="150" r="5"/><circle cx="520" cy="125" r="4"/><circle cx="930" cy="95" r="5"/><circle cx="1110" cy="155" r="4"/><circle cx="1510" cy="180" r="5"/></g>
+<!-- snowy foreground drifts -->
+<path d="M0 650q190-70 390 0t390-5q210-75 420 0t400-5v120H0Z" fill="#fff"/>
+<path d="M0 650q190-70 390 0t390-5q210-75 420 0t400-5" fill="none" stroke="#e5f6fc" stroke-width="12"/>
+<!-- falling snow -->
+<g fill="#fff" opacity=".85"><circle cx="130" cy="230" r="5"/><circle cx="300" cy="320" r="4"/><circle cx="610" cy="240" r="5"/><circle cx="940" cy="275" r="4"/><circle cx="1080" cy="160" r="5"/><circle cx="1490" cy="330" r="5"/><circle cx="530" cy="520" r="4"/><circle cx="980" cy="560" r="5"/></g>
 </svg>
