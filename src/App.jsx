@@ -84,7 +84,7 @@ const companyOpenings = [
   },
   {
     id: 'capgemini-cybersecurity',
-    company: 'Capgemini',
+    company: 'We Are Hiring',
     title: 'Cybersecurity',
     experience: '2026 pass-outs',
     location: 'South India',
@@ -95,7 +95,7 @@ const companyOpenings = [
   },
   {
     id: 'adobe-java-python',
-    company: 'Adobe',
+    company: 'We Are Hiring',
     title: 'Java / Python',
     experience: '2026 pass-outs',
     location: 'South India',
@@ -106,7 +106,7 @@ const companyOpenings = [
   },
   {
     id: 'cgi-java-python',
-    company: 'CGI',
+    company: 'We Are Hiring',
     title: 'Java / Python',
     experience: '2026 pass-outs',
     location: 'South India',
@@ -769,7 +769,7 @@ function App() {
 
     setJobs((data || []).map(j => ({
       ...j,
-      company_name: companyRows.find(c => c.user_id === j.company_user_id)?.company_name || 'APX WORKS Partner'
+      company_name: 'We Are Hiring · Company Name: Confidential'
     })))
   }
 
