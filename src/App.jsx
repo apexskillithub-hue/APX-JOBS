@@ -299,6 +299,11 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app .apx-pill{background:color-mix(in srgb,var(--fest-primary) 10%,white)!important;color:var(--fest-primary)!important;border:1px solid var(--fest-accent)!important}
 .apx-app .apx-success-placement{color:#000000!important;-webkit-text-fill-color:#000000!important}
 .apx-app .apx-footer{background:linear-gradient(110deg,var(--fest-primary),var(--fest-secondary))!important;color:#fff!important;border-top:3px solid var(--fest-accent)!important}
+.apx-app .apx-footer-brands{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:22px;font-weight:900;letter-spacing:.4px}
+.apx-app .apx-footer-works{color:#d9f5df!important;-webkit-text-fill-color:#d9f5df!important}
+.apx-app .apx-footer-jobs{color:#bfe3ff!important;-webkit-text-fill-color:#bfe3ff!important}
+.apx-app .apx-footer-divider{color:#fff!important}
+
 .apx-festival-banner{
   position:relative;overflow:hidden;text-align:center;padding:11px 14px;color:#fff;
   background:linear-gradient(100deg,var(--fest-primary),var(--fest-secondary));
@@ -1738,7 +1743,7 @@ function App() {
       </main>
 
       <footer className="apx-footer">
-        <b>APX WORKS | APX JOBS</b>
+        <div className="apx-footer-brands"><strong className="apx-footer-works">APX WORKS</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
         <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
         <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
       </footer>
