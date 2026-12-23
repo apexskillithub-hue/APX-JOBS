@@ -161,104 +161,25 @@ a{color:#1a73e8}
   .apx-section h2{font-size:23px}
 }
 
-/* APX JOBS — LIGHT SPIDER-MAN THEME */
-:root{
-  --spider-red:#e62429;
-  --spider-blue:#0756a8;
-  --spider-text:#172b45;
-}
-html,body,#root{min-height:100%;background:#fff!important;color:#172b45!important}
-body{background:#fff!important;color:#172b45!important}
-.apx-nav{
-  background:rgba(255,255,255,.97)!important;
-  border-bottom:2px solid rgba(230,36,41,.18)!important;
-  box-shadow:0 4px 18px rgba(7,40,80,.08)!important
-}
-.apx-logo,.apx-footer b{
-  background:linear-gradient(90deg,#e62429,#0756a8)!important;
-  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important
-}
-.apx-nav button{background:#fff!important;color:#0756a8!important;border:1px solid #cbd9e8!important}
-.apx-nav button:hover{background:#eaf3ff!important}
-.apx-main{background:#fff!important;color:#172b45!important}
-.apx-hero{
-  color:#172b45!important;
-  border:1px solid #c8ddf5!important;
-  background-color:#f7fbff!important;
-  background-image:
-    repeating-radial-gradient(circle at 50% 0%,transparent 0 35px,rgba(7,86,168,.10) 36px 37px,transparent 38px 68px),
-    repeating-conic-gradient(from 0deg at 50% 0%,transparent 0deg 14deg,rgba(230,36,41,.07) 14.4deg 14.8deg,transparent 15.2deg 30deg),
-    linear-gradient(135deg,#fff,#edf5ff 58%,#fff5f5)!important;
-  box-shadow:0 10px 30px rgba(7,40,80,.08)!important
-}
-.apx-hero:before,.apx-hero:after{background:radial-gradient(circle,rgba(230,36,41,.10),rgba(7,86,168,.06) 65%,transparent 70%)!important}
-.apx-hero-tag{color:#e62429!important}
-.apx-weather{color:#17416c!important;background:rgba(255,255,255,.9)!important;border:1px solid #c8ddf5!important}
-.apx-section{
-  color:#172b45!important;
-  background-image:repeating-radial-gradient(circle at 100% 0%,transparent 0 43px,rgba(7,86,168,.035) 44px 45px,transparent 46px 84px)!important
-}
-.apx-section h2{color:#102b4c!important}
-.apx-card{
-  color:#172b45!important;background:#fff!important;
-  border:1px solid #dce7f2!important;
-  box-shadow:0 5px 18px rgba(7,40,80,.07)!important
-}
-.apx-card h3,.apx-card b{color:#102b4c!important}
-.apx-price{color:#e62429!important}
-.apx-muted,.apx-empty{color:#61748a!important}
-.apx-pill{color:#0756a8!important;background:#eaf3ff!important;border:1px solid #c8ddf5!important}
-.apx-input{color:#172b45!important;background:#fff!important;border:1px solid #cbd9e8!important}
-.apx-input::placeholder{color:#8999aa!important}
-.apx-label{color:#243d59!important}
-.apx-input:focus{border-color:#0756a8!important;box-shadow:0 0 0 3px rgba(7,86,168,.12)!important}
-.apx-btn,.apx-btn2{background:#e62429!important;color:#fff!important;border:1px solid #e62429!important}
-.apx-btn:hover,.apx-btn2:hover{background:#0756a8!important;border-color:#0756a8!important}
-.apx-notice{background:#eaf3ff!important;color:#0756a8!important;border:1px solid #c8ddf5!important}
-.apx-error{background:#fff0f0!important;color:#b4232a!important;border:1px solid #f2c4c6!important}
-.apx-table th{background:#eaf3ff!important;color:#102b4c!important}
-.apx-table td{color:#243d59!important;border-bottom:1px solid #e3ebf3!important}
-.apx-table tr:hover td{background:#f5f9ff!important}
-.apx-footer{color:#61748a!important;background:#fff!important;border-top:2px solid rgba(230,36,41,.18)!important}
+/* APX JOBS — clean Christmas base theme */
+html,body,#root{min-height:100%;background:#f7faf8!important;color:#173b30!important}
+body{background:#f7faf8!important;color:#173b30!important}
+.apx-nav{background:#fff!important;border-bottom:2px solid #d8ad4b!important;box-shadow:0 4px 18px rgba(20,75,50,.08)!important}
+.apx-main{background:#f7faf8!important;color:#173b30!important}
+.apx-section{color:#173b30!important}
+.apx-card{color:#173b30!important;background:#fff!important;border:1px solid #dce8df!important;box-shadow:0 5px 18px rgba(20,75,50,.07)!important}
+.apx-input{color:#173b30!important;background:#fff!important;border:1px solid #cbdccf!important}
+.apx-input::placeholder{color:#899b8e!important}
+.apx-label{color:#244b38!important}
+.apx-input:focus{border-color:#176b46!important;box-shadow:0 0 0 3px rgba(23,107,70,.12)!important}
+.apx-notice{background:#edf7ef!important;color:#145b3b!important;border:1px solid #c8dfce!important}
+.apx-error{background:#fff0f0!important;color:#a91f31!important;border:1px solid #f2c4c6!important}
+.apx-table th{background:#edf7ef!important;color:#145b3b!important}
+.apx-table td{color:#244b38!important;border-bottom:1px solid #e3ece5!important}
+.apx-table tr:hover td{background:#f5faf6!important}
+.apx-footer{color:#f8f4e9!important;background:#123d39!important;border-top:3px solid #d8ad4b!important}
 
-
-/* Animated Spider-Man web overlay — lightweight CSS only */
-.apx-hero{isolation:isolate}
-.apx-hero:before{
-  content:"";position:absolute;inset:-45%;z-index:0;pointer-events:none;
-  width:auto;height:auto;border-radius:0!important;
-  background:
-    repeating-radial-gradient(circle at 50% 50%,transparent 0 28px,rgba(7,86,168,.17) 29px 30px,transparent 31px 56px),
-    repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 14deg,rgba(230,36,41,.13) 14.5deg 14.9deg,transparent 15.4deg 30deg);
-  animation:apx-web-rotate 42s linear infinite;
-  opacity:.8
-}
-.apx-hero:after{
-  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  width:auto;height:auto;border-radius:0!important;
-  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.7) 49%,transparent 63%);
-  transform:translateX(-120%);
-  animation:apx-web-sweep 7s ease-in-out infinite
-}
-.apx-hero>*{z-index:1}
-.apx-section:not(.apx-card){position:relative}
-.apx-section:not(.apx-card)::after{
-  content:"";position:absolute;top:0;right:0;width:150px;height:150px;
-  pointer-events:none;opacity:.45;
-  background:
-    repeating-radial-gradient(circle at 100% 0%,transparent 0 17px,rgba(7,86,168,.16) 18px 19px,transparent 20px 34px),
-    repeating-conic-gradient(from 0deg at 100% 0%,transparent 0deg 17deg,rgba(230,36,41,.11) 17.5deg 18deg,transparent 18.5deg 36deg);
-  animation:apx-web-pulse 5s ease-in-out infinite alternate
-}
-@keyframes apx-web-rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes apx-web-sweep{0%,15%{transform:translateX(-120%);opacity:0}35%{opacity:.8}65%,100%{transform:translateX(120%);opacity:0}}
-@keyframes apx-web-pulse{from{opacity:.2;transform:scale(.92)}to{opacity:.55;transform:scale(1.04)}}
-@media(prefers-reduced-motion:reduce){
-  .apx-hero:before,.apx-hero:after,.apx-section:not(.apx-card)::after{animation:none!important}
-}
-
-
-/* APX JOBS theme switching: system preference by default, manual override available */
+/* Christmas theme color-mode compatibility */
 .apx-app{min-height:100vh;transition:background .25s ease,color .25s ease}
 @media(prefers-color-scheme:dark){
   .apx-app[data-theme="system"]{background:#0b1220;color:#e8eef8}
@@ -298,7 +219,7 @@ body{background:#fff!important;color:#172b45!important}
 .apx-app[data-theme="light"]{background:#fff;color:#172b45}
 
 
-/* APX JOBS — Christmas 2026 seasonal theme */
+/* APX JOBS — Christmas 2026 seasonal theme (Spider-Man styling removed) */
 .apx-christmas-banner{
   position:relative;overflow:hidden;text-align:center;
   padding:11px 14px;color:#fff;
