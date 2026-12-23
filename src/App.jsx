@@ -4,6 +4,48 @@ import { supabase } from './supabaseClient'
 
 const ADMIN_EMAIL = 'manjunadh@apxworks.onmicrosoft.com'
 
+function getFestivalTheme(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(date)
+  const p = Object.fromEntries(parts.map(part => [part.type, part.value]))
+  const key = `${p.month}-${p.day}`
+  const year = Number(p.year)
+
+  const annual = [
+    { start: '01-01', end: '01-03', key: 'new-year', title: 'Happy New Year!', icons: ['🎆', '✨', '🥳'], message: 'New Year • New Goals • New Careers' },
+    { start: '01-26', end: '01-26', key: 'republic', title: 'Happy Republic Day!', icons: ['🇮🇳', '🧡', '💚'], message: 'Celebrating the spirit of India' },
+    { start: '02-14', end: '02-14', key: 'valentine', title: 'Happy Valentine’s Day!', icons: ['❤️', '💝', '🌹'], message: 'Celebrate connection and kindness' },
+    { start: '08-15', end: '08-15', key: 'independence', title: 'Happy Independence Day!', icons: ['🇮🇳', '🕊️', '✨'], message: 'Freedom • Unity • Progress' },
+    { start: '10-02', end: '10-02', key: 'gandhi', title: 'Gandhi Jayanti', icons: ['🕊️', '🇮🇳', '🌼'], message: 'Truth • Peace • Non-violence' },
+    { start: '12-20', end: '12-31', key: 'christmas', title: 'Merry Christmas from APX WORKS!', icons: ['🎄', '🦌', '⛄', '🎁'], message: 'Christmas Wishes • New Opportunities • Bright Careers' }
+  ]
+
+  const festivals2027 = [
+    { start: '01-14', end: '01-16', key: 'sankranti', title: 'Happy Sankranti!', icons: ['🪁', '🌾', '☀️'], message: 'Bhogi • Sankranti • Kanuma' },
+    { start: '02-11', end: '02-11', key: 'vasant', title: 'Happy Vasant Panchami!', icons: ['🌼', '📚', '🌞'], message: 'A celebration of learning and new beginnings' },
+    { start: '03-06', end: '03-06', key: 'shivaratri', title: 'Maha Shivaratri', icons: ['🔱', '🪔', '🙏'], message: 'May peace and positivity be with you' },
+    { start: '03-10', end: '03-10', key: 'eid', title: 'Eid Mubarak!', icons: ['🌙', '⭐', '🕌'], message: 'Wishing you peace, happiness and prosperity' },
+    { start: '03-22', end: '03-23', key: 'holi', title: 'Happy Holi!', icons: ['🎨', '🌈', '💐'], message: 'Colours • Joy • New Beginnings' },
+    { start: '04-07', end: '04-07', key: 'ugadi', title: 'Ugadi Subhakankshalu!', icons: ['🌿', '🥭', '🪔'], message: 'A new year filled with hope and opportunity' },
+    { start: '04-15', end: '04-15', key: 'ramnavami', title: 'Sri Rama Navami Subhakankshalu!', icons: ['🏹', '🪷', '🙏'], message: 'Wishing everyone peace and happiness' },
+    { start: '05-17', end: '05-17', key: 'eid', title: 'Eid al-Adha Mubarak!', icons: ['🌙', '⭐', '🕌'], message: 'Wishing you peace and prosperity' },
+    { start: '06-16', end: '06-16', key: 'eid', title: 'Muharram', icons: ['🌙', '⭐', '🕊️'], message: 'A day of reflection, peace and compassion' },
+    { start: '08-13', end: '08-13', key: 'varalakshmi', title: 'Varalakshmi Vratham Subhakankshalu!', icons: ['🪷', '🪔', '🌺'], message: 'Wishing you happiness and prosperity' },
+    { start: '08-17', end: '08-17', key: 'rakhi', title: 'Happy Raksha Bandhan!', icons: ['🧵', '❤️', '🎁'], message: 'Celebrating the bond of care and love' },
+    { start: '08-25', end: '08-25', key: 'janmashtami', title: 'Krishna Janmashtami Subhakankshalu!', icons: ['🦚', '🪈', '🪔'], message: 'May joy and positivity fill your life' },
+    { start: '09-04', end: '09-04', key: 'ganesh', title: 'Ganesh Chaturthi Subhakankshalu!', icons: ['🐘', '🌺', '🪔'], message: 'Wishing you success and new beginnings' },
+    { start: '09-12', end: '09-12', key: 'onam', title: 'Happy Onam!', icons: ['🌸', '🌼', '🌺'], message: 'Wishing you joy and prosperity' },
+    { start: '10-07', end: '10-09', key: 'dussehra', title: 'Happy Dussehra!', icons: ['🏹', '🪔', '🌼'], message: 'The victory of good over evil' },
+    { start: '10-28', end: '10-29', key: 'diwali', title: 'Happy Diwali!', icons: ['🪔', '✨', '🎆'], message: 'Light • Hope • New Opportunities' }
+  ]
+
+  const events = year === 2027 ? [...annual, ...festivals2027] : annual
+  const event = events.find(item => key >= item.start && key <= item.end)
+  if (event) return event
+  return { key: 'default', title: 'Welcome to APX JOBS', icons: ['💼', '🚀', '✨'], message: 'Build Skills • Grow Careers • Find Opportunities' }
+}
+
 const courses = [
   { name: 'Java + AI', fee: 9999, duration: '2 Months Training + 1 Month Mock Interviews', category: 'IT' },
   { name: 'Python & AI', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
@@ -161,181 +203,89 @@ a{color:#1a73e8}
   .apx-section h2{font-size:23px}
 }
 
-/* APX JOBS — clean Christmas base theme */
-html,body,#root{min-height:100%;background:#f7faf8!important;color:#173b30!important}
-body{background:#f7faf8!important;color:#173b30!important}
-.apx-nav{background:#fff!important;border-bottom:2px solid #d8ad4b!important;box-shadow:0 4px 18px rgba(20,75,50,.08)!important}
-.apx-main{background:#f7faf8!important;color:#173b30!important}
-.apx-section{color:#173b30!important}
-.apx-card{color:#173b30!important;background:#fff!important;border:1px solid #dce8df!important;box-shadow:0 5px 18px rgba(20,75,50,.07)!important}
-.apx-input{color:#173b30!important;background:#fff!important;border:1px solid #cbdccf!important}
-.apx-input::placeholder{color:#899b8e!important}
-.apx-label{color:#244b38!important}
-.apx-input:focus{border-color:#176b46!important;box-shadow:0 0 0 3px rgba(23,107,70,.12)!important}
-.apx-notice{background:#edf7ef!important;color:#145b3b!important;border:1px solid #c8dfce!important}
-.apx-error{background:#fff0f0!important;color:#a91f31!important;border:1px solid #f2c4c6!important}
-.apx-table th{background:#edf7ef!important;color:#145b3b!important}
-.apx-table td{color:#244b38!important;border-bottom:1px solid #e3ece5!important}
-.apx-table tr:hover td{background:#f5faf6!important}
-.apx-footer{color:#f8f4e9!important;background:#123d39!important;border-top:3px solid #d8ad4b!important}
-
-/* Christmas theme color-mode compatibility */
-.apx-app{min-height:100vh;transition:background .25s ease,color .25s ease}
-@media(prefers-color-scheme:dark){
-  .apx-app[data-theme="system"]{background:#0b1220;color:#e8eef8}
-  .apx-app[data-theme="system"] .apx-nav,
-  .apx-app[data-theme="system"] .apx-footer{background:rgba(12,20,34,.97)!important;color:#d7e2f1!important;border-color:#26364d!important}
-  .apx-app[data-theme="system"] .apx-main{background:#0b1220!important;color:#e8eef8!important}
-  .apx-app[data-theme="system"] .apx-hero{background-color:#111f35!important;background-image:repeating-radial-gradient(circle at 50% 0%,transparent 0 35px,rgba(92,164,255,.16) 36px 37px,transparent 38px 68px),repeating-conic-gradient(from 0deg at 50% 0%,transparent 0deg 14deg,rgba(230,36,41,.14) 14.4deg 14.8deg,transparent 15.2deg 30deg),linear-gradient(135deg,#101b2d,#142b49 58%,#2a1824)!important;color:#f3f7ff!important;border-color:#314966!important}
-  .apx-app[data-theme="system"] .apx-card{background:#121e30!important;color:#e8eef8!important;border-color:#2b3c54!important;box-shadow:0 5px 20px rgba(0,0,0,.24)!important}
-  .apx-app[data-theme="system"] .apx-card h3,.apx-app[data-theme="system"] .apx-card b,.apx-app[data-theme="system"] .apx-section h2{color:#f3f7ff!important}
-  .apx-app[data-theme="system"] .apx-muted,.apx-app[data-theme="system"] .apx-empty{color:#a8b8cc!important}
-  .apx-app[data-theme="system"] .apx-weather{background:rgba(16,30,49,.9)!important;color:#dbeafe!important;border-color:#38516f!important}
-  .apx-app[data-theme="system"] .apx-input,.apx-app[data-theme="system"] select,.apx-app[data-theme="system"] textarea{background:#0c1728!important;color:#edf4ff!important;border-color:#3a506d!important}
-  .apx-app[data-theme="system"] .apx-label{color:#dce8f7!important}
-  .apx-app[data-theme="system"] .apx-table th{background:#1b2d45!important;color:#f3f7ff!important}
-  .apx-app[data-theme="system"] .apx-table td{color:#dce8f7!important;border-color:#2b3c54!important}
-  .apx-app[data-theme="system"] .apx-notice{background:#132c49!important;color:#b9dcff!important;border-color:#31577f!important}
-  .apx-app[data-theme="system"] .apx-error{background:#3b1d27!important;color:#ffc7cc!important;border-color:#71313d!important}
-  .apx-app[data-theme="system"] .apx-nav button{background:#15243a!important;color:#e5efff!important;border-color:#405775!important}
-  .apx-app[data-theme="system"] .apx-pill{background:#173456!important;color:#b9dcff!important;border-color:#31577f!important}
+/* APX JOBS — automatic India festival themes */
+html,body,#root{min-height:100%;background:#f7faf8}
+.apx-app{
+  --fest-primary:#176b46;--fest-secondary:#b51f2e;--fest-accent:#d8ad4b;
+  --fest-bg:#f7faf8;--fest-ink:#173b30;--fest-card:#fff;
+  min-height:100vh;background:var(--fest-bg);color:var(--fest-ink);
+  transition:background .35s ease,color .35s ease;
 }
-.apx-app[data-theme="dark"]{background:#0b1220;color:#e8eef8}
-.apx-app[data-theme="dark"] .apx-nav,.apx-app[data-theme="dark"] .apx-footer{background:rgba(12,20,34,.97)!important;color:#d7e2f1!important;border-color:#26364d!important}
-.apx-app[data-theme="dark"] .apx-main{background:#0b1220!important;color:#e8eef8!important}
-.apx-app[data-theme="dark"] .apx-hero{background-color:#111f35!important;background-image:repeating-radial-gradient(circle at 50% 0%,transparent 0 35px,rgba(92,164,255,.16) 36px 37px,transparent 38px 68px),repeating-conic-gradient(from 0deg at 50% 0%,transparent 0deg 14deg,rgba(230,36,41,.14) 14.4deg 14.8deg,transparent 15.2deg 30deg),linear-gradient(135deg,#101b2d,#142b49 58%,#2a1824)!important;color:#f3f7ff!important;border-color:#314966!important}
-.apx-app[data-theme="dark"] .apx-card{background:#121e30!important;color:#e8eef8!important;border-color:#2b3c54!important;box-shadow:0 5px 20px rgba(0,0,0,.24)!important}
-.apx-app[data-theme="dark"] .apx-card h3,.apx-app[data-theme="dark"] .apx-card b,.apx-app[data-theme="dark"] .apx-section h2{color:#f3f7ff!important}
-.apx-app[data-theme="dark"] .apx-muted,.apx-app[data-theme="dark"] .apx-empty{color:#a8b8cc!important}
-.apx-app[data-theme="dark"] .apx-weather{background:rgba(16,30,49,.9)!important;color:#dbeafe!important;border-color:#38516f!important}
+.apx-app .apx-nav{
+  background:linear-gradient(100deg,var(--fest-primary),var(--fest-secondary))!important;
+  border-bottom:3px solid var(--fest-accent)!important;
+}
+.apx-app .apx-logo,.apx-app .apx-footer b{
+  background:linear-gradient(90deg,var(--fest-accent),#fff,var(--fest-accent))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.apx-app .apx-nav button{background:rgba(255,255,255,.96)!important;color:var(--fest-primary)!important;border-color:var(--fest-accent)!important}
+.apx-app .apx-main{background:var(--fest-bg)!important;color:var(--fest-ink)!important}
+.apx-app .apx-section h2{color:var(--fest-primary)!important}
+.apx-app .apx-card{background:var(--fest-card)!important;border-color:color-mix(in srgb,var(--fest-primary) 18%,white)!important;border-top:3px solid var(--fest-primary)!important}
+.apx-app .apx-price{color:var(--fest-primary)!important}
+.apx-app .apx-btn,.apx-app .apx-btn2{background:var(--fest-secondary)!important;border:1px solid var(--fest-accent)!important;color:#fff!important}
+.apx-app .apx-btn:hover,.apx-app .apx-btn2:hover{background:var(--fest-primary)!important}
+.apx-app .apx-pill{background:color-mix(in srgb,var(--fest-primary) 10%,white)!important;color:var(--fest-primary)!important;border:1px solid var(--fest-accent)!important}
+.apx-app .apx-footer{background:linear-gradient(110deg,var(--fest-primary),var(--fest-secondary))!important;color:#fff!important;border-top:3px solid var(--fest-accent)!important}
+.apx-festival-banner{
+  position:relative;overflow:hidden;text-align:center;padding:11px 14px;color:#fff;
+  background:linear-gradient(100deg,var(--fest-primary),var(--fest-secondary));
+  border-bottom:3px solid var(--fest-accent);font-weight:800;letter-spacing:.3px;
+  text-shadow:0 1px 3px rgba(0,0,0,.25);box-shadow:0 3px 14px rgba(10,55,39,.12)
+}
+.apx-festival-banner span{display:inline-block;margin:0 7px}
+.apx-app .apx-hero{
+  border:2px solid var(--fest-accent)!important;
+  background:radial-gradient(circle at 12% 20%,color-mix(in srgb,var(--fest-accent) 20%,transparent) 0 3px,transparent 4px),
+    linear-gradient(125deg,color-mix(in srgb,var(--fest-primary) 12%,white),color-mix(in srgb,var(--fest-secondary) 8%,white))!important;
+}
+.apx-app .apx-hero h1{color:var(--fest-primary)!important}
+.apx-app .apx-hero p{color:var(--fest-ink)!important}
+.apx-app .apx-hero-tag{color:var(--fest-secondary)!important}
+.apx-app .apx-weather{background:color-mix(in srgb,var(--fest-primary) 8%,white)!important;color:var(--fest-primary)!important;border-color:var(--fest-accent)!important}
+.apx-app[data-festival="new-year"]{--fest-primary:#173b70;--fest-secondary:#6d28a8;--fest-accent:#f5c84c;--fest-bg:#f7f5ff}
+.apx-app[data-festival="sankranti"]{--fest-primary:#b85b12;--fest-secondary:#d58b18;--fest-accent:#277b45;--fest-bg:#fff9ed}
+.apx-app[data-festival="republic"],.apx-app[data-festival="independence"]{--fest-primary:#145b9a;--fest-secondary:#e47726;--fest-accent:#21834c;--fest-bg:#f5f9ff}
+.apx-app[data-festival="valentine"]{--fest-primary:#a51e54;--fest-secondary:#e04475;--fest-accent:#f3a6bd;--fest-bg:#fff5f8}
+.apx-app[data-festival="vasant"]{--fest-primary:#8a6b0c;--fest-secondary:#d3a51d;--fest-accent:#4c8b4b;--fest-bg:#fffbed}
+.apx-app[data-festival="shivaratri"]{--fest-primary:#3b315f;--fest-secondary:#7547a5;--fest-accent:#e1bd70;--fest-bg:#f7f4fc}
+.apx-app[data-festival="eid"]{--fest-primary:#075b4b;--fest-secondary:#137d68;--fest-accent:#d6b45e;--fest-bg:#f1fbf7}
+.apx-app[data-festival="holi"]{--fest-primary:#7b2b9a;--fest-secondary:#d52f69;--fest-accent:#f0bd32;--fest-bg:#fff6fc}
+.apx-app[data-festival="ugadi"]{--fest-primary:#26713f;--fest-secondary:#bd6c19;--fest-accent:#e1b844;--fest-bg:#f5fbef}
+.apx-app[data-festival="ramnavami"]{--fest-primary:#a34d12;--fest-secondary:#bd2929;--fest-accent:#d8ad4b;--fest-bg:#fff8ef}
+.apx-app[data-festival="varalakshmi"],.apx-app[data-festival="ganesh"]{--fest-primary:#a84c17;--fest-secondary:#c02d35;--fest-accent:#e3b947;--fest-bg:#fff8f0}
+.apx-app[data-festival="rakhi"]{--fest-primary:#9c3e68;--fest-secondary:#ce7b24;--fest-accent:#e7c36a;--fest-bg:#fff7f5}
+.apx-app[data-festival="janmashtami"]{--fest-primary:#214d91;--fest-secondary:#6b3b9c;--fest-accent:#e0bd55;--fest-bg:#f4f7ff}
+.apx-app[data-festival="onam"]{--fest-primary:#267044;--fest-secondary:#b77b22;--fest-accent:#e0c46c;--fest-bg:#f7fbf1}
+.apx-app[data-festival="dussehra"]{--fest-primary:#8e321f;--fest-secondary:#d17b18;--fest-accent:#e8c35d;--fest-bg:#fff7ee}
+.apx-app[data-festival="diwali"]{--fest-primary:#51216f;--fest-secondary:#b52639;--fest-accent:#edbd43;--fest-bg:#fff8f0}
+.apx-app[data-festival="christmas"]{--fest-primary:#0b5b3b;--fest-secondary:#9d1725;--fest-accent:#d8ad4b;--fest-bg:#f7faf8}
+.apx-app[data-festival="gandhi"]{--fest-primary:#42634e;--fest-secondary:#8d8d8d;--fest-accent:#d2b66b;--fest-bg:#f7f8f4}
+.apx-app[data-theme="dark"]{--fest-bg:#0b1220;--fest-ink:#e8eef8;--fest-card:#121e30}
+.apx-app[data-theme="dark"] .apx-card{color:#e8eef8!important}
+.apx-app[data-theme="dark"] .apx-muted{color:#a8b8cc!important}
 .apx-app[data-theme="dark"] .apx-input,.apx-app[data-theme="dark"] select,.apx-app[data-theme="dark"] textarea{background:#0c1728!important;color:#edf4ff!important;border-color:#3a506d!important}
 .apx-app[data-theme="dark"] .apx-label{color:#dce8f7!important}
-.apx-app[data-theme="dark"] .apx-table th{background:#1b2d45!important;color:#f3f7ff!important}
-.apx-app[data-theme="dark"] .apx-table td{color:#dce8f7!important;border-color:#2b3c54!important}
-.apx-app[data-theme="dark"] .apx-notice{background:#132c49!important;color:#b9dcff!important;border-color:#31577f!important}
-.apx-app[data-theme="dark"] .apx-error{background:#3b1d27!important;color:#ffc7cc!important;border-color:#71313d!important}
-.apx-app[data-theme="dark"] .apx-nav button{background:#15243a!important;color:#e5efff!important;border-color:#405775!important}
-.apx-app[data-theme="dark"] .apx-pill{background:#173456!important;color:#b9dcff!important;border-color:#31577f!important}
-.apx-app[data-theme="light"]{background:#fff;color:#172b45}
-
-
-/* APX JOBS — Christmas 2026 seasonal theme (Spider-Man styling removed) */
-.apx-christmas-banner{
-  position:relative;overflow:hidden;text-align:center;
-  padding:11px 14px;color:#fff;
-  background:linear-gradient(100deg,#0b5b3b,#147447 48%,#9d1725);
-  font-weight:800;letter-spacing:.3px;
-  border-bottom:3px solid #d8ad4b;
-}
-.apx-christmas-banner span{display:inline-block;margin:0 7px}
-.apx-app .apx-nav{border-bottom:2px solid #d8ad4b!important}
-.apx-app .apx-logo,.apx-app .apx-footer b{
-  background:linear-gradient(90deg,#b51f2e,#146b43,#b58a2c)!important;
-  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important
-}
-.apx-app .apx-btn,.apx-app .apx-btn2{
-  background:#b51f2e!important;border-color:#b51f2e!important;color:#fff!important
-}
-.apx-app .apx-btn:hover,.apx-app .apx-btn2:hover{background:#146b43!important;border-color:#146b43!important}
-.apx-app .apx-hero{
-  border-color:#d8c58b!important;
-  background-color:#f5fbf6!important;
-  background-image:
-    radial-gradient(circle at 12% 18%,rgba(181,31,46,.10) 0 3px,transparent 4px),
-    radial-gradient(circle at 88% 22%,rgba(20,107,67,.12) 0 4px,transparent 5px),
-    repeating-radial-gradient(circle at 50% 0%,transparent 0 35px,rgba(20,107,67,.08) 36px 37px,transparent 38px 68px),
-    linear-gradient(135deg,#fff,#eef8f0 58%,#fff5f1)!important
-}
-.apx-app .apx-hero-tag{color:#b51f2e!important}
-.apx-app .apx-price{color:#146b43!important}
-.apx-app .apx-card{border-color:#e5e9df!important}
-.apx-app .apx-pill{background:#edf7ef!important;color:#146b43!important;border-color:#c8dfce!important}
-.apx-app .apx-section h2{ text-decoration-color:#d8ad4b }
-.apx-christmas-snow{
-  pointer-events:none;position:fixed;inset:0;z-index:30;overflow:hidden;
-}
+.apx-app[data-theme="dark"] .apx-hero p{color:#e8eef8!important}
+.apx-app[data-theme="dark"] .apx-christmas-snow{opacity:.35}
+.apx-christmas-snow{pointer-events:none;position:fixed;inset:0;z-index:30;overflow:hidden}
 .apx-christmas-snow::before,.apx-christmas-snow::after{
-  content:"❄   ·     ❅       ·   ❄      ·       ❅";
-  position:absolute;top:-30px;left:0;width:100%;
-  color:rgba(91,145,184,.48);font-size:19px;letter-spacing:18px;
-  white-space:nowrap;animation:apx-christmas-fall 18s linear infinite;
+  content:"❄   ·     ❅       ·   ❄      ·       ❅";position:absolute;top:-30px;left:0;width:100%;
+  color:rgba(91,145,184,.48);font-size:19px;letter-spacing:18px;white-space:nowrap;
+  animation:apx-christmas-fall 18s linear infinite
 }
 .apx-christmas-snow::after{left:35%;font-size:13px;animation-duration:25s;animation-delay:-9s;opacity:.65}
 @keyframes apx-christmas-fall{from{transform:translateY(-30px)}to{transform:translateY(110vh)}}
 @media(prefers-reduced-motion:reduce){.apx-christmas-snow::before,.apx-christmas-snow::after{animation:none!important}}
-
-/* Christmas poster-inspired finishing touches */
-.apx-app{
-  background:
-    radial-gradient(ellipse at 50% 0%,rgba(20,107,67,.055),transparent 48%),
-    #f7faf8!important;
-}
-.apx-app .apx-nav{
-  background:linear-gradient(100deg,rgba(9,45,39,.98),rgba(15,64,52,.97) 55%,rgba(117,24,39,.97))!important;
-  border-bottom:3px solid #d8ad4b!important;
-}
-.apx-app .apx-nav button{
-  background:rgba(255,255,255,.96)!important;
-  color:#14583b!important;
-  border-color:#d8ad4b!important;
-}
-.apx-app .apx-nav button:hover{background:#fff2cf!important}
-.apx-app .apx-logo{
-  background:linear-gradient(90deg,#fff4cf,#e9c66e,#fff)!important;
-  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
-}
-.apx-app .apx-hero{
-  color:#fff!important;
-  border:2px solid #d8ad4b!important;
-  background:
-    radial-gradient(circle at 12% 20%,rgba(255,255,255,.13) 0 2px,transparent 3px),
-    radial-gradient(circle at 82% 28%,rgba(255,255,255,.16) 0 2px,transparent 3px),
-    radial-gradient(circle at 70% 80%,rgba(216,173,75,.12),transparent 24%),
-    linear-gradient(125deg,#092c3d 0%,#123d39 52%,#501b2a 100%)!important;
-  box-shadow:0 16px 42px rgba(9,45,39,.2)!important;
-}
-.apx-app .apx-hero h1{color:#fff8e8!important;text-shadow:0 3px 18px rgba(0,0,0,.25)}
-.apx-app .apx-hero p{color:#f4f7f4!important}
-.apx-app .apx-hero-tag{color:#f0cb70!important}
-.apx-app .apx-weather{
-  color:#fff6dc!important;background:rgba(255,255,255,.12)!important;
-  border:1px solid rgba(240,203,112,.55)!important;
-}
-.apx-app .apx-card{
-  background:linear-gradient(145deg,#fff 0%,#fbfdfb 100%)!important;
-  border:1px solid #d9e6dc!important;
-  border-top:3px solid #176b46!important;
-  box-shadow:0 7px 22px rgba(18,73,49,.07)!important;
-}
-.apx-app .apx-card:nth-child(3n){border-top-color:#b51f2e!important}
-.apx-app .apx-section h2{color:#15583d!important}
-.apx-app .apx-price{color:#176b46!important}
-.apx-app .apx-btn,.apx-app .apx-btn2{
-  background:linear-gradient(110deg,#a91f31,#c52b38)!important;
-  border:1px solid #d8ad4b!important;
-  box-shadow:0 3px 10px rgba(117,24,39,.13)!important;
-}
-.apx-app .apx-btn:hover,.apx-app .apx-btn2:hover{
-  background:linear-gradient(110deg,#0b5b3b,#19784e)!important;
-}
-.apx-app .apx-pill{
-  background:#edf7ef!important;color:#145b3b!important;border:1px solid #d8ad4b!important;
-}
-.apx-app .apx-footer{
-  background:linear-gradient(110deg,#092c3d,#123d39 55%,#501b2a)!important;
-  color:#fff4dc!important;border-top:3px solid #d8ad4b!important;
-}
-.apx-app .apx-footer b{
-  background:linear-gradient(90deg,#fff4cf,#e9c66e,#fff)!important;
-  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
-}
-.apx-christmas-banner{
-  text-shadow:0 1px 3px rgba(0,0,0,.25);
-  box-shadow:0 3px 14px rgba(10,55,39,.12);
+@media(prefers-color-scheme:dark){
+  .apx-app[data-theme="system"]{--fest-bg:#0b1220;--fest-ink:#e8eef8;--fest-card:#121e30}
+  .apx-app[data-theme="system"] .apx-card{color:#e8eef8!important}
+  .apx-app[data-theme="system"] .apx-muted{color:#a8b8cc!important}
 }
 @media(max-width:650px){
+  .apx-festival-banner{font-size:13px;padding:10px 8px}
   .apx-app .apx-hero{padding:48px 17px}
-  .apx-christmas-banner{font-size:13px;padding:10px 8px}
 }
 
 /* Admin dashboard refresh + mobile table usability */
@@ -383,6 +333,7 @@ function App() {
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
   const [themeMode, setThemeMode] = useState('system')
+  const [festivalTheme, setFestivalTheme] = useState(() => getFestivalTheme())
   const [session, setSession] = useState(null)
   const [role, setRole] = useState('')
   const [loading, setLoading] = useState(true)
@@ -437,6 +388,13 @@ function App() {
   const [interview, setInterview] = useState({
     applicationId: '', scheduledAt: '', mode: 'online', meetingLink: '', location: ''
   })
+
+  useEffect(() => {
+    const refreshFestivalTheme = () => setFestivalTheme(getFestivalTheme())
+    refreshFestivalTheme()
+    const interval = window.setInterval(refreshFestivalTheme, 60 * 1000)
+    return () => window.clearInterval(interval)
+  }, [])
 
   function cycleTheme() {
     setThemeMode(current => current === 'system' ? 'dark' : current === 'dark' ? 'light' : 'system')
@@ -1325,12 +1283,14 @@ function App() {
   return (
     <>
       <style>{css}</style>
-      <div className="apx-app" data-theme={themeMode}>
+      <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
       {Header()}
-      <div className="apx-christmas-banner" role="status">
-        <span>🎄</span><span>Merry Christmas from APX WORKS!</span><span>🦌</span><span>⛄</span><span>🎁</span>
+      <div className="apx-festival-banner" role="status">
+        {festivalTheme.icons.map((icon, index) => <span key={index}>{icon}</span>)}
+        <span>{festivalTheme.title}</span>
+        <span>{festivalTheme.message}</span>
       </div>
-      <div className="apx-christmas-snow" aria-hidden="true" />
+      {festivalTheme.key === 'christmas' && <div className="apx-christmas-snow" aria-hidden="true" />}
       {siteSearchTerm && (
         <section className="apx-main apx-search-results" aria-live="polite">
           <h2>Search Results</h2>
@@ -1355,9 +1315,9 @@ function App() {
         {page === 'home' && <>
           <section className="apx-hero">
             <div className="apx-weather">
-              <span className="apx-sun">🎄</span>
-              <span className="apx-cloud">❄️</span>
-              <span>Christmas Wishes • New Opportunities • Bright Careers</span>
+              <span className="apx-sun">{festivalTheme.icons[0]}</span>
+              <span className="apx-cloud">{festivalTheme.icons[1] || '✨'}</span>
+              <span>{festivalTheme.message}</span>
             </div>
             <p className="apx-hero-tag">APX WORKS | CAREERS, TRAINING & HIRING PLATFORM</p>
             <h1>Build Skills. Grow Careers.</h1>
