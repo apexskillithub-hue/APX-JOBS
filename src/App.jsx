@@ -1268,7 +1268,7 @@ function App() {
   function Header() {
     return (
       <header className="apx-nav">
-        <div className="apx-brand"><img className="apx-brand-mark" src="/apx-logo.svg" alt="APX symbol" /><div className="apx-logo">APX JOBS</div></div>
+        <div className="apx-brand"><img className="apx-brand-mark" src="/apx-logo.svg" alt="APX symbol" /><div className="apx-logo">APX WORKS</div></div>
         <div className="apx-nav-search">
           <input className="apx-input apx-site-search" type="search" value={siteSearch} onChange={e => setSiteSearch(e.target.value)} placeholder="Search courses, internships, jobs, companies & services..." aria-label="Search all APX WORKS offerings" />
         </div>
