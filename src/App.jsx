@@ -925,6 +925,7 @@ function App() {
           <button onClick={cycleTheme} aria-label="Change color theme">Theme: {themeMode === 'system' ? 'System' : themeMode === 'dark' ? 'Dark' : 'Light'}</button>
           <button onClick={() => setPage('home')}>Home</button>
           <button onClick={() => setPage('services')}>Our Services</button>
+          <button onClick={() => setPage('services')}>Careers</button>
           <button onClick={() => setPage('courses')}>Courses</button>
           {session ? <>
             <button onClick={() => setPage(role)}>Dashboard</button>
