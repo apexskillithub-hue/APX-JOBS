@@ -70,6 +70,64 @@ const collegeServices = [
   { name: 'College Workshops', fee: 2000, category: 'College Program', duration: 'As per college schedule', description: 'Technology, AI, resume building, interview skills and career guidance workshops.' }
 ]
 
+const companyOpenings = [
+  {
+    id: 'manual-playwright',
+    company: 'Hiring Partner (Company undisclosed)',
+    title: 'Manual Testing + Automation with Playwright',
+    experience: '3–4 Years',
+    location: 'Bangalore',
+    salary: 'Not disclosed',
+    skills: 'Manual Testing, Automation Testing, Playwright',
+    eligibility: 'Immediate joiners preferred',
+    process: 'Two-week hiring process'
+  },
+  {
+    id: 'capgemini-cybersecurity',
+    company: 'Capgemini',
+    title: 'Cybersecurity',
+    experience: '2026 pass-outs',
+    location: 'South India',
+    salary: '₹4.05 LPA',
+    skills: 'Cybersecurity',
+    eligibility: 'Trained candidates; good communication; 2026 pass-outs',
+    process: 'Company screening'
+  },
+  {
+    id: 'adobe-java-python',
+    company: 'Adobe',
+    title: 'Java / Python',
+    experience: '2026 pass-outs',
+    location: 'South India',
+    salary: '₹5 LPA',
+    skills: 'Java / Python',
+    eligibility: 'Minimum 70% academic score; trained candidates; good communication',
+    process: 'Company screening'
+  },
+  {
+    id: 'cgi-java-python',
+    company: 'CGI',
+    title: 'Java / Python',
+    experience: '2026 pass-outs',
+    location: 'South India',
+    salary: '₹4 LPA',
+    skills: 'Java / Python',
+    eligibility: 'Minimum 65% academic score; trained candidates; good communication',
+    process: 'Company screening'
+  },
+  {
+    id: 'capgemini-azure-data',
+    company: 'Capgemini',
+    title: 'Azure Data Engineer',
+    experience: '4–8 Years',
+    location: 'Bangalore / Hyderabad',
+    salary: 'Not disclosed',
+    skills: 'Azure Data Engineering, Python, PySpark, ETL Talend, ODI',
+    eligibility: 'Relevant hands-on experience',
+    process: 'Company screening'
+  }
+]
+
 const hiringServices = [
   { name: 'Job Placement Assistance', description: 'Candidate sourcing, profile preparation, interview coordination and recruitment support.' },
   { name: 'Company Empanelment', description: 'Onboard companies into the APX WORKS hiring network for recruitment collaboration.' },
@@ -962,7 +1020,8 @@ function App() {
         <div>
           <button onClick={() => setPage('home')}>Home</button>
           <button onClick={() => setPage('services')}>Our Services</button>
-          <button onClick={() => setPage('services')}>Careers</button>
+          <button onClick={() => setPage('jobs')}>Find Jobs</button>
+          <button onClick={() => setPage('services')}>Our Services</button>
           <button onClick={() => setPage('courses')}>Courses</button>
           {session ? <>
             <button onClick={() => setPage(role)}>Dashboard</button>
@@ -1035,27 +1094,46 @@ function App() {
   }
 
   function JobList() {
+    const matchingCompanyOpenings = companyOpenings.filter(j =>
+      `${j.title} ${j.company} ${j.skills} ${j.location}`.toLowerCase().includes(search.toLowerCase()) &&
+      j.location.toLowerCase().includes(location.toLowerCase())
+    )
     return (
       <section className="apx-section">
         <h2>Find Jobs</h2>
-        <p className="apx-muted">Explore IT and Non-IT opportunities from hiring companies.</p>
+        <p className="apx-muted">Latest hiring requirements shared with APX WORKS. Select a role to send your interest.</p>
         <div className="apx-card apx-grid">
-          <input className="apx-input" placeholder="Search job title or company" value={search} onChange={e => setSearch(e.target.value)} />
+          <input className="apx-input" placeholder="Search job title, skill or company" value={search} onChange={e => setSearch(e.target.value)} />
           <input className="apx-input" placeholder="Location" value={location} onChange={e => setLocation(e.target.value)} />
-          <select className="apx-input" value={jobType} onChange={e => setJobType(e.target.value)}>
-            <option>All</option><option>Full Time</option><option>Part Time</option><option>Contract</option><option>Internship</option>
-          </select>
         </div>
-        {filteredJobs.length ? filteredJobs.map(j => (
+        {matchingCompanyOpenings.length ? matchingCompanyOpenings.map(j => (
           <div className="apx-card" key={j.id}>
+            <div className="apx-pill">Hiring</div>
             <h3>{j.title}</h3>
-            <b>{j.company_name}</b>
-            <p className="apx-muted">{j.location || 'Location not specified'} · {j.job_type} · {j.salary || 'Salary not specified'}</p>
-            <p>{j.description}</p>
-            <button className="apx-btn" onClick={() => applyJob(j.id)}>Apply Now</button>
-            <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
+            <b>{j.company}</b>
+            <p className="apx-muted">{j.location} · {j.experience} · {j.salary}</p>
+            <p><b>Skills:</b> {j.skills}</p>
+            <p><b>Eligibility:</b> {j.eligibility}</p>
+            <p><b>Process:</b> {j.process}</p>
+            <button className="apx-btn" onClick={() => {
+              setEnquiryForm({ ...enquiryForm, program_name: `Job Interest: ${j.company} — ${j.title}` })
+              setPage('enquiry')
+            }}>Apply / Enquire</button>
           </div>
-        )) : <div className="apx-card apx-empty">Active jobs currently available levu. Please check again later.</div>}
+        )) : <div className="apx-card apx-empty">No matching company openings. Try another search.</div>}
+        {filteredJobs.length > 0 && <>
+          <h3>Other Active Jobs</h3>
+          {filteredJobs.map(j => (
+            <div className="apx-card" key={j.id}>
+              <h3>{j.title}</h3>
+              <b>{j.company_name}</b>
+              <p className="apx-muted">{j.location || 'Location not specified'} · {j.job_type} · {j.salary || 'Salary not specified'}</p>
+              <p>{j.description}</p>
+              <button className="apx-btn" onClick={() => applyJob(j.id)}>Apply Now</button>
+              <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
+            </div>
+          ))}
+        </>}
       </section>
     )
   }
@@ -1410,6 +1488,7 @@ function App() {
 
 
         {page === 'courses' && <section className="apx-section"><h2>APX WORKS Training Programs</h2><p>IT and Non-IT skill development programs.</p>{CourseCards()}</section>}
+        {page === 'jobs' && JobList()}
 
         {page === 'college' && (
           <section className="apx-section">
