@@ -434,12 +434,12 @@ html,body,#root{min-height:100%;background:#f7faf8}
   -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
   position:relative;isolation:isolate;margin-top:12px;
 }
-.apx-tablewrap .apx-table{min-width:760px;width:100%;border-collapse:separate;border-spacing:0}
+.apx-tablewrap .apx-table{min-width:760px;width:100%;table-layout:auto;border-collapse:separate;border-spacing:0}
 .apx-tablewrap .apx-table th{
   position:static!important;top:auto!important;z-index:auto!important;
   white-space:nowrap;
 }
-.apx-tablewrap .apx-table td{white-space:normal;overflow-wrap:anywhere}
+.apx-tablewrap .apx-table td{white-space:nowrap;overflow-wrap:normal;vertical-align:middle}
 .apx-tablewrap .apx-table select{min-width:118px;max-width:100%}
 .apx-app button:disabled{opacity:.65;cursor:wait;transform:none}
 @media(max-width:650px){
