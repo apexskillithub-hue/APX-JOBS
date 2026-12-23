@@ -330,17 +330,17 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app[data-festival="onam"]{--fest-primary:#267044;--fest-secondary:#b77b22;--fest-accent:#e0c46c;--fest-bg:#f7fbf1}
 .apx-app[data-festival="dussehra"]{--fest-primary:#8e321f;--fest-secondary:#d17b18;--fest-accent:#e8c35d;--fest-bg:#fff7ee}
 .apx-app[data-festival="diwali"]{--fest-primary:#51216f;--fest-secondary:#b52639;--fest-accent:#edbd43;--fest-bg:#fff8f0}
-.apx-app[data-festival="christmas"]{--fest-primary:#f0c49e;--fest-secondary:#a94d39;--fest-accent:#e4c18a;--fest-bg:#092d2a;--fest-ink:#f8ead8;--fest-card:#123b35}
-.apx-app[data-festival="christmas"] .apx-nav{background:rgba(7,38,35,.96)!important;border-bottom:2px solid #c08a59!important}
-.apx-app[data-festival="christmas"] .apx-nav button{background:#f5dfc2!important;color:#8d3f31!important;border-color:#d6a66f!important}
+.apx-app[data-festival="christmas"]{--fest-primary:#d8efff;--fest-secondary:#1d6fa5;--fest-accent:#f4d27a;--fest-bg:#071d3b;--fest-ink:#f3f8ff;--fest-card:#12345b}
+.apx-app[data-festival="christmas"] .apx-nav{background:rgba(5,27,62,.97)!important;border-bottom:2px solid #9bc9ed!important}
+.apx-app[data-festival="christmas"] .apx-nav button{background:#e4f3ff!important;color:#164d79!important;border-color:#9bc9ed!important}
 .apx-app[data-festival="christmas"] .apx-main{background:#092d2a!important}
 .apx-app[data-festival="christmas"] .apx-section h2{color:#f0c49e!important}
-.apx-app[data-festival="christmas"] .apx-card{color:#f8ead8!important;background:linear-gradient(145deg,#16443c,#0e332f)!important;border:1px solid rgba(228,193,138,.38)!important;border-top:2px solid #c18a59!important;box-shadow:0 12px 28px rgba(0,0,0,.2)!important}
+.apx-app[data-festival="christmas"] .apx-card{color:#f8ead8!important;background:linear-gradient(145deg,#164779,#0b2b50)!important;border:1px solid rgba(180,220,255,.45)!important;border-top:2px solid #8fc5ee!important;box-shadow:0 12px 28px rgba(0,0,0,.2)!important}
 .apx-app[data-festival="christmas"] .apx-card p,.apx-app[data-festival="christmas"] .apx-muted{color:#e2d7c6!important}
-.apx-app[data-festival="christmas"] .apx-hero{min-height:570px;background-color:#092d2a!important;background-image:linear-gradient(180deg,rgba(7,39,35,.18) 0%,rgba(7,39,35,.04) 45%,rgba(7,39,35,.02) 100%),url('/christmas-village.svg')!important;background-size:cover!important;background-position:center bottom!important;border:1px solid rgba(228,193,138,.55)!important;box-shadow:0 18px 45px rgba(0,0,0,.3)!important}
-.apx-app[data-festival="christmas"] .apx-hero h1{color:#f5cba9!important;text-shadow:0 3px 18px rgba(0,0,0,.55)!important}
-.apx-app[data-festival="christmas"] .apx-hero p{color:#fff1df!important;text-shadow:0 2px 9px rgba(0,0,0,.7)!important}
-.apx-app[data-festival="christmas"] .apx-hero-tag{color:#ffd6b2!important}
+.apx-app[data-festival="christmas"] .apx-hero{min-height:570px;background-color:#082957!important;background-image:linear-gradient(180deg,rgba(3,24,58,.34) 0%,rgba(5,39,83,.08) 48%,rgba(5,39,83,.02) 100%),url('/christmas-village.svg')!important;background-size:cover!important;background-position:center bottom!important;border:1px solid rgba(228,193,138,.55)!important;box-shadow:0 18px 45px rgba(0,0,0,.3)!important}
+.apx-app[data-festival="christmas"] .apx-hero h1{color:#f4fbff!important;text-shadow:0 3px 18px rgba(0,20,55,.7)!important}
+.apx-app[data-festival="christmas"] .apx-hero p{color:#f1f8ff!important;text-shadow:0 2px 9px rgba(0,20,55,.8)!important}
+.apx-app[data-festival="christmas"] .apx-hero-tag{color:#d7efff!important}
 .apx-app[data-festival="christmas"] .apx-weather{background:rgba(8,47,42,.8)!important;color:#ffe6c9!important;border:1px solid #d8ad78!important}
 .apx-app[data-festival="christmas"] .apx-festival-banner{background:linear-gradient(90deg,#092d2a,#16483e,#092d2a)!important;color:#f7d4b4!important;border-color:#d8ad78!important}
 .apx-app[data-festival="christmas"] .apx-footer{background:linear-gradient(100deg,#082723,#17463d)!important;color:#f8ead8!important;border-color:#c18a59!important}
@@ -355,10 +355,10 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app[data-festival="christmas"] .apx-hero>p:not(.apx-hero-tag){max-width:680px;font-size:16px;line-height:1.65;margin:0 auto 18px!important}
 .apx-app[data-festival="christmas"] .apx-hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:4px auto 22px}
 .apx-app[data-festival="christmas"] .apx-hero-actions .apx-btn{min-width:160px;margin:0;padding:12px 22px}
-.apx-newyear-countdown{width:min(620px,100%);margin:14px auto 18px;padding:12px 16px 15px;border:1px solid rgba(231,197,145,.65);border-radius:18px;background:rgba(5,35,44,.62);box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.apx-newyear-countdown>p{margin:0 0 10px!important;color:#f7d9a5!important;font-size:12px!important;font-weight:800;letter-spacing:2px}
+.apx-newyear-countdown{width:min(620px,100%);margin:14px auto 18px;padding:12px 16px 15px;border:1px solid rgba(231,197,145,.65);border-radius:18px;background:rgba(5,32,75,.72);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.apx-newyear-countdown>p{margin:0 0 10px!important;color:#d8efff!important;font-size:12px!important;font-weight:800;letter-spacing:2px}
 .apx-countdown-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.apx-countdown-unit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px 4px;border:1px solid rgba(247,217,165,.6);border-radius:50%;aspect-ratio:1;background:rgba(255,255,255,.06);color:#fff1d5}
+.apx-countdown-unit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px 4px;border:1px solid rgba(190,225,255,.8);border-radius:50%;aspect-ratio:1;background:rgba(255,255,255,.06);color:#f3f9ff}
 .apx-countdown-unit strong{font-size:clamp(20px,4vw,30px);line-height:1;font-variant-numeric:tabular-nums}
 .apx-countdown-unit span{font-size:11px;letter-spacing:.5px}
 .apx-christmas-scene{width:calc(100% + 60px);height:clamp(170px,27vw,290px);overflow:hidden;position:relative;margin-top:4px;line-height:0}
@@ -395,7 +395,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-christmas-snow{pointer-events:none;position:fixed;inset:0;z-index:30;overflow:hidden}
 .apx-christmas-snow::before,.apx-christmas-snow::after{
   content:"❄   ·     ❅       ·   ❄      ·       ❅";position:absolute;top:-30px;left:0;width:100%;
-  color:rgba(91,145,184,.48);font-size:19px;letter-spacing:18px;white-space:nowrap;
+  color:rgba(222,241,255,.7);font-size:19px;letter-spacing:18px;white-space:nowrap;
   animation:apx-christmas-fall 18s linear infinite
 }
 .apx-christmas-snow::after{left:35%;font-size:13px;animation-duration:25s;animation-delay:-9s;opacity:.65}
