@@ -297,6 +297,52 @@ body{background:#fff!important;color:#172b45!important}
 .apx-app[data-theme="dark"] .apx-pill{background:#173456!important;color:#b9dcff!important;border-color:#31577f!important}
 .apx-app[data-theme="light"]{background:#fff;color:#172b45}
 
+
+/* APX JOBS — Christmas 2026 seasonal theme */
+.apx-christmas-banner{
+  position:relative;overflow:hidden;text-align:center;
+  padding:11px 14px;color:#fff;
+  background:linear-gradient(100deg,#0b5b3b,#147447 48%,#9d1725);
+  font-weight:800;letter-spacing:.3px;
+  border-bottom:3px solid #d8ad4b;
+}
+.apx-christmas-banner span{display:inline-block;margin:0 7px}
+.apx-app .apx-nav{border-bottom:2px solid #d8ad4b!important}
+.apx-app .apx-logo,.apx-app .apx-footer b{
+  background:linear-gradient(90deg,#b51f2e,#146b43,#b58a2c)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important
+}
+.apx-app .apx-btn,.apx-app .apx-btn2{
+  background:#b51f2e!important;border-color:#b51f2e!important;color:#fff!important
+}
+.apx-app .apx-btn:hover,.apx-app .apx-btn2:hover{background:#146b43!important;border-color:#146b43!important}
+.apx-app .apx-hero{
+  border-color:#d8c58b!important;
+  background-color:#f5fbf6!important;
+  background-image:
+    radial-gradient(circle at 12% 18%,rgba(181,31,46,.10) 0 3px,transparent 4px),
+    radial-gradient(circle at 88% 22%,rgba(20,107,67,.12) 0 4px,transparent 5px),
+    repeating-radial-gradient(circle at 50% 0%,transparent 0 35px,rgba(20,107,67,.08) 36px 37px,transparent 38px 68px),
+    linear-gradient(135deg,#fff,#eef8f0 58%,#fff5f1)!important
+}
+.apx-app .apx-hero-tag{color:#b51f2e!important}
+.apx-app .apx-price{color:#146b43!important}
+.apx-app .apx-card{border-color:#e5e9df!important}
+.apx-app .apx-pill{background:#edf7ef!important;color:#146b43!important;border-color:#c8dfce!important}
+.apx-app .apx-section h2{ text-decoration-color:#d8ad4b }
+.apx-christmas-snow{
+  pointer-events:none;position:fixed;inset:0;z-index:30;overflow:hidden;
+}
+.apx-christmas-snow::before,.apx-christmas-snow::after{
+  content:"❄   ·     ❅       ·   ❄      ·       ❅";
+  position:absolute;top:-30px;left:0;width:100%;
+  color:rgba(91,145,184,.48);font-size:19px;letter-spacing:18px;
+  white-space:nowrap;animation:apx-christmas-fall 18s linear infinite;
+}
+.apx-christmas-snow::after{left:35%;font-size:13px;animation-duration:25s;animation-delay:-9s;opacity:.65}
+@keyframes apx-christmas-fall{from{transform:translateY(-30px)}to{transform:translateY(110vh)}}
+@media(prefers-reduced-motion:reduce){.apx-christmas-snow::before,.apx-christmas-snow::after{animation:none!important}}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -1252,6 +1298,10 @@ function App() {
       <style>{css}</style>
       <div className="apx-app" data-theme={themeMode}>
       {Header()}
+      <div className="apx-christmas-banner" role="status">
+        <span>🎄</span><span>Merry Christmas from APX WORKS!</span><span>🦌</span><span>⛄</span><span>🎁</span>
+      </div>
+      <div className="apx-christmas-snow" aria-hidden="true" />
       {siteSearchTerm && (
         <section className="apx-main apx-search-results" aria-live="polite">
           <h2>Search Results</h2>
