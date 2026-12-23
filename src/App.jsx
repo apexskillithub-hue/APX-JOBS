@@ -565,6 +565,17 @@ function App() {
   })
 
   useEffect(() => {
+    if (!editingTrainingStudent) return
+    const timer = window.setTimeout(() => {
+      document.getElementById('apx-edit-training-student-form')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      })
+    }, 80)
+    return () => window.clearTimeout(timer)
+  }, [editingTrainingStudent])
+
+  useEffect(() => {
     const refreshFestivalTheme = () => setFestivalTheme(getFestivalTheme())
     refreshFestivalTheme()
     const interval = window.setInterval(refreshFestivalTheme, 60 * 1000)
@@ -1797,7 +1808,7 @@ function App() {
                 </table>
                 {!categoryStudents.length && <p className="apx-muted">No {category} students added yet.</p>}
               </div>
-              {categoryStudents.some(student => student.id === editingTrainingStudent) && <form onSubmit={saveTrainingStudentEdit} className="apx-card" style={{ marginTop: 14, border: '1px solid #c90018' }}>
+              {categoryStudents.some(student => student.id === editingTrainingStudent) && <form id="apx-edit-training-student-form" onSubmit={saveTrainingStudentEdit} className="apx-card" style={{ marginTop: 14, border: '1px solid #c90018' }}>
                 <h4>Edit {category} Student Details</h4>
                 <div className="apx-grid">
                   <Field label="Student Full Name" value={trainingStudentEditForm.full_name || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, full_name: v }))} required />
