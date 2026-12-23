@@ -1883,8 +1883,6 @@ function App() {
           <div className="apx-card" key={c.name}>
             <p className="apx-muted">{c.category} TRAINING</p>
             <h3>{c.name}</h3>
-            <div className="apx-price">₹{c.fee.toLocaleString('en-IN')}</div>
-            {c.payment && <p className="apx-muted"><b>Payment:</b> {c.payment}</p>}
             <p>{c.duration}</p>
             <p className="apx-muted">100% Placement Assistance with interview preparation, profile support and recruitment coordination.</p>
             <button className="apx-btn" onClick={() => {
@@ -2072,6 +2070,18 @@ function App() {
         <h2>APX WORKS Enquiry Form</h2>
         <p className="apx-muted">Course, internship, workshop, recruitment or company empanelment enquiry.</p>
         {Notice()}
+        {(() => {
+          const selectedCourse = courses.find(c => c.name === enquiryForm.program_name)
+          return selectedCourse ? (
+            <div className="apx-card" style={{ background: '#f8fbff', borderColor: '#d2e3fc' }}>
+              <h3 style={{ marginTop: 0 }}>{selectedCourse.name}</h3>
+              <div className="apx-price">Course Fee: ₹{selectedCourse.fee.toLocaleString('en-IN')}</div>
+              <p><b>Duration:</b> {selectedCourse.duration}</p>
+              {selectedCourse.payment && <p><b>Payment:</b> {selectedCourse.payment}</p>}
+              <p className="apx-muted">Placement assistance is provided; job selection depends on the employer's recruitment process.</p>
+            </div>
+          ) : null
+        })()}
         <form onSubmit={submitEnquiry}>
           <Field label="Full Name" value={enquiryForm.full_name} onChange={v => setEnquiryForm({ ...enquiryForm, full_name: v })} required />
           <Field label="Mobile Number" value={enquiryForm.mobile} onChange={v => setEnquiryForm({ ...enquiryForm, mobile: v })} required />
