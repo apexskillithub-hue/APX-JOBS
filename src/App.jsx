@@ -491,10 +491,6 @@ function App() {
   const [authRole, setAuthRole] = useState('candidate')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [adminOtpPending, setAdminOtpPending] = useState(false)
-  const [adminOtp, setAdminOtp] = useState('')
-  const adminOtpVerifiedRef = useRef(false)
-  const adminOtpInProgressRef = useRef(false)
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [companyName, setCompanyName] = useState('')
@@ -714,15 +710,6 @@ function App() {
 
   async function identifyUser(user) {
     if (user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-      if (!adminOtpVerifiedRef.current) {
-        setRole('')
-        setPage('auth')
-        if (!adminOtpInProgressRef.current) {
-          await supabase.auth.signOut()
-          setSession(null)
-        }
-        return
-      }
       const { data, error } = await supabase.from('app_admins')
         .select('user_id').eq('user_id', user.id).maybeSingle()
       if (error || !data) {
@@ -876,104 +863,20 @@ function App() {
   async function login(e) {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
-    const isAdminLogin = normalizedEmail === ADMIN_EMAIL.toLowerCase()
-
-    if (isAdminLogin) {
-      adminOtpVerifiedRef.current = false
-      adminOtpInProgressRef.current = true
-      setAdminOtpPending(false)
-      setAdminOtp('')
-    }
-
     const { error } = await supabase.auth.signInWithPassword({
       email: normalizedEmail,
       password
     })
 
     if (error) {
-      adminOtpInProgressRef.current = false
       notice(error.message, true)
       return
     }
 
-    if (isAdminLogin) {
-      // Password is checked first. Clear that session before starting the
-      // email-code sign-in step so the dashboard cannot open on password alone.
-      await supabase.auth.signOut()
-      setSession(null)
-
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email: ADMIN_EMAIL,
-        options: { shouldCreateUser: false }
-      })
-
-      if (otpError) {
-        adminOtpInProgressRef.current = false
-        setAdminOtpPending(false)
-        notice(`OTP send avvaledu: ${otpError.message}`, true)
-        return
-      }
-
-      setAdminOtp('')
-      setAdminOtpPending(true)
-      notice(`6-digit OTP ${ADMIN_EMAIL} ki pampincham. Email check cheyyandi.`)
-      return
-    }
-
-    adminOtpInProgressRef.current = false
     notice('Login successful.')
   }
 
-  async function verifyAdminOtp(e) {
-    e.preventDefault()
-    const token = adminOtp.trim()
-    if (!/^\\d{6}$/.test(token)) {
-      notice('6-digit OTP enter cheyyandi.', true)
-      return
-    }
-
-    const { data, error } = await supabase.auth.verifyOtp({
-      email: ADMIN_EMAIL,
-      token,
-      type: 'email'
-    })
-
-    if (error || !data?.session?.user) {
-      adminOtpVerifiedRef.current = false
-      adminOtpInProgressRef.current = false
-      await supabase.auth.signOut()
-      setSession(null)
-      setRole('')
-      setPage('auth')
-      notice(`OTP verify avvaledu: ${error?.message || 'Valid session create avvaledu.'}`, true)
-      return
-    }
-
-    // Mark verified only after Supabase confirms the OTP.
-    adminOtpVerifiedRef.current = true
-    adminOtpInProgressRef.current = false
-    setAdminOtpPending(false)
-    setAdminOtp('')
-    setPassword('')
-    setSession(data.session)
-    await identifyUser(data.session.user)
-    notice('Email OTP verified. Admin Dashboard opening...')
-  }
-
-  async function resendAdminOtp() {
-    const { error } = await supabase.auth.signInWithOtp({
-      email: ADMIN_EMAIL,
-      options: { shouldCreateUser: false }
-    })
-    if (error) notice(`OTP resend avvaledu: ${error.message}`, true)
-    else notice('New OTP email ki pampincham.')
-  }
-
   async function logout() {
-    adminOtpVerifiedRef.current = false
-    adminOtpInProgressRef.current = false
-    setAdminOtpPending(false)
-    setAdminOtp('')
     await supabase.auth.signOut()
     setSession(null)
     setRole('')
@@ -1725,20 +1628,11 @@ function App() {
         <h2>APX WORKS Admin Login</h2>
         <p className="apx-muted">For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.</p>
         {Notice()}
-        {!adminOtpPending ? (
-          <form onSubmit={login}>
-            <Field label="Admin Email" value={email} onChange={setEmail} type="email" required />
-            <Field label="Password" value={password} onChange={setPassword} type="password" required />
-            <button className="apx-btn">Continue to Email OTP</button>
-          </form>
-        ) : (
-          <form onSubmit={verifyAdminOtp}>
-            <p className="apx-muted">6-digit verification code sent to {ADMIN_EMAIL}. OTP enter chesi Admin Dashboard open cheyyandi.</p>
-            <Field label="Email OTP" value={adminOtp} onChange={setAdminOtp} type="text" required />
-            <button className="apx-btn">Verify OTP & Open Dashboard</button>
-            <button type="button" className="apx-btn2" onClick={resendAdminOtp}>Resend OTP</button>
-          </form>
-        )}
+        <form onSubmit={login}>
+          <Field label="Admin Email" value={email} onChange={setEmail} type="email" required />
+          <Field label="Password" value={password} onChange={setPassword} type="password" required />
+          <button className="apx-btn">Login & Open Dashboard</button>
+        </form>
       </div>
     )
   }
