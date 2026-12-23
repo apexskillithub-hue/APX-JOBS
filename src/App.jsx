@@ -300,9 +300,9 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app .apx-success-placement{color:#000000!important;-webkit-text-fill-color:#000000!important}
 .apx-app .apx-footer{background:linear-gradient(110deg,#4b1020,#861f36)!important;color:#fff!important;border-top:3px solid var(--fest-accent)!important}
 .apx-app .apx-footer-brands{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:22px;font-weight:900;letter-spacing:.4px}
-.apx-app .apx-footer-works{color:#fff!important;-webkit-text-fill-color:#fff!important}
-.apx-app .apx-footer-jobs{color:#fff!important;-webkit-text-fill-color:#fff!important}
-.apx-app .apx-footer-divider{color:#fff!important}
+.apx-app .apx-footer-works{color:#000!important;-webkit-text-fill-color:#000!important}
+.apx-app .apx-footer-jobs{color:#000!important;-webkit-text-fill-color:#000!important}
+.apx-app .apx-footer-divider{color:#000!important}
 
 .apx-festival-banner{
   position:relative;overflow:hidden;text-align:center;padding:11px 14px;color:#fff;
