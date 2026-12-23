@@ -285,6 +285,12 @@ html,body,#root{min-height:100%;background:#f7faf8}
   background:linear-gradient(100deg,var(--fest-primary),var(--fest-secondary))!important;
   border-bottom:3px solid var(--fest-accent)!important;
 }
+
+.apx-brand{display:flex;align-items:center;gap:10px;min-width:max-content}
+.apx-brand-mark{width:42px;height:42px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.apx-app .apx-logo{font-size:23px;font-weight:900;letter-spacing:-.8px;background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
+@media(max-width:650px){.apx-brand-mark{width:36px;height:36px}.apx-app .apx-logo{font-size:20px}}
+
 .apx-app .apx-logo,.apx-app .apx-footer b{
   background:linear-gradient(90deg,var(--fest-accent),#fff,var(--fest-accent))!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
@@ -1262,7 +1268,7 @@ function App() {
   function Header() {
     return (
       <header className="apx-nav">
-        <div className="apx-logo">APX JOBS</div>
+        <div className="apx-brand"><img className="apx-brand-mark" src="/apx-logo.svg" alt="APX symbol" /><div className="apx-logo">APX JOBS</div></div>
         <div className="apx-nav-search">
           <input className="apx-input apx-site-search" type="search" value={siteSearch} onChange={e => setSiteSearch(e.target.value)} placeholder="Search courses, internships, jobs, companies & services..." aria-label="Search all APX WORKS offerings" />
         </div>
