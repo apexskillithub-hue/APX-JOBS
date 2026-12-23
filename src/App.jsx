@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
 
 const ADMIN_EMAIL = 'manjunadh@apxworks.onmicrosoft.com'
@@ -313,6 +313,8 @@ function Field({ label, value, onChange, type = 'text', required = false, placeh
 
 function App() {
   const [page, setPage] = useState('home')
+  const pageHistoryReady = useRef(false)
+  const skipPageHistoryPush = useRef(false)
   const [themeMode, setThemeMode] = useState('system')
   const [session, setSession] = useState(null)
   const [role, setRole] = useState('')
@@ -376,6 +378,41 @@ function App() {
     setIsError(error)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  // Keep in-app page navigation in browser history so mobile Back returns
+  // to the previous APX JOBS page instead of closing the website.
+  useEffect(() => {
+    window.history.replaceState(
+      { ...(window.history.state || {}), apxJobsPage: page },
+      '',
+      window.location.href
+    )
+
+    const handlePageBack = event => {
+      const previousPage = event.state?.apxJobsPage
+      skipPageHistoryPush.current = true
+      setPage(typeof previousPage === 'string' ? previousPage : 'home')
+    }
+
+    window.addEventListener('popstate', handlePageBack)
+    return () => window.removeEventListener('popstate', handlePageBack)
+  }, [])
+
+  useEffect(() => {
+    if (!pageHistoryReady.current) {
+      pageHistoryReady.current = true
+      return
+    }
+    if (skipPageHistoryPush.current) {
+      skipPageHistoryPush.current = false
+      return
+    }
+    window.history.pushState(
+      { ...(window.history.state || {}), apxJobsPage: page },
+      '',
+      window.location.href
+    )
+  }, [page])
 
   useEffect(() => {
     let active = true
