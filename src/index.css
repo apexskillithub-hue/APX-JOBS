@@ -109,3 +109,30 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+
+/* Mobile viewport and long job-description overflow fixes */
+html, body, #root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+body {
+  overflow-x: hidden;
+}
+#root, .apx-app, .apx-main, .apx-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.apx-card, .apx-card p, .apx-card a, .apx-card h3 {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.apx-grid > * {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  #root { width: 100%; }
+  .apx-main { width: 100%; padding-left: 12px; padding-right: 12px; }
+  .apx-card { width: 100%; }
+}
