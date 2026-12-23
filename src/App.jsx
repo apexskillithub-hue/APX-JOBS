@@ -4,6 +4,18 @@ import { supabase } from './supabaseClient'
 
 const ADMIN_EMAIL = 'manjunadh@apxworks.onmicrosoft.com'
 
+
+function getNewYearCountdown(now) {
+  const target = new Date('2027-01-01T00:00:00+05:30').getTime()
+  const remaining = Math.max(0, target - now)
+  return [
+    { label: 'Days', value: Math.floor(remaining / 86400000) },
+    { label: 'Hours', value: Math.floor((remaining % 86400000) / 3600000) },
+    { label: 'Minutes', value: Math.floor((remaining % 3600000) / 60000) },
+    { label: 'Seconds', value: Math.floor((remaining % 60000) / 1000) }
+  ]
+}
+
 function getFestivalTheme(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
@@ -343,6 +355,12 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app[data-festival="christmas"] .apx-hero>p:not(.apx-hero-tag){max-width:680px;font-size:16px;line-height:1.65;margin:0 auto 18px!important}
 .apx-app[data-festival="christmas"] .apx-hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:4px auto 22px}
 .apx-app[data-festival="christmas"] .apx-hero-actions .apx-btn{min-width:160px;margin:0;padding:12px 22px}
+.apx-newyear-countdown{width:min(620px,100%);margin:14px auto 18px;padding:12px 16px 15px;border:1px solid rgba(231,197,145,.65);border-radius:18px;background:rgba(5,35,44,.62);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.apx-newyear-countdown>p{margin:0 0 10px!important;color:#f7d9a5!important;font-size:12px!important;font-weight:800;letter-spacing:2px}
+.apx-countdown-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.apx-countdown-unit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px 4px;border:1px solid rgba(247,217,165,.6);border-radius:50%;aspect-ratio:1;background:rgba(255,255,255,.06);color:#fff1d5}
+.apx-countdown-unit strong{font-size:clamp(20px,4vw,30px);line-height:1;font-variant-numeric:tabular-nums}
+.apx-countdown-unit span{font-size:11px;letter-spacing:.5px}
 .apx-christmas-scene{width:calc(100% + 60px);height:clamp(170px,27vw,290px);overflow:hidden;position:relative;margin-top:4px;line-height:0}
 .apx-christmas-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 72%}
 .apx-app[data-festival="christmas"][data-theme="light"]{--fest-bg:#f5eee2;--fest-ink:#173b34;--fest-card:#fffaf1}
@@ -359,6 +377,10 @@ html,body,#root{min-height:100%;background:#f7faf8}
  .apx-app[data-festival="christmas"] .apx-hero>p:not(.apx-hero-tag){font-size:15px;line-height:1.55}
  .apx-app[data-festival="christmas"] .apx-hero-actions{width:100%;gap:8px}
  .apx-app[data-festival="christmas"] .apx-hero-actions .apx-btn{min-width:0;flex:1;padding:11px 12px;font-size:14px}
+ .apx-newyear-countdown{margin:10px auto 14px;padding:10px 12px}
+ .apx-countdown-units{gap:6px}
+ .apx-countdown-unit{padding:6px 2px}
+ .apx-countdown-unit span{font-size:10px}
  .apx-christmas-scene{width:calc(100% + 34px);height:190px;margin-top:2px}
  .apx-christmas-scene img{object-position:center 70%}
 }
@@ -435,6 +457,7 @@ function App() {
   const skipPageHistoryPush = useRef(false)
   const [themeMode, setThemeMode] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   const [festivalTheme, setFestivalTheme] = useState(() => getFestivalTheme())
+  const [countdownNow, setCountdownNow] = useState(() => Date.now())
   const [session, setSession] = useState(null)
   const [role, setRole] = useState('')
   const [loading, setLoading] = useState(true)
@@ -552,6 +575,11 @@ function App() {
       window.location.href
     )
   }, [page])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setCountdownNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   // Reset scroll position whenever an in-app page is opened (e.g. Enquiry).
   useEffect(() => {
@@ -1614,6 +1642,10 @@ function App() {
             </div>
             <p className="apx-hero-tag">APX WORKS | CAREERS, TRAINING & HIRING PLATFORM</p>
             <h1>Build Skills. Grow Careers.</h1>
+            {festivalTheme.key === 'christmas' && <div className="apx-newyear-countdown" aria-label="Countdown to New Year 2027">
+              <p>COUNTDOWN TO 2027</p>
+              <div className="apx-countdown-units">{getNewYearCountdown(countdownNow).map(unit => <div className="apx-countdown-unit" key={unit.label}><strong>{String(unit.value).padStart(2, '0')}</strong><span>{unit.label}</span></div>)}</div>
+            </div>}
             <p>
               APX WORKS brings together IT and Non-IT training, college internships,
               workshops, recruitment and company empanelment through APX JOBS.
