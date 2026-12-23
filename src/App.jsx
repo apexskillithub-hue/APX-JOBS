@@ -562,10 +562,10 @@ function App() {
     }
   }, [])
 
-  function notice(text, error = false) {
+  function notice(text, error = false, scroll = true) {
     setMessage(text)
     setIsError(error)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   // Keep in-app page navigation in browser history so mobile Back returns
@@ -909,7 +909,7 @@ function App() {
     setInterviewSchedules(i.data || [])
   }
 
-  async function loadAdmin() {
+  async function loadAdmin({ silent = false } = {}) {
     setAdminLoading(true)
     try {
       const results = await Promise.all([
@@ -947,7 +947,7 @@ function App() {
       setTrainingStudents(trainingStudentData.data || [])
       setTrainingPayments(trainingPaymentData.data || [])
       setTrainingAttendance(trainingAttendanceData.data || [])
-      notice('Dashboard refreshed successfully.')
+      if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true)
     } finally {
@@ -974,8 +974,8 @@ function App() {
       course_fee: '18999', batch_name: '', training_start_date: '',
       training_end_date: '', status: 'Enrolled', notes: ''
     })
-    notice('Training student added successfully.')
-    await loadAdmin()
+    notice('Training student added successfully.', false, false)
+    await loadAdmin({ silent: true })
   }
 
   async function addTrainingPayment(e) {
