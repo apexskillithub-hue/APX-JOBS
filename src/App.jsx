@@ -1198,13 +1198,22 @@ function App() {
     const escapeXml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
     })[char])
-    const makeRows = rows => rows.map(row =>
-      `<Row>${row.map(value =>
-        `<Cell><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
+    const makeRows = rows => rows.map((row, rowIndex) =>
+      `<Row ss:AutoFitHeight="1" ss:Height="${rowIndex === 0 ? 28 : 22}">${row.map(value =>
+        rowIndex === 0
+          ? `<Cell ss:StyleID="Header"><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
+          : `<Cell ss:StyleID="Body"><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
       ).join('')}</Row>`
     ).join('')
-    const sheet = (name, headers, records) =>
-      `<Worksheet ss:Name="${name}"><Table>${makeRows([headers, ...records])}</Table></Worksheet>`
+    const sheet = (name, headers, records) => {
+      const rows = [headers, ...records]
+      const columns = headers.map((header, index) => {
+        const longest = rows.reduce((max, row) => Math.max(max, String(row[index] ?? '').length), String(header).length)
+        const width = Math.max(95, Math.min(260, longest * 7 + 24))
+        return `<Column ss:AutoFitWidth="0" ss:Width="${width}"/>`
+      }).join('')
+      return `<Worksheet ss:Name="${name}"><Table>${columns}${makeRows(rows)}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>`
+    }
     const dateText = value => value ? new Date(value).toLocaleString('en-IN') : ''
     const companyName = userId => companies.find(item => item.user_id === userId)?.company_name || ''
     const candidateFor = userId => adminCandidates.find(item => item.user_id === userId) || {}
@@ -1215,6 +1224,11 @@ function App() {
  xmlns:o="urn:schemas-microsoft-com:office:office"
  xmlns:x="urn:schemas-microsoft-com:office:excel"
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Arial" ss:Size="10"/></Style>
+  <Style ss:ID="Header"><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#202020" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#C90018"/></Borders></Style>
+  <Style ss:ID="Body"><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/><Font ss:FontName="Arial" ss:Size="10"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E5E5E5"/></Borders></Style>
+ </Styles>
  ${sheet('Enquiries', ['Name', 'Mobile', 'Email', 'Course / Service', 'Qualification / Organization', 'Status', 'Submitted Date'], enquiries.map(e => [e.full_name, e.mobile, e.email, e.program_name, e.qualification, e.status, dateText(e.created_at)]))}
  ${sheet('Jobs', ['Company', 'Job Title', 'Location', 'Salary', 'Job Type', 'Openings', 'Status', 'Created Date'], allJobs.map(j => [companyName(j.company_user_id), j.title, j.location, j.salary, j.job_type, j.openings, j.status, dateText(j.created_at)]))}
  ${sheet('Candidates', ['Full Name', 'Mobile', 'Email', 'Qualification', 'Skills', 'Preferred Location', 'Created Date'], adminCandidates.map(p => [p.full_name, p.mobile, p.email, p.qualification, p.skills, p.preferred_location, dateText(p.created_at)]))}
