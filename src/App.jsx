@@ -167,6 +167,7 @@ const companyOpenings = [
   {
     id: 'nonit-regional-customer-support',
     category: 'Non-IT',
+    employmentType: 'Permanent',
     company: 'We Are Hiring',
     title: 'Regional Language Customer Support – Voice',
     experience: 'Undergraduates / Graduates',
@@ -192,6 +193,7 @@ const companyOpenings = [
   {
     id: 'nonit-associate-customer-support-voice',
     category: 'Non-IT',
+    employmentType: 'Permanent',
     company: 'We Are Hiring',
     title: 'Associate Customer Support – Voice',
     experience: 'Undergraduates / Graduates',
