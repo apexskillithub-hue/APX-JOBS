@@ -876,58 +876,87 @@ function App() {
   async function login(e) {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
-    if (normalizedEmail === ADMIN_EMAIL.toLowerCase()) {
+    const isAdminLogin = normalizedEmail === ADMIN_EMAIL.toLowerCase()
+
+    if (isAdminLogin) {
       adminOtpVerifiedRef.current = false
       adminOtpInProgressRef.current = true
+      setAdminOtpPending(false)
+      setAdminOtp('')
     }
-    const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password })
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: normalizedEmail,
+      password
+    })
+
     if (error) {
       adminOtpInProgressRef.current = false
       notice(error.message, true)
       return
     }
-    if (normalizedEmail === ADMIN_EMAIL.toLowerCase()) {
+
+    if (isAdminLogin) {
+      // Password is checked first. Clear that session before starting the
+      // email-code sign-in step so the dashboard cannot open on password alone.
       await supabase.auth.signOut()
       setSession(null)
+
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email: ADMIN_EMAIL,
         options: { shouldCreateUser: false }
       })
+
       if (otpError) {
         adminOtpInProgressRef.current = false
         setAdminOtpPending(false)
         notice(`OTP send avvaledu: ${otpError.message}`, true)
         return
       }
+
       setAdminOtp('')
       setAdminOtpPending(true)
       notice(`6-digit OTP ${ADMIN_EMAIL} ki pampincham. Email check cheyyandi.`)
       return
     }
+
     adminOtpInProgressRef.current = false
     notice('Login successful.')
   }
 
   async function verifyAdminOtp(e) {
     e.preventDefault()
-    if (!/^\\d{6}$/.test(adminOtp.trim())) {
+    const token = adminOtp.trim()
+    if (!/^\\d{6}$/.test(token)) {
       notice('6-digit OTP enter cheyyandi.', true)
       return
     }
-    adminOtpVerifiedRef.current = true
-    const { error } = await supabase.auth.verifyOtp({
+
+    const { data, error } = await supabase.auth.verifyOtp({
       email: ADMIN_EMAIL,
-      token: adminOtp.trim(),
+      token,
       type: 'email'
     })
-    if (error) {
+
+    if (error || !data?.session?.user) {
       adminOtpVerifiedRef.current = false
-      notice(`OTP verify avvaledu: ${error.message}`, true)
+      adminOtpInProgressRef.current = false
+      await supabase.auth.signOut()
+      setSession(null)
+      setRole('')
+      setPage('auth')
+      notice(`OTP verify avvaledu: ${error?.message || 'Valid session create avvaledu.'}`, true)
       return
     }
+
+    // Mark verified only after Supabase confirms the OTP.
+    adminOtpVerifiedRef.current = true
     adminOtpInProgressRef.current = false
     setAdminOtpPending(false)
+    setAdminOtp('')
     setPassword('')
+    setSession(data.session)
+    await identifyUser(data.session.user)
     notice('Email OTP verified. Admin Dashboard opening...')
   }
 
