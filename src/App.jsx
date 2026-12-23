@@ -137,6 +137,77 @@ const companyOpenings = [
     skills: 'Azure Data Engineering, Python, PySpark, ETL Talend, ODI',
     eligibility: 'Relevant hands-on experience',
     process: 'Company screening'
+  },
+  {
+    id: 'nonit-healthcare-voice',
+    category: 'Non-IT',
+    company: 'We Are Hiring',
+    title: 'Healthcare Voice Process – Patient Appointment Booking',
+    experience: 'Freshers / Experienced',
+    location: 'Pranava One Building, 5th Floor, beside Irrum Manzil Metro Station, Hyderabad',
+    salary: '₹13,880–₹18,964 per month (language-wise)',
+    skills: 'Inbound and outbound calls, patient appointment booking, healthcare package explanation, English communication',
+    eligibility: '10+2 / Any Graduation. Strong English communication mandatory. Telugu, Hindi and Odia preferred. Medical terminology or healthcare process knowledge preferred.',
+    process: 'HR Screening → Operations Round → Client Round → Versant Test',
+    workSchedule: '5 working days; 2 split week-offs; rotational shifts. Male candidates: rotational shifts. Female candidates: day rotational shifts.',
+    shiftDetails: 'Rotational shifts; female candidates are assigned day rotational shifts.',
+    cab: 'Cab facility not provided.',
+    interviewTimings: '10:00 AM – 2:00 PM',
+    languageSalary: [
+      ['Tamil', '₹17,298'], ['Telugu', '₹13,880'], ['Malayalam', '₹18,131'],
+      ['Kannada', '₹18,131'], ['Bengali', '₹18,964'], ['Assamese', '₹18,964'],
+      ['Oriya', '₹18,131'], ['Gujarati', 'Not specified'], ['Marathi', '₹17,298']
+    ],
+    responsibilities: [
+      'Handle inbound and outbound customer calls.',
+      'Book patient appointments.',
+      'Explain healthcare packages clearly to customers.'
+    ]
+  },
+  {
+    id: 'nonit-regional-customer-support',
+    category: 'Non-IT',
+    company: 'We Are Hiring',
+    title: 'Regional Language Customer Support – Voice',
+    experience: 'Undergraduates / Graduates',
+    location: 'Ohri Towers, Regimental Bazaar, Shivaji Nagar, Secunderabad, Telangana – 500003',
+    salary: '₹13,880–₹18,964 per month (language-wise)',
+    skills: 'English communication, regional language fluency, phone etiquette, interpersonal skills and customer support',
+    eligibility: 'Undergraduates and graduates can apply. Fluency in English and a relevant regional language. Permanent employment.',
+    process: 'HR Round → Operations Interview',
+    workSchedule: '5 working days per week with 2 rotational weekly offs.',
+    shiftDetails: '10 hours total login time, including 9 hours production time. Follow assigned breaks and maintain punctuality.',
+    languageSalary: [
+      ['Tamil', '₹17,298'], ['Telugu', '₹13,880'], ['Malayalam', '₹18,131'],
+      ['Kannada', '₹18,131'], ['Bengali', '₹18,964'], ['Assamese', '₹18,964'],
+      ['Oriya', '₹18,131'], ['Gujarati', 'Not specified'], ['Marathi', '₹17,298']
+    ],
+    responsibilities: [
+      'Handle customer calls professionally.',
+      'Maintain excellent phone etiquette and interpersonal skills.',
+      'Complete required login and production hours.',
+      'Stay updated with process knowledge and daily updates.'
+    ]
+  },
+  {
+    id: 'nonit-associate-customer-support-voice',
+    category: 'Non-IT',
+    company: 'We Are Hiring',
+    title: 'Associate Customer Support – Voice',
+    experience: 'Undergraduates / Graduates',
+    location: 'DivyaSree Omega Building, Block C, First Floor, Hyderabad',
+    salary: 'Confidential',
+    skills: 'English and Hindi communication, comprehension, expression, tone, pronunciation, clear speech, diction and problem-solving',
+    eligibility: 'Undergraduates / Graduates from any discipline. English and Hindi mandatory (90% call volume). Kannada, Tamil and Malayalam preferred (10% call volume). SVAR score 48 and above.',
+    process: 'HR Round → Operations Interview',
+    workSchedule: 'Permanent employment; 5 working days after training and 2 rotational weekly offs.',
+    shiftDetails: 'Male candidates: 24/7 rotational shifts. Female candidates: rotational day shifts.',
+    loginDetails: '10 hours total login time, including 9 hours production time.',
+    responsibilities: [
+      'Handle inbound and outbound calls professionally.',
+      'Maintain punctuality and follow assigned break schedules.',
+      'Stay updated with process knowledge and daily updates.'
+    ]
   }
 ]
 
@@ -1757,7 +1828,7 @@ function App() {
 
   function JobList() {
     const matchingCompanyOpenings = companyOpenings.filter(j =>
-      `${j.title} ${j.company} ${j.skills} ${j.location}`.toLowerCase().includes(search.toLowerCase()) &&
+      `${j.title} ${j.company} ${j.category || ''} ${j.skills} ${j.location}`.toLowerCase().includes(search.toLowerCase()) &&
       j.location.toLowerCase().includes(location.toLowerCase())
     )
     return (
@@ -1770,15 +1841,24 @@ function App() {
         </div>
         {matchingCompanyOpenings.length ? matchingCompanyOpenings.map(j => (
           <div className="apx-card" key={j.id}>
-            <div className="apx-pill">Hiring</div>
+            <div className="apx-pill">{j.category || 'Hiring'}</div>
             <h3>{j.title}</h3>
-            <b>{j.company}</b>
+            <b>We Are Hiring</b>
+            <p className="apx-muted">Company Name: Confidential</p>
             <p className="apx-muted">{j.location} · {j.experience} · {j.salary}</p>
             <p><b>Skills:</b> {j.skills}</p>
             <p><b>Eligibility:</b> {j.eligibility}</p>
-            <p><b>Process:</b> {j.process}</p>
+            <p><b>Employment Type:</b> {j.employmentType || 'As per hiring requirement'}</p>
+            <p><b>Work Schedule:</b> {j.workSchedule || 'As per hiring requirement'}</p>
+            {j.shiftDetails && <p><b>Shift / Login Details:</b> {j.shiftDetails}</p>}
+            {j.loginDetails && <p><b>Login & Production:</b> {j.loginDetails}</p>}
+            {j.cab && <p><b>Cab Facility:</b> {j.cab}</p>}
+            {j.interviewTimings && <p><b>Interview Timings:</b> {j.interviewTimings}</p>}
+            {j.responsibilities?.length > 0 && <div><b>Key Responsibilities:</b><ul>{j.responsibilities.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
+            {j.languageSalary?.length > 0 && <div><b>Language-wise Salary:</b><div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Language</th><th>Monthly Amount</th></tr></thead><tbody>{j.languageSalary.map(([language, amount]) => <tr key={language}><td>{language}</td><td>{amount}</td></tr>)}</tbody></table></div></div>}
+            <p><b>Selection Process:</b> {j.process}</p>
             <button className="apx-btn" onClick={() => {
-              setEnquiryForm({ ...enquiryForm, program_name: `Job Interest: ${j.company} — ${j.title}` })
+              setEnquiryForm({ ...enquiryForm, program_name: `Job Interest: ${j.title}` })
               setPage('enquiry')
             }}>Apply / Enquire</button>
           </div>
