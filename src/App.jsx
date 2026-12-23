@@ -802,13 +802,25 @@ function App() {
 
   async function submitEnquiry(e) {
     e.preventDefault()
-    const { error } = await supabase.from('course_enquiries').insert(enquiryForm)
+    const submittedEnquiry = { ...enquiryForm }
+    const { error } = await supabase.from('course_enquiries').insert(submittedEnquiry)
     if (error) return notice(error.message, true)
 
-    notice('Your enquiry has been submitted. APX WORKS team will contact you.')
+    const whatsappMessage = [
+      'New APX JOBS enquiry',
+      `Name: ${submittedEnquiry.full_name}`,
+      `Mobile: ${submittedEnquiry.mobile}`,
+      `Email: ${submittedEnquiry.email}`,
+      `Course / Service: ${submittedEnquiry.program_name}`,
+      `Qualification / Organization: ${submittedEnquiry.qualification || 'Not provided'}`
+    ].join('\\n')
+    const whatsappUrl = `https://wa.me/919347742612?text=${encodeURIComponent(whatsappMessage)}`
+
     setEnquiryForm({
       full_name: '', mobile: '', email: '', program_name: '', qualification: ''
     })
+    notice('Enquiry saved. WhatsApp open avuthundi — Send click chesi APX team ki pampandi.')
+    window.location.assign(whatsappUrl)
   }
 
   async function scheduleInterview(e) {
@@ -1050,7 +1062,7 @@ function App() {
           <Field label="Email" value={enquiryForm.email} onChange={v => setEnquiryForm({ ...enquiryForm, email: v })} type="email" required />
           <Field label="Course / Service" value={enquiryForm.program_name} onChange={v => setEnquiryForm({ ...enquiryForm, program_name: v })} required />
           <Field label="Qualification / Organization" value={enquiryForm.qualification} onChange={v => setEnquiryForm({ ...enquiryForm, qualification: v })} />
-          <button className="apx-btn">Submit Enquiry</button>
+          <button className="apx-btn">Submit & Open WhatsApp</button>
         </form>
       </div>
     )
