@@ -361,7 +361,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-countdown-unit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px 4px;border:1px solid rgba(190,225,255,.8);border-radius:50%;aspect-ratio:1;background:rgba(255,255,255,.06);color:#f3f9ff}
 .apx-countdown-unit strong{font-size:clamp(20px,4vw,30px);line-height:1;font-variant-numeric:tabular-nums}
 .apx-countdown-unit span{font-size:11px;letter-spacing:.5px}
-.apx-christmas-scene{width:calc(100% + 60px);height:clamp(170px,27vw,290px);overflow:hidden;position:relative;margin-top:4px;line-height:0}
+.apx-christmas-scene{width:calc(100% + 60px);height:clamp(260px,38vw,460px);overflow:hidden;position:relative;margin-top:4px;line-height:0}
 .apx-christmas-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 72%}
 .apx-app[data-festival="christmas"][data-theme="light"]{--fest-bg:#f5eee2;--fest-ink:#173b34;--fest-card:#fffaf1}
 .apx-app[data-festival="christmas"][data-theme="light"] .apx-main{background:#f5eee2!important;color:#173b34!important}
@@ -377,6 +377,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
  .apx-app[data-festival="christmas"] .apx-hero>p:not(.apx-hero-tag){font-size:15px;line-height:1.55}
  .apx-app[data-festival="christmas"] .apx-hero-actions{width:100%;gap:8px}
  .apx-app[data-festival="christmas"] .apx-hero-actions .apx-btn{min-width:0;flex:1;padding:11px 12px;font-size:14px}
+ .apx-christmas-scene{width:calc(100% + 34px);height:260px;margin-left:-17px}
  .apx-newyear-countdown{margin:10px auto 14px;padding:10px 12px}
  .apx-countdown-units{gap:6px}
  .apx-countdown-unit{padding:6px 2px}
