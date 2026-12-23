@@ -1864,6 +1864,39 @@ function App() {
             </div>
             <button className="apx-btn" type="submit">Add Training Student</button>
           </form>
+          <div className="apx-card" style={{ marginTop: 20, border: '1px solid #3b82f6' }}>
+            <h3>🎥 Demo Sessions ({demoSessions.length})</h3>
+            <p className="apx-muted">Attended: {demoSessions.filter(item => item.attendance_status === 'Attended').length} · Absent: {demoSessions.filter(item => item.attendance_status === 'Absent').length} · Pending: {demoSessions.filter(item => item.attendance_status === 'Pending').length}</p>
+            <form onSubmit={addDemoSession}>
+              <div className="apx-grid">
+                <Field label="Student Name" value={demoSessionForm.full_name} onChange={v => setDemoSessionForm(p => ({ ...p, full_name: v }))} required />
+                <Field label="Mobile Number" value={demoSessionForm.mobile} onChange={v => setDemoSessionForm(p => ({ ...p, mobile: v }))} required />
+                <Field label="Email (optional)" type="email" value={demoSessionForm.email} onChange={v => setDemoSessionForm(p => ({ ...p, email: v }))} />
+                <label className="apx-label">Course
+                  <select className="apx-input" value={demoSessionForm.course_name} onChange={e => setDemoSessionForm(p => ({ ...p, course_name: e.target.value }))}>
+                    <option>Java + AI</option><option>Non-IT Training</option><option>HR Training</option>
+                  </select>
+                </label>
+                <Field label="Reference" value={demoSessionForm.reference_source} onChange={v => setDemoSessionForm(p => ({ ...p, reference_source: v }))} />
+                <Field label="Demo Date" type="date" value={demoSessionForm.demo_date} onChange={v => setDemoSessionForm(p => ({ ...p, demo_date: v }))} required />
+                <label className="apx-label">Attendance
+                  <select className="apx-input" value={demoSessionForm.attendance_status} onChange={e => setDemoSessionForm(p => ({ ...p, attendance_status: e.target.value }))}>
+                    <option>Pending</option><option>Attended</option><option>Absent</option>
+                  </select>
+                </label>
+                <label className="apx-label">Demo Status
+                  <select className="apx-input" value={demoSessionForm.status} onChange={e => setDemoSessionForm(p => ({ ...p, status: e.target.value }))}>
+                    <option>Interested</option><option>Joined</option><option>Not Interested</option><option>Follow Up</option>
+                  </select>
+                </label>
+              </div>
+              <button className="apx-btn" type="submit">Save Demo Session</button>
+            </form>
+            <div className="apx-tablewrap" style={{ marginTop: 14 }}><table className="apx-table">
+              <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Date</th><th>Attendance</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>{demoSessions.map(item => <tr key={item.id}><td>{item.full_name}</td><td>{item.mobile}</td><td>{item.course_name}</td><td>{item.reference_source || '—'}</td><td>{item.demo_date}</td><td>{item.attendance_status}</td><td>{item.status}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_demo_sessions', item.id, `Demo: ${item.full_name}`)}>Delete</button></td></tr>)}</tbody>
+            </table></div>
+          </div>
           <h3 style={{ marginTop: 24 }}>Student Records — Category & Batch Folders</h3>
           {['IT', 'Non-IT', 'HR'].map(category => {
             const categoryStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === category)
@@ -1886,7 +1919,7 @@ function App() {
               {selectedBatch && <div style={{ marginTop: 16 }}>
                 <h4>📁 {selectedBatch} — {batchStudents.length} Students</h4>
                 <div className="apx-tablewrap"><table className="apx-table apx-training-fee-table">
-                  <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Edit</th></tr></thead>
+                  <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Edit</th><th>Delete</th></tr></thead>
                   <tbody>{batchStudents.map(student => {
                     const paid = trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0)
                     return <tr key={student.id}>
@@ -1895,6 +1928,7 @@ function App() {
                       <td>₹{Math.max(0, Number(student.course_fee) - paid).toLocaleString('en-IN')}</td>
                       <td><select value={student.status} onChange={e => updateTrainingStudentStatus(student.id, e.target.value)}>{['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(value => <option key={value}>{value}</option>)}</select></td>
                       <td><button className="apx-btn2" type="button" onClick={() => startEditTrainingStudent(student)}>Edit</button></td>
+                      <td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('training_students', student.id, `Student: ${student.full_name}`, [{ table: 'training_payments', foreignKey: 'student_id', label: row => `Payment: ${row.amount}` }, { table: 'training_attendance', foreignKey: 'student_id', label: row => `Attendance: ${row.attendance_date}` }])}>Delete</button></td>
                     </tr>
                   })}</tbody>
                 </table></div>
@@ -1969,10 +2003,10 @@ function App() {
           <h3 style={{ marginTop: 24 }}>Recent Attendance</h3>
           <div className="apx-tablewrap">
             <table className="apx-table">
-              <thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Topic</th></tr></thead>
+              <thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Topic</th><th>Action</th></tr></thead>
               <tbody>{trainingAttendance.slice(0, 30).map(a => {
                 const t = trainingStudents.find(x => x.id === a.student_id) || {}
-                return <tr key={a.id}><td>{t.full_name || 'Student'}</td><td>{a.attendance_date}</td><td>{a.attendance_status}</td><td>{a.topic || '—'}</td></tr>
+                return <tr key={a.id}><td>{t.full_name || 'Student'}</td><td>{a.attendance_date}</td><td>{a.attendance_status}</td><td>{a.topic || '—'}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('training_attendance', a.id, `Attendance: ${t.full_name || 'Student'} ${a.attendance_date}`)}>Delete</button></td></tr>
               })}</tbody>
             </table>
           </div>
@@ -2102,8 +2136,8 @@ function App() {
               </form>
               <h3 style={{ marginTop: 22 }}>Recent Business Expenses</h3>
               <div className="apx-tablewrap"><table className="apx-table">
-                <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
-                <tbody>{financeExpenses.slice(0, 30).map(expense => <tr key={expense.id}><td>{expense.expense_date}</td><td>{expense.category}</td><td>{expense.description || '—'}</td><td>{money(expense.amount)}</td></tr>)}</tbody>
+                <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead>
+                <tbody>{financeExpenses.slice(0, 30).map(expense => <tr key={expense.id}><td>{expense.expense_date}</td><td>{expense.category}</td><td>{expense.description || '—'}</td><td>{money(expense.amount)}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_finance_expenses', expense.id, `Expense: ${expense.category} ${money(expense.amount)}`)}>Delete</button></td></tr>)}</tbody>
               </table></div>
               <p className="apx-muted">Paid students are those whose recorded payments meet or exceed their course fee. Students with any remaining balance are counted as pending. Monthly figures use payment and expense dates.</p>
             </>
@@ -2143,12 +2177,21 @@ function App() {
                       <button className="apx-btn2" onClick={() => updateJob(j.id, 'active')}>Approve</button>
                       <button className="apx-btn2" onClick={() => updateJob(j.id, 'closed')}>Close</button>
                       <button className="apx-btn2" onClick={() => updateJob(j.id, 'pending')}>Pending</button>
+                      <button className="apx-btn2" onClick={() => moveToRecycleBin('jobs', j.id, `Job: ${j.title}`)}>Delete</button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        </div>
+        <div className="apx-card">
+          <h3>Recycle Bin ({recycleBin.length})</h3>
+          <p className="apx-muted">Deleted records stay here until restored or permanently deleted.</p>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>Record</th><th>Original Module</th><th>Deleted On</th><th>Actions</th></tr></thead>
+            <tbody>{recycleBin.map(item => <tr key={item.id}><td>{item.display_label || item.source_record_id}</td><td>{item.source_table}</td><td>{new Date(item.deleted_at).toLocaleString('en-IN')}</td><td><button className="apx-btn2" type="button" onClick={() => restoreRecycleRecord(item)}>Restore</button><button className="apx-btn2" type="button" onClick={() => permanentlyDeleteRecycleRecord(item)}>Permanently Delete</button></td></tr>)}</tbody>
+          </table></div>
         </div>
         <div className="apx-card">
           <h3>Registered Companies</h3>
