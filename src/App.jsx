@@ -542,6 +542,9 @@ function App() {
   const [trainingPayments, setTrainingPayments] = useState([])
   const [trainingAttendance, setTrainingAttendance] = useState([])
   const [financeExpenses, setFinanceExpenses] = useState([])
+  const [demoSessions, setDemoSessions] = useState([])
+  const [recycleBin, setRecycleBin] = useState([])
+  const [demoSessionForm, setDemoSessionForm] = useState({ full_name: '', mobile: '', email: '', course_name: 'Java + AI', reference_source: '', demo_date: new Date().toISOString().slice(0, 10), attendance_status: 'Pending', status: 'Interested', notes: '' })
   const [financeUnlocked, setFinanceUnlocked] = useState(false)
   const [financeChangeOpen, setFinanceChangeOpen] = useState(false)
   const [financePassword, setFinancePassword] = useState('')
@@ -565,6 +568,18 @@ function App() {
   const [interview, setInterview] = useState({
     applicationId: '', scheduledAt: '', mode: 'online', meetingLink: '', location: ''
   })
+
+  useEffect(() => {
+    if (!session?.user || role !== 'admin') return
+    const handleAdminLockShortcut = event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l') {
+        event.preventDefault()
+        logout()
+      }
+    }
+    window.addEventListener('keydown', handleAdminLockShortcut, true)
+    return () => window.removeEventListener('keydown', handleAdminLockShortcut, true)
+  }, [session, role])
 
   useEffect(() => {
     if (!trainingStudentReturnCategory) return
@@ -971,9 +986,11 @@ function App() {
         supabase.from('training_students').select('*').order('created_at', { ascending: false }),
         supabase.from('training_payments').select('*').order('payment_date', { ascending: false }),
         supabase.from('training_attendance').select('*').order('attendance_date', { ascending: false }),
-        supabase.from('apx_finance_expenses').select('*').order('expense_date', { ascending: false })
+        supabase.from('apx_finance_expenses').select('*').order('expense_date', { ascending: false }),
+        supabase.from('apx_demo_sessions').select('*').order('demo_date', { ascending: false }),
+        supabase.from('apx_recycle_bin').select('*').is('restored_at', null).order('deleted_at', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -995,6 +1012,8 @@ function App() {
       setTrainingPayments(trainingPaymentData.data || [])
       setTrainingAttendance(trainingAttendanceData.data || [])
       setFinanceExpenses(financeExpenseData.data || [])
+      setDemoSessions(demoSessionData.data || [])
+      setRecycleBin(recycleBinData.data || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
@@ -1101,12 +1120,55 @@ function App() {
     await loadAdmin()
   }
 
-  async function deleteEnquiry(id, name) {
-    if (!window.confirm(`Delete enquiry from ${name || 'this person'} permanently? This cannot be undone.`)) return
-    const { error } = await supabase.from('course_enquiries').delete().eq('id', id)
-    if (error) return notice(error.message, true)
-    notice('Enquiry deleted successfully.')
+  async function moveToRecycleBin(table, id, label, extraRecords = []) {
+    if (!window.confirm(`Move ${label || 'this record'} to Recycle Bin? You can restore it later.`)) return
+    for (const extra of extraRecords) {
+      const { data: related, error: relatedReadError } = await supabase.from(extra.table).select('*').eq(extra.foreignKey, id)
+      if (relatedReadError) return notice(relatedReadError.message, true)
+      for (const row of related || []) {
+        const { error: archiveError } = await supabase.from('apx_recycle_bin').insert({ source_table: extra.table, source_record_id: String(row.id), display_label: extra.label(row), record_data: row, deleted_by: session.user.id })
+        if (archiveError) return notice(archiveError.message, true)
+      }
+    }
+    const { data: record, error: readError } = await supabase.from(table).select('*').eq('id', id).maybeSingle()
+    if (readError || !record) return notice(readError?.message || 'Record not found.', true)
+    const { error: archiveError } = await supabase.from('apx_recycle_bin').insert({ source_table: table, source_record_id: String(id), display_label: label || record.full_name || record.title || record.company_name || 'Record', record_data: record, deleted_by: session.user.id })
+    if (archiveError) return notice(archiveError.message, true)
+    const { error: deleteError } = await supabase.from(table).delete().eq('id', id)
+    if (deleteError) return notice(`Record archive ayindi, kani source delete avvaledu: ${deleteError.message}`, true)
+    notice('Moved to Recycle Bin. You can restore it anytime.')
     await loadAdmin({ silent: true })
+  }
+
+  async function restoreRecycleRecord(item) {
+    const { error: restoreError } = await supabase.from(item.source_table).insert(item.record_data)
+    if (restoreError) return notice(`Restore failed: ${restoreError.message}`, true)
+    const { error: markError } = await supabase.from('apx_recycle_bin').update({ restored_at: new Date().toISOString() }).eq('id', item.id)
+    if (markError) return notice(markError.message, true)
+    notice('Record restored successfully.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function permanentlyDeleteRecycleRecord(item) {
+    if (!window.confirm(`Permanently delete ${item.display_label || 'this record'}? This cannot be undone.`)) return
+    const { error } = await supabase.from('apx_recycle_bin').delete().eq('id', item.id)
+    if (error) return notice(error.message, true)
+    notice('Permanently deleted from Recycle Bin.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function addDemoSession(e) {
+    e.preventDefault()
+    if (!demoSessionForm.full_name.trim() || !demoSessionForm.mobile.trim()) return notice('Demo student name and mobile enter cheyyandi.', true)
+    const { error } = await supabase.from('apx_demo_sessions').insert({ ...demoSessionForm, created_by: session.user.id, email: demoSessionForm.email || null, reference_source: demoSessionForm.reference_source || null, notes: demoSessionForm.notes || null })
+    if (error) return notice(error.message, true)
+    setDemoSessionForm({ full_name: '', mobile: '', email: '', course_name: 'Java + AI', reference_source: '', demo_date: new Date().toISOString().slice(0, 10), attendance_status: 'Pending', status: 'Interested', notes: '' })
+    notice('Demo session record saved.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function deleteEnquiry(id, name) {
+    await moveToRecycleBin('course_enquiries', id, `Enquiry: ${name || 'Contact'}`)
   }
 
   async function unlockFinance(e) {
