@@ -477,6 +477,8 @@ function App() {
   const [enquiries, setEnquiries] = useState([])
   const [allJobs, setAllJobs] = useState([])
   const [companies, setCompanies] = useState([])
+  const [adminCandidates, setAdminCandidates] = useState([])
+  const [adminApplications, setAdminApplications] = useState([])
   const [adminStats, setAdminStats] = useState({
     candidates: 0, companies: 0, jobs: 0, applications: 0
   })
@@ -829,9 +831,11 @@ function App() {
         supabase.from('job_applications').select('*', { count: 'exact', head: true }),
         supabase.from('course_enquiries').select('*').order('created_at', { ascending: false }),
         supabase.from('jobs').select('*').order('created_at', { ascending: false }),
-        supabase.from('company_profiles').select('*').order('created_at', { ascending: false })
+        supabase.from('company_profiles').select('*').order('created_at', { ascending: false }),
+        supabase.from('candidate_profiles').select('*').order('created_at', { ascending: false }),
+        supabase.from('job_applications').select('*').order('created_at', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true)
@@ -847,6 +851,8 @@ function App() {
       setEnquiries(e.data || [])
       setAllJobs(jobData.data || [])
       setCompanies(companyData.data || [])
+      setAdminCandidates(candidateData.data || [])
+      setAdminApplications(applicationData.data || [])
       notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true)
@@ -1023,39 +1029,34 @@ function App() {
     const escapeXml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
     })[char])
-    const rows = [
-      ['APX WORKS — Student & Service Enquiries'],
-      [`Generated: ${new Date().toLocaleString('en-IN')}`],
-      [`Total enquiries: ${enquiries.length}`],
-      [],
-      ['Name', 'Mobile', 'Email', 'Course / Service', 'Qualification / Organization', 'Status', 'Submitted Date'],
-      ...enquiries.map(e => [
-        e.full_name, e.mobile, e.email, e.program_name,
-        e.qualification, e.status,
-        e.created_at ? new Date(e.created_at).toLocaleString('en-IN') : ''
-      ])
-    ]
-    const xmlRows = rows.map(row =>
+    const makeRows = rows => rows.map(row =>
       `<Row>${row.map(value =>
         `<Cell><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
       ).join('')}</Row>`
     ).join('')
+    const sheet = (name, headers, records) =>
+      `<Worksheet ss:Name="${name}"><Table>${makeRows([headers, ...records])}</Table></Worksheet>`
+    const dateText = value => value ? new Date(value).toLocaleString('en-IN') : ''
+    const companyName = userId => companies.find(item => item.user_id === userId)?.company_name || ''
+    const candidateFor = userId => adminCandidates.find(item => item.user_id === userId) || {}
+    const jobFor = id => allJobs.find(item => item.id === id) || {}
     const workbook = `<?xml version="1.0"?>
 <?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
  xmlns:o="urn:schemas-microsoft-com:office:office"
  xmlns:x="urn:schemas-microsoft-com:office:excel"
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
- <Worksheet ss:Name="Enquiries"><Table>${xmlRows}</Table>
- <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
-  <FreezePanes/><FrozenNoSplit/><SplitHorizontal>5</SplitHorizontal><TopRowBottomPane>5</TopRowBottomPane>
- </WorksheetOptions></Worksheet>
+ ${sheet('Enquiries', ['Name', 'Mobile', 'Email', 'Course / Service', 'Qualification / Organization', 'Status', 'Submitted Date'], enquiries.map(e => [e.full_name, e.mobile, e.email, e.program_name, e.qualification, e.status, dateText(e.created_at)]))}
+ ${sheet('Jobs', ['Company', 'Job Title', 'Location', 'Salary', 'Job Type', 'Openings', 'Status', 'Created Date'], allJobs.map(j => [companyName(j.company_user_id), j.title, j.location, j.salary, j.job_type, j.openings, j.status, dateText(j.created_at)]))}
+ ${sheet('Candidates', ['Full Name', 'Mobile', 'Email', 'Qualification', 'Skills', 'Preferred Location', 'Created Date'], adminCandidates.map(p => [p.full_name, p.mobile, p.email, p.qualification, p.skills, p.preferred_location, dateText(p.created_at)]))}
+ ${sheet('Companies', ['Company', 'Contact Person', 'Email', 'Mobile', 'Location', 'Created Date'], companies.map(p => [p.company_name, p.contact_person, p.official_email, p.mobile, p.location, dateText(p.created_at)]))}
+ ${sheet('Applications', ['Candidate', 'Mobile', 'Email', 'Job Title', 'Company', 'Status', 'Applied Date'], adminApplications.map(a => { const p = candidateFor(a.candidate_user_id); const j = jobFor(a.job_id); return [p.full_name, p.mobile, p.email, j.title, companyName(j.company_user_id), a.application_status, dateText(a.created_at)] }))}
 </Workbook>`
     const blob = new Blob(['\\uFEFF', workbook], { type: 'application/vnd.ms-excel;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'APX-WORKS-Enquiries.xls'
+    a.download = 'APX-WORKS-Admin-Report.xls'
     document.body.appendChild(a)
     a.click()
     a.remove()
