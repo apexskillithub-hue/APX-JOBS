@@ -47,12 +47,12 @@ function getFestivalTheme(date = new Date()) {
 }
 
 const courses = [
-  { name: 'Java + AI', fee: 9999, duration: '2 Months Training + 1 Month Mock Interviews', category: 'IT' },
+  { name: 'Java + AI', fee: 18999, payment: '2 instalments', duration: '2 Months Training + 1 Month Mock Interviews', category: 'IT' },
   { name: 'Python & AI', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'Full Stack Development', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'Software Testing', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
-  { name: 'HR Training', fee: 9999, duration: '1 Month Online Training', category: 'Non-IT' },
-  { name: 'Non-IT Career Training', fee: 9999, duration: '3 Weeks Training', category: 'Non-IT' }
+  { name: 'HR Training', fee: 9999, payment: '2 instalments', duration: '1 Month Online Training', category: 'Non-IT' },
+  { name: 'Non-IT Career Training', fee: 7999, payment: '₹4,999 first instalment + ₹3,000 balance', duration: '3 Weeks Training', category: 'Non-IT' }
 ]
 
 const collegeServices = [
@@ -921,6 +921,11 @@ function App() {
     }
     if (role !== 'candidate') return notice('Candidate account tho login avvali.', true)
 
+    const { data: existingApplication, error: lookupError } = await supabase.from('job_applications')
+      .select('id').eq('job_id', jobId).eq('candidate_user_id', session.user.id).maybeSingle()
+    if (lookupError) return notice(lookupError.message, true)
+    if (existingApplication) return notice('You have already applied for this job.', true)
+
     const { error } = await supabase.from('job_applications').insert({
       job_id: jobId,
       candidate_user_id: session.user.id
@@ -933,6 +938,11 @@ function App() {
 
   async function saveJob(jobId) {
     if (!session || role !== 'candidate') return notice('Candidate login avvandi.', true)
+
+    const { data: existingSave, error: lookupError } = await supabase.from('saved_jobs')
+      .select('id').eq('job_id', jobId).eq('candidate_user_id', session.user.id).maybeSingle()
+    if (lookupError) return notice(lookupError.message, true)
+    if (existingSave) return notice('This job is already in your saved list.', true)
 
     const { error } = await supabase.from('saved_jobs').insert({
       job_id: jobId,
@@ -1116,6 +1126,7 @@ function App() {
             <p className="apx-muted">{c.category} TRAINING</p>
             <h3>{c.name}</h3>
             <div className="apx-price">₹{c.fee.toLocaleString('en-IN')}</div>
+            {c.payment && <p className="apx-muted"><b>Payment:</b> {c.payment}</p>}
             <p>{c.duration}</p>
             <p className="apx-muted">Placement assistance and interview preparation support. Job selection is not guaranteed.</p>
             <button className="apx-btn" onClick={() => {
