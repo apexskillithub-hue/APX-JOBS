@@ -63,6 +63,7 @@ const courses = [
   { name: 'Python & AI', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'Full Stack Development', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'Software Testing', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
+  { name: 'AI Content Creation & Video Production', fee: 14999, payment: 'As per batch payment plan', duration: '1 Month Practical Training', category: 'IT', description: 'AI content writing, prompts, video and reels creation, AI voiceovers, video editing, social media content, AI website creation and freelancing portfolio projects.' },
   { name: 'HR Training', fee: 9999, payment: '2 instalments', duration: '1 Month Online Training', category: 'Non-IT' },
   { name: 'Non-IT Career Training', fee: 9999, payment: '₹4,999 first instalment + ₹5,000 balance', duration: '3 Weeks Training', category: 'Non-IT' }
 ]
@@ -217,7 +218,8 @@ const hiringServices = [
   { name: 'Job Placement Assistance', description: 'Candidate sourcing, profile preparation, interview coordination and recruitment support.' },
   { name: 'Company Empanelment', description: 'Onboard companies into the APX WORKS hiring network for recruitment collaboration.' },
   { name: 'Recruitment Services', description: 'Candidate screening, shortlisting, interview coordination and hiring support.' },
-  { name: 'Corporate Training', description: 'Customized IT and non-IT training programs for organizations.' }
+  { name: 'Corporate Training', description: 'Customized IT and non-IT training programs for organizations.' },
+  { name: 'Custom Website Development', description: 'APX WORKS designs and develops websites based on each client’s requirements. Charges are quoted after reviewing the required pages, design, features, integrations and overall project scope.' }
 ]
 
 const css = `
@@ -2072,7 +2074,15 @@ function App() {
         {Notice()}
         {(() => {
           const selectedCourse = courses.find(c => c.name === enquiryForm.program_name)
-          return selectedCourse ? (
+          const isWebsiteService = enquiryForm.program_name === 'Custom Website Development'
+          return isWebsiteService ? (
+            <div className="apx-card" style={{ background: '#f8fbff', borderColor: '#d2e3fc' }}>
+              <h3 style={{ marginTop: 0 }}>Custom Website Development</h3>
+              <p>APX WORKS creates websites based on your business or project requirements.</p>
+              <p><b>Pricing:</b> Custom quotation based on pages, design, features, integrations, content and project complexity.</p>
+              <p className="apx-muted">Share your requirements below. Our team will review the scope and provide a quotation.</p>
+            </div>
+          ) : selectedCourse ? (
             <div className="apx-card" style={{ background: '#f8fbff', borderColor: '#d2e3fc' }}>
               <h3 style={{ marginTop: 0 }}>{selectedCourse.name}</h3>
               <div className="apx-price">Course Fee: ₹{selectedCourse.fee.toLocaleString('en-IN')}</div>
@@ -2893,6 +2903,7 @@ function App() {
               <div className="apx-card"><h3>College Workshops</h3><p>Technology workshops, career guidance and interview preparation.</p><button className="apx-btn" onClick={() => setPage('college')}>Explore Workshops</button></div>
               <div className="apx-card"><h3>Job Placements</h3><p>Candidate preparation, recruitment coordination and placement assistance.</p><button className="apx-btn" onClick={() => setPage('services')}>Learn More</button></div>
               <div className="apx-card"><h3>Company Empanelment</h3><p>Partner with APX WORKS for hiring and recruitment services.</p><button className="apx-btn" onClick={() => setPage('company-empanelment')}>Partner With Us</button></div>
+              <div className="apx-card"><h3>Custom Website Development</h3><p>We create business and professional websites based on your requirements. Pricing is shared after reviewing project scope and features.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'Custom Website Development' }); setPage('enquiry') }}>Request a Quote</button></div>
             </div>
           </section>
 
