@@ -769,7 +769,7 @@ function App() {
 
     setJobs((data || []).map(j => ({
       ...j,
-      company_name: 'We Are Hiring · Company Name: Confidential'
+      company_name: 'We Are Hiring'
     })))
   }
 
