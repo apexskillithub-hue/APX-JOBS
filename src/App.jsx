@@ -59,10 +59,10 @@ function getFestivalTheme(date = new Date()) {
 }
 
 const courses = [
-  { name: 'Java + AI', fee: 18999, payment: '2 instalments', duration: '2 Months Training + 1 Month Mock Interviews', category: 'IT' },
-  { name: 'Python & AI', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
-  { name: 'Full Stack Development', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
-  { name: 'Software Testing', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
+  { name: 'Java + AI', fee: 14999, payment: '2 instalments', duration: '2 Months Training + 1 Month Mock Interviews', category: 'IT' },
+  { name: 'Python & AI', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
+  { name: 'Full Stack Development', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
+  { name: 'Software Testing', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'HR Training', fee: 9999, payment: '2 instalments', duration: '1 Month Online Training', category: 'Non-IT' },
   { name: 'Non-IT Career Training', fee: 9999, payment: '₹4,999 first instalment + ₹5,000 balance', duration: '3 Weeks Training', category: 'Non-IT' }
 ]
@@ -651,7 +651,7 @@ function App() {
   const [financeExpenseForm, setFinanceExpenseForm] = useState({ expense_date: new Date().toISOString().slice(0, 10), category: 'Rent', description: '', amount: '' })
   const [trainingStudentForm, setTrainingStudentForm] = useState({
     full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
-    course_fee: '18999', batch_name: '', training_start_date: '',
+    course_fee: '14999', batch_name: '', training_start_date: '',
     training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
   })
   const [trainingPaymentForm, setTrainingPaymentForm] = useState({
@@ -2026,8 +2026,8 @@ function App() {
               <Field label="Student Full Name" value={trainingStudentForm.full_name} onChange={v => setTrainingStudentForm(p => ({ ...p, full_name: v }))} required />
               <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
               <Field label="Email (optional)" type="email" value={trainingStudentForm.email} onChange={v => setTrainingStudentForm(p => ({ ...p, email: v }))} />
-              <label className="apx-label">Category<select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category=e.target.value; setTrainingStudentForm(p => ({...p,training_category:category,course_name:category==='IT'?'Java + AI':category==='HR'?'HR Training':'Non-IT Training',course_fee:category==='IT'?'18999':category==='HR'?'9999':'7999'})) }}><option value="IT">IT</option><option value="Non-IT">Non-IT</option><option value="HR">HR</option></select></label>
-              <label className="apx-label">Course<select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course=e.target.value; const category=course==='Java + AI'?'IT':course==='HR Training'?'HR':'Non-IT'; setTrainingStudentForm(p => ({...p,course_name:course,training_category:category,course_fee:course==='Java + AI'?'18999':course==='HR Training'?'9999':'7999'})) }}><option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option></select></label>
+              <label className="apx-label">Category<select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category=e.target.value; setTrainingStudentForm(p => ({...p,training_category:category,course_name:category==='IT'?'Java + AI':category==='HR'?'HR Training':'Non-IT Training',course_fee:category==='IT'?'14999':category==='HR'?'9999':'9999'})) }}><option value="IT">IT</option><option value="Non-IT">Non-IT</option><option value="HR">HR</option></select></label>
+              <label className="apx-label">Course<select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course=e.target.value; const category=course==='Java + AI'?'IT':course==='HR Training'?'HR':'Non-IT'; setTrainingStudentForm(p => ({...p,course_name:course,training_category:category,course_fee:course==='Java + AI'?'14999':course==='HR Training'?'9999':'9999'})) }}><option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option></select></label>
               <Field label="Course Fee (₹)" type="number" value={trainingStudentForm.course_fee} onChange={v => setTrainingStudentForm(p => ({...p,course_fee:v}))} required />
               <Field label="Batch Name / Number" value={trainingStudentForm.batch_name} onChange={v => setTrainingStudentForm(p => ({...p,batch_name:v}))} placeholder="Batch 1" />
               <Field label="Training Start Date" type="date" value={trainingStudentForm.training_start_date} onChange={v => setTrainingStudentForm(p => ({...p,training_start_date:v}))} />
@@ -2302,12 +2302,12 @@ function App() {
               <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
               <Field label="Email (optional)" type="email" value={trainingStudentForm.email} onChange={v => setTrainingStudentForm(p => ({ ...p, email: v }))} />
               <label className="apx-label">Student Category
-                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category = e.target.value; setTrainingStudentForm(p => ({ ...p, training_category: category, course_name: category === 'IT' ? 'Java + AI' : category === 'HR' ? 'HR Training' : 'Non-IT Training', course_fee: category === 'IT' ? '18999' : category === 'HR' ? '9999' : '7999' })) }}>
+                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category = e.target.value; setTrainingStudentForm(p => ({ ...p, training_category: category, course_name: category === 'IT' ? 'Java + AI' : category === 'HR' ? 'HR Training' : 'Non-IT Training', course_fee: category === 'IT' ? '14999' : category === 'HR' ? '9999' : '9999' })) }}>
                   <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option><option value="HR">HR Students</option>
                 </select>
               </label>
               <label className="apx-label">Course
-                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course = e.target.value; const category = course === 'Java + AI' ? 'IT' : course === 'HR Training' ? 'HR' : 'Non-IT'; setTrainingStudentForm(p => ({ ...p, course_name: course, training_category: category, course_fee: course === 'Java + AI' ? '18999' : course === 'HR Training' ? '9999' : '7999' })) }}>
+                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course = e.target.value; const category = course === 'Java + AI' ? 'IT' : course === 'HR Training' ? 'HR' : 'Non-IT'; setTrainingStudentForm(p => ({ ...p, course_name: course, training_category: category, course_fee: course === 'Java + AI' ? '14999' : course === 'HR Training' ? '9999' : '9999' })) }}>
                   <option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option>
                 </select>
               </label>
