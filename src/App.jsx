@@ -252,6 +252,12 @@ a{color:#1a73e8}
 .apx-table{width:100%;border-collapse:collapse;font-size:14px}
 .apx-table th{background:#f1f3f4;text-align:left;padding:12px;white-space:nowrap}
 .apx-table td{padding:12px;border-bottom:1px solid #eceff1}
+/* Keep each training fee value directly beneath its own heading on narrow screens. */
+.apx-training-fee-table{min-width:780px;table-layout:auto}
+.apx-training-fee-table th,.apx-training-fee-table td{white-space:nowrap;vertical-align:middle}
+.apx-training-fee-table td:first-child{min-width:150px}
+.apx-training-fee-table td:nth-child(2){min-width:125px}
+.apx-training-fee-table td:nth-child(3){min-width:135px}
 .apx-footer{
   background:#fff;color:#5f6368;text-align:center;
   padding:32px 18px;margin-top:45px;border-top:1px solid #e8eaed;
@@ -1663,7 +1669,7 @@ function App() {
             return <div className="apx-card" key={category} style={{ marginTop: 16 }}>
               <h3>{category === 'IT' ? 'IT Students' : 'Non-IT Students'} ({categoryStudents.length})</h3>
               <div className="apx-tablewrap">
-                <table className="apx-table">
+                <table className="apx-table apx-training-fee-table">
                   <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
                   <tbody>
                     {categoryStudents.map(t => {
