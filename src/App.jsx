@@ -69,6 +69,9 @@ a{color:#1a73e8}
   border-radius:22px;padding:9px 14px;margin:3px;
 }
 .apx-nav button:hover{background:#f1f3f4}
+.apx-nav-search{flex:1;min-width:220px;max-width:520px}
+.apx-nav-search .apx-input{margin:0;width:100%;border-radius:24px}
+.apx-search-results{padding-top:18px;padding-bottom:0}
 .apx-main{max-width:1200px;margin:auto;padding:28px 20px}
 .apx-hero{
   position:relative;overflow:hidden;
@@ -154,6 +157,7 @@ a{color:#1a73e8}
   .apx-hero h1{font-size:34px}
   .apx-nav{align-items:flex-start}
   .apx-nav>div:last-child{display:flex;flex-wrap:wrap}
+  .apx-nav-search{order:3;flex-basis:100%;max-width:none}
   .apx-section h2{font-size:23px}
 }
 
@@ -332,6 +336,7 @@ function App() {
 
   const [jobs, setJobs] = useState([])
   const [search, setSearch] = useState('')
+  const [siteSearch, setSiteSearch] = useState('')
   const [location, setLocation] = useState('')
   const [jobType, setJobType] = useState('All')
 
@@ -853,6 +858,14 @@ function App() {
     (jobType === 'All' || j.job_type === jobType)
   )
 
+  const siteSearchTerm = siteSearch.trim().toLowerCase()
+  const siteSearchResults = siteSearchTerm ? [
+    ...courses.map(item => ({ ...item, kind: 'Training', target: 'courses', summary: item.duration })),
+    ...collegeServices.map(item => ({ ...item, kind: item.name.toLowerCase().includes('workshop') ? 'Workshop' : 'Internship', target: 'college', summary: item.description || item.duration })),
+    ...hiringServices.map(item => ({ ...item, kind: 'Business Service', target: 'services', summary: item.description })),
+    ...jobs.filter(item => item.status === 'active').map(item => ({ ...item, name: item.title, kind: 'Job', target: 'services', summary: [item.company_name, item.location, item.job_type, item.description].filter(Boolean).join(' · ') }))
+  ].filter(item => `${item.name} ${item.kind} ${item.category || ''} ${item.summary || ''} ${item.company_name || ''} ${item.location || ''}`.toLowerCase().includes(siteSearchTerm)).slice(0, 12) : []
+
   function Notice() {
     return message
       ? <div className={`apx-notice ${isError ? 'apx-error' : ''}`}>{message}</div>
@@ -863,6 +876,9 @@ function App() {
     return (
       <header className="apx-nav">
         <div className="apx-logo">APX JOBS</div>
+        <div className="apx-nav-search">
+          <input className="apx-input apx-site-search" type="search" value={siteSearch} onChange={e => setSiteSearch(e.target.value)} placeholder="Search courses, internships, jobs, companies & services..." aria-label="Search all APX WORKS offerings" />
+        </div>
         <div>
           <button onClick={cycleTheme} aria-label="Change color theme">Theme: {themeMode === 'system' ? 'System' : themeMode === 'dark' ? 'Dark' : 'Light'}</button>
           <button onClick={() => setPage('home')}>Home</button>
@@ -1236,6 +1252,25 @@ function App() {
       <style>{css}</style>
       <div className="apx-app" data-theme={themeMode}>
       {Header()}
+      {siteSearchTerm && (
+        <section className="apx-main apx-search-results" aria-live="polite">
+          <h2>Search Results</h2>
+          <p className="apx-muted">Results for “{siteSearch}” across courses, college programs, jobs and business services.</p>
+          {siteSearchResults.length ? (
+            <div className="apx-grid">
+              {siteSearchResults.map((item, index) => (
+                <div className="apx-card" key={`${item.kind}-${item.name}-${index}`}>
+                  <span className="apx-pill">{item.kind}</span>
+                  <h3>{item.name}</h3>
+                  <p className="apx-muted">{item.summary || item.description || ''}</p>
+                  {item.fee != null && <div className="apx-price">₹{Number(item.fee).toLocaleString('en-IN')}</div>}
+                  <button className="apx-btn" onClick={() => { setPage(item.target); setSiteSearch('') }}>View Details</button>
+                </div>
+              ))}
+            </div>
+          ) : <div className="apx-card apx-empty">No matching results. Try another keyword.</div>}
+        </section>
+      )}
 
       <main className="apx-main">
         {page === 'home' && <>
