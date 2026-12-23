@@ -295,6 +295,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
   background:linear-gradient(90deg,var(--fest-accent),#fff,var(--fest-accent))!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
 }
+.apx-app .apx-nav .apx-brand .apx-logo{background:none!important;-webkit-text-fill-color:#000!important;color:#000!important}
 .apx-app .apx-nav button{background:rgba(255,255,255,.96)!important;color:var(--fest-primary)!important;border-color:var(--fest-accent)!important}
 .apx-app .apx-main{background:var(--fest-bg)!important;color:var(--fest-ink)!important}
 .apx-app .apx-section h2{color:var(--fest-primary)!important}
