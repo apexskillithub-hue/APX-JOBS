@@ -1160,7 +1160,7 @@ function App() {
             <div className="apx-price">₹{c.fee.toLocaleString('en-IN')}</div>
             {c.payment && <p className="apx-muted"><b>Payment:</b> {c.payment}</p>}
             <p>{c.duration}</p>
-            <p className="apx-muted">Placement assistance and interview preparation support. Job selection is not guaranteed.</p>
+            <p className="apx-muted">100% Placement Assistance with interview preparation, profile support and recruitment coordination.</p>
             <button className="apx-btn" onClick={() => {
               setEnquiryForm({ ...enquiryForm, program_name: c.name })
               setPage('enquiry')
