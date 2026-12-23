@@ -63,7 +63,7 @@ const courses = [
   { name: 'Python & AI', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'Full Stack Development', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'Software Testing', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
-  { name: 'AI Content Creation & Video Production', fee: 14999, duration: '1 Month Practical Training', category: 'IT', description: 'AI content writing, prompts, video and reels creation, AI voiceovers, video editing, social media content, AI website creation and freelancing portfolio projects.' },
+  { name: 'AI Content Creation & Video Production', fee: 14999, duration: '3 Months Practical Training', category: 'IT', description: 'AI content writing, prompts, video and reels creation, AI voiceovers, video editing, social media content, AI website creation and freelancing portfolio projects.' },
   { name: 'HR Training', fee: 9999, payment: '2 instalments', duration: '1 Month Online Training', category: 'Non-IT' },
   { name: 'Non-IT Career Training', fee: 9999, payment: '₹4,999 first instalment + ₹5,000 balance', duration: '3 Weeks Training', category: 'Non-IT' }
 ]
@@ -80,7 +80,7 @@ const collegeServices = [
   { name: 'Business Administration Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Business operations, administration and professional skills.' },
   { name: 'Business Development Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Business development, communication and client relationship skills.' },
   { name: 'Finance & Accounting Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Finance, accounting and basic business reporting exposure.' },
-  { name: 'College Workshops', fee: 2000, category: 'College Program', duration: 'As per college schedule', description: 'Technology, AI, resume building, interview skills and career guidance workshops.' }
+  { name: 'College Workshops', fee: 2000, category: 'College Program', duration: 'As per college schedule', description: 'Customised college workshops covering AI tools, AI content and video creation, website creation, coding, resume building, interview skills and career guidance. Topics and schedule can be tailored to college requirements.' }
 ]
 
 const companyOpenings = [
