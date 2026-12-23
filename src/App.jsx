@@ -1603,11 +1603,11 @@ function App() {
   }
 
   async function updateJob(id, status) {
-    const { error } = await supabase.from('jobs').update({ status }).eq('id', id)
+    const { data, error } = await supabase.from('jobs').update({ status }).eq('id', id).select('id, status').maybeSingle()
     if (error) return notice(error.message, true)
-    notice('Job status updated.')
-    loadAdmin()
-    loadJobs()
+    if (!data) return notice('Job status update avvaledu. Admin permission / job record verify cheyyandi.', true)
+    notice(`Job status updated: ${data.status}`)
+    await Promise.all([loadAdmin(), loadJobs()])
   }
 
   async function updateEnquiry(id, status) {
