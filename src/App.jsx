@@ -1687,11 +1687,14 @@ function App() {
           {session ? <>
             <button onClick={() => setPage(role)}>Dashboard</button>
             <button onClick={logout}>Logout</button>
-          </> : (
-            <button onClick={() => { setPage('auth'); setAuthMode('login') }}>
+          </> : <>
+            <button onClick={() => { setPage('auth'); setAuthMode('login'); setEmail(''); setPassword('') }}>
               Company Portal
             </button>
-          )}
+            <button onClick={() => { setPage('auth'); setAuthMode('staff-login'); setEmail('apx.hr@gmail.com'); setPassword('') }}>
+              Employees Login
+            </button>
+          </>}
         </div>
       </header>
     )
@@ -1802,17 +1805,20 @@ function App() {
 
   function AuthPage() {
     const isStaffSetup = authMode === 'staff-setup'
+    const isStaffLogin = authMode === 'staff-login'
+    const isEmployeeArea = isStaffSetup || isStaffLogin
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>{isStaffSetup ? 'APX WORKS Staff Account Setup' : 'APX WORKS Company Portal'}</h2>
-        <p className="apx-muted">{isStaffSetup ? 'Approved staff email tho first-time password set cheskondi. Staff ki Students Form and Attendance Sheet maatrame access.' : 'For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.'}</p>
+        <h2>{isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : 'APX WORKS Company Portal'}</h2>
+        <p className="apx-muted">{isStaffSetup ? 'Approved employee email tho first-time password set cheskondi. Employees ki Students Form and Attendance Sheet maatrame access.' : isStaffLogin ? 'APX WORKS employees kosam separate login. Students Form and Attendance Sheet access only.' : 'For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.'}</p>
         {Notice()}
         <form onSubmit={isStaffSetup ? staffSetup : login}>
-          <Field label={isStaffSetup ? 'Approved Staff Email' : 'Admin Email'} value={email} onChange={setEmail} type="email" required />
+          <Field label={isEmployeeArea ? 'Employee Email' : 'Admin Email'} value={email} onChange={setEmail} type="email" required />
           <Field label="Password" value={password} onChange={setPassword} type="password" required />
-          <button className="apx-btn">{isStaffSetup ? 'Create Staff Login' : 'Login & Open Dashboard'}</button>
+          <button className="apx-btn">{isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
         </form>
-        <button type="button" className="apx-btn2" onClick={() => { setAuthMode(isStaffSetup ? 'login' : 'staff-setup'); setEmail(isStaffSetup ? '' : 'apx.hr@gmail.com'); setPassword('') }}>{isStaffSetup ? 'Back to Company Portal Login' : 'First-time Staff Account Setup'}</button>
+        <button type="button" className="apx-btn2" onClick={() => { setAuthMode(isStaffSetup ? 'staff-login' : isStaffLogin ? 'staff-setup' : 'staff-setup'); setEmail('apx.hr@gmail.com'); setPassword('') }}>{isStaffSetup ? 'Back to Employees Login' : isStaffLogin ? 'First-time Employee Account Setup' : 'First-time Staff Account Setup'}</button>
+        {isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal Login</button>}
       </div>
     )
   }
