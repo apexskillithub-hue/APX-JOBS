@@ -1641,7 +1641,7 @@ function App() {
             <button onClick={logout}>Logout</button>
           </> : (
             <button onClick={() => { setPage('auth'); setAuthMode('login') }}>
-              Admin Login
+              Company Portal
             </button>
           )}
         </div>
@@ -1755,7 +1755,7 @@ function App() {
   function AuthPage() {
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>APX WORKS Admin Login</h2>
+        <h2>APX WORKS Company Portal</h2>
         <p className="apx-muted">For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.</p>
         {Notice()}
         <form onSubmit={login}>
@@ -2624,7 +2624,7 @@ function App() {
           <div className="apx-card">
             <h2>Admin Access Restricted</h2>
             <p>Authorized APX admin account tho login avvali.</p>
-            <button className="apx-btn" onClick={() => { setPage('auth'); setAuthMode('login') }}>Admin Login</button>
+            <button className="apx-btn" onClick={() => { setPage('auth'); setAuthMode('login') }}>Company Portal</button>
           </div>
         )}
       </main>
