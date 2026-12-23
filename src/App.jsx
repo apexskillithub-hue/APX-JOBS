@@ -1603,11 +1603,40 @@ function App() {
   }
 
   async function updateJob(id, status) {
-    const { data, error } = await supabase.from('jobs').update({ status }).eq('id', id).select('id, status').maybeSingle()
+    const { data, error } = await supabase
+      .from('jobs')
+      .update({ status })
+      .eq('id', id)
+      .select('*')
+      .single()
+
     if (error) return notice(error.message, true)
-    if (!data) return notice('Job status update avvaledu. Admin permission / job record verify cheyyandi.', true)
-    notice(`Job status updated: ${data.status}`)
-    await Promise.all([loadAdmin(), loadJobs()])
+    if (!data) return notice('Job status update avvaledu. Job record verify cheyyandi.', true)
+
+    setAllJobs(previous => previous.map(job =>
+      job.id === id ? { ...job, ...data } : job
+    ))
+    notice(`Job moved to ${status} successfully.`)
+  }
+
+  function renderJobRows(jobs) {
+    if (!jobs.length) {
+      return <tr><td colSpan="4">No jobs in this section.</td></tr>
+    }
+
+    return jobs.map(j => (
+      <tr key={j.id}>
+        <td>{j.title}</td>
+        <td>{j.location}</td>
+        <td>{j.status}</td>
+        <td>
+          <button type="button" className="apx-btn2" disabled={j.status === 'active'} onClick={() => updateJob(j.id, 'active')}>Approve</button>
+          <button type="button" className="apx-btn2" disabled={j.status === 'closed'} onClick={() => updateJob(j.id, 'closed')}>Close</button>
+          <button type="button" className="apx-btn2" disabled={j.status === 'pending'} onClick={() => updateJob(j.id, 'pending')}>Pending</button>
+          <button type="button" className="apx-btn2" onClick={() => moveToRecycleBin('jobs', j.id, `Job: ${j.title}`)}>Delete</button>
+        </td>
+      </tr>
+    ))
   }
 
   async function updateEnquiry(id, status) {
@@ -2642,26 +2671,26 @@ function App() {
             </table>
           </div>
         </details>
+        <details className="apx-card" open>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💼 Job Approval Management — Pending ({allJobs.filter(j => j.status === 'pending').length})</summary>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{renderJobRows(allJobs.filter(j => j.status === 'pending'))}</tbody>
+          </table></div>
+        </details>
         <details className="apx-card">
-          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💼 Job Approval Management — Click to Open</summary>
-          <div className="apx-tablewrap">
-            <table className="apx-table">
-              <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody>
-                {allJobs.map(j => (
-                  <tr key={j.id}>
-                    <td>{j.title}</td><td>{j.location}</td><td>{j.status}</td>
-                    <td>
-                      <button className="apx-btn2" onClick={() => updateJob(j.id, 'active')}>Approve</button>
-                      <button className="apx-btn2" onClick={() => updateJob(j.id, 'closed')}>Close</button>
-                      <button className="apx-btn2" onClick={() => updateJob(j.id, 'pending')}>Pending</button>
-                      <button className="apx-btn2" onClick={() => moveToRecycleBin('jobs', j.id, `Job: ${j.title}`)}>Delete</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>✅ Approved Jobs ({allJobs.filter(j => j.status === 'active').length})</summary>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{renderJobRows(allJobs.filter(j => j.status === 'active'))}</tbody>
+          </table></div>
+        </details>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🔒 Closed Jobs ({allJobs.filter(j => j.status === 'closed').length})</summary>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{renderJobRows(allJobs.filter(j => j.status === 'closed'))}</tbody>
+          </table></div>
         </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗑️ Recycle Bin ({recycleBin.length}) — Click to Open</summary>
