@@ -474,6 +474,7 @@ function App() {
   const [savedJobs, setSavedJobs] = useState([])
   const [applicants, setApplicants] = useState([])
   const [notifications, setNotifications] = useState([])
+  const [interviewSchedules, setInterviewSchedules] = useState([])
   const [enquiries, setEnquiries] = useState([])
   const [allJobs, setAllJobs] = useState([])
   const [companies, setCompanies] = useState([])
@@ -757,27 +758,33 @@ function App() {
   }
 
   async function loadCandidate(userId) {
-    const [a, s, n] = await Promise.all([
-      supabase.from('job_applications').select('*')
+    const [a, s, n, i] = await Promise.all([
+      supabase.from('job_applications').select('*, jobs(title, location)')
         .eq('candidate_user_id', userId).order('created_at', { ascending: false }),
-      supabase.from('saved_jobs').select('*').eq('candidate_user_id', userId),
+      supabase.from('saved_jobs').select('*, jobs(title, location)').eq('candidate_user_id', userId),
       supabase.from('user_notifications').select('*')
-        .eq('user_id', userId).order('created_at', { ascending: false })
+        .eq('user_id', userId).order('created_at', { ascending: false }),
+      supabase.from('interview_schedules').select('*')
+        .eq('candidate_user_id', userId).order('scheduled_at', { ascending: true })
     ])
     setApplications(a.data || [])
     setSavedJobs(s.data || [])
     setNotifications(n.data || [])
+    setInterviewSchedules(i.data || [])
   }
 
   async function loadCompany(userId) {
-    const [j, n] = await Promise.all([
+    const [j, n, i] = await Promise.all([
       supabase.from('jobs').select('*')
         .eq('company_user_id', userId).order('created_at', { ascending: false }),
       supabase.from('user_notifications').select('*')
-        .eq('user_id', userId).order('created_at', { ascending: false })
+        .eq('user_id', userId).order('created_at', { ascending: false }),
+      supabase.from('interview_schedules').select('*')
+        .eq('company_user_id', userId).order('scheduled_at', { ascending: true })
     ])
     setMyJobs(j.data || [])
     setNotifications(n.data || [])
+    setInterviewSchedules(i.data || [])
     await loadApplicants(j.data || [])
   }
 
@@ -814,11 +821,14 @@ function App() {
     setMyJobs(recruiterJobs || [])
     await loadApplicants(recruiterJobs || [])
 
-    const { data: n } = await supabase.from('user_notifications')
-      .select('*').eq('user_id', recruiter.user_id)
-      .order('created_at', { ascending: false })
-
-    setNotifications(n || [])
+    const [n, i] = await Promise.all([
+      supabase.from('user_notifications').select('*').eq('user_id', recruiter.user_id)
+        .order('created_at', { ascending: false }),
+      supabase.from('interview_schedules').select('*').eq('company_user_id', recruiter.company_user_id)
+        .order('scheduled_at', { ascending: true })
+    ])
+    setNotifications(n.data || [])
+    setInterviewSchedules(i.data || [])
   }
 
   async function loadAdmin() {
@@ -1023,6 +1033,12 @@ function App() {
       applicationId: '', scheduledAt: '', mode: 'online',
       meetingLink: '', location: ''
     })
+    if (role === 'company') await loadCompany(session.user.id)
+    if (role === 'recruiter') {
+      const { data: recruiter } = await supabase.from('recruiter_profiles')
+        .select('*').eq('user_id', session.user.id).maybeSingle()
+      if (recruiter) await loadRecruiter(recruiter)
+    }
   }
 
   async function markRead(id) {
@@ -1316,13 +1332,25 @@ function App() {
         </div>
         <div className="apx-card">
           <h3>My Applications</h3>
-          {applications.map(a => <p key={a.id}>Job: {a.job_id} — <b>{a.application_status}</b></p>)}
+          {applications.map(a => <p key={a.id}>{a.jobs?.title || 'Job'} — {a.jobs?.location || 'Location not specified'} — <b>{a.application_status}</b></p>)}
           {!applications.length && <p className="apx-muted">Applications levu.</p>}
         </div>
         <div className="apx-card">
           <h3>Saved Jobs</h3>
-          {savedJobs.map(a => <p key={a.id}>Job: {a.job_id}</p>)}
+          {savedJobs.map(a => <p key={a.id}>{a.jobs?.title || 'Saved job'} — {a.jobs?.location || 'Location not specified'}</p>)}
           {!savedJobs.length && <p className="apx-muted">Saved jobs levu.</p>}
+        </div>
+        <div className="apx-card">
+          <h3>Interview Schedule</h3>
+          {interviewSchedules.map(item => (
+            <p key={item.id}>
+              {new Date(item.scheduled_at).toLocaleString('en-IN')} · {item.interview_mode}
+              {item.meeting_link && <> · <a href={item.meeting_link} target="_blank" rel="noreferrer">Join Meeting</a></>}
+              {item.location && <> · {item.location}</>}
+              · <b>{item.status}</b>
+            </p>
+          ))}
+          {!interviewSchedules.length && <p className="apx-muted">Interviews scheduled levu.</p>}
         </div>
         {Notifications()}
       </section>
@@ -1365,6 +1393,16 @@ function App() {
           <Field label="Location" value={interview.location} onChange={v => setInterview({ ...interview, location: v })} />
           <button className="apx-btn">Save Interview</button>
         </form>
+        <div style={{ marginTop: 20 }}>
+          <h4>Scheduled Interviews</h4>
+          {interviewSchedules.map(item => (
+            <p key={item.id}>
+              {new Date(item.scheduled_at).toLocaleString('en-IN')} · {item.interview_mode} · {item.status}
+              {item.meeting_link && <> · <a href={item.meeting_link} target="_blank" rel="noreferrer">Meeting link</a></>}
+            </p>
+          ))}
+          {!interviewSchedules.length && <p className="apx-muted">Interviews scheduled levu.</p>}
+        </div>
       </div>
     )
   }
