@@ -537,6 +537,7 @@ function App() {
   const [trainingStudents, setTrainingStudents] = useState([])
   const [editingTrainingStudent, setEditingTrainingStudent] = useState(null)
   const [trainingStudentReturnCategory, setTrainingStudentReturnCategory] = useState('')
+  const [selectedTrainingFolder, setSelectedTrainingFolder] = useState('')
   const [trainingStudentEditForm, setTrainingStudentEditForm] = useState({})
   const [trainingPayments, setTrainingPayments] = useState([])
   const [trainingAttendance, setTrainingAttendance] = useState([])
@@ -1006,7 +1007,7 @@ function App() {
     e.preventDefault()
     const payload = {
       ...trainingStudentForm,
-      training_category: trainingStudentForm.course_name === 'Java + AI' ? 'IT' : 'Non-IT',
+      training_category: trainingStudentForm.training_category,
       course_fee: Number(trainingStudentForm.course_fee),
       email: trainingStudentForm.email || null,
       batch_name: trainingStudentForm.batch_name || null,
@@ -1777,17 +1778,17 @@ function App() {
               <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
               <Field label="Email (optional)" type="email" value={trainingStudentForm.email} onChange={v => setTrainingStudentForm(p => ({ ...p, email: v }))} />
               <label className="apx-label">Student Category
-                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => setTrainingStudentForm(p => ({ ...p, training_category: e.target.value, course_name: e.target.value === 'IT' ? 'Java + AI' : 'Non-IT Training', course_fee: e.target.value === 'IT' ? '18999' : '7999' }))}>
-                  <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option>
+                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category = e.target.value; setTrainingStudentForm(p => ({ ...p, training_category: category, course_name: category === 'IT' ? 'Java + AI' : category === 'HR' ? 'HR Training' : 'Non-IT Training', course_fee: category === 'IT' ? '18999' : category === 'HR' ? '9999' : '7999' })) }}>
+                  <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option><option value="HR">HR Students</option>
                 </select>
               </label>
               <label className="apx-label">Course
-                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => setTrainingStudentForm(p => ({ ...p, course_name: e.target.value, training_category: e.target.value === 'Java + AI' ? 'IT' : 'Non-IT', course_fee: e.target.value === 'Java + AI' ? '18999' : e.target.value === 'HR Training' ? '9999' : '7999' }))}>
+                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course = e.target.value; const category = course === 'Java + AI' ? 'IT' : course === 'HR Training' ? 'HR' : 'Non-IT'; setTrainingStudentForm(p => ({ ...p, course_name: course, training_category: category, course_fee: course === 'Java + AI' ? '18999' : course === 'HR Training' ? '9999' : '7999' })) }}>
                   <option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option>
                 </select>
               </label>
               <Field label="Total Course Fee (₹)" type="number" value={trainingStudentForm.course_fee} onChange={v => setTrainingStudentForm(p => ({ ...p, course_fee: v }))} required />
-              <Field label="Batch Name" value={trainingStudentForm.batch_name} onChange={v => setTrainingStudentForm(p => ({ ...p, batch_name: v }))} />
+              <Field label="Batch Number / Name (e.g. Batch 1)" value={trainingStudentForm.batch_name} onChange={v => setTrainingStudentForm(p => ({ ...p, batch_name: v }))} />
               <Field label="Training Start Date" type="date" value={trainingStudentForm.training_start_date} onChange={v => setTrainingStudentForm(p => ({ ...p, training_start_date: v }))} />
               <Field label="Training End Date" type="date" value={trainingStudentForm.training_end_date} onChange={v => setTrainingStudentForm(p => ({ ...p, training_end_date: v }))} />
               <label className="apx-label">Student Status
@@ -1800,57 +1801,68 @@ function App() {
             </div>
             <button className="apx-btn" type="submit">Add Training Student</button>
           </form>
-          <h3 style={{ marginTop: 24 }}>Student Fee & Progress Records — Separate Categories</h3>
-          {['IT', 'Non-IT'].map(category => {
-            const categoryStudents = trainingStudents.filter(t => (t.training_category || (t.course_name === 'Java + AI' ? 'IT' : 'Non-IT')) === category)
+          <h3 style={{ marginTop: 24 }}>Student Records — Category & Batch Folders</h3>
+          {['IT', 'Non-IT', 'HR'].map(category => {
+            const categoryStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === category)
+            const batchNames = [...new Set(categoryStudents.map(student => (student.batch_name || '').trim() || 'Unassigned'))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+            const folderPrefix = `${category}::`
+            const selectedBatch = selectedTrainingFolder.startsWith(folderPrefix) ? selectedTrainingFolder.slice(folderPrefix.length) : ''
+            const batchStudents = selectedBatch ? categoryStudents.filter(student => ((student.batch_name || '').trim() || 'Unassigned') === selectedBatch) : []
             return <div id={`apx-training-category-${category}`} className="apx-card" key={category} style={{ marginTop: 16, scrollMarginTop: 24 }}>
-              <h3>{category === 'IT' ? 'IT Students' : 'Non-IT Students'} ({categoryStudents.length})</h3>
-              <div className="apx-tablewrap">
-                <table className="apx-table apx-training-fee-table">
+              <h3>{category === 'IT' ? 'IT Students' : category === 'HR' ? 'HR Students' : 'Non-IT Students'} ({categoryStudents.length})</h3>
+              {batchNames.length ? <div className="apx-grid">
+                {batchNames.map(batchName => {
+                  const count = categoryStudents.filter(student => ((student.batch_name || '').trim() || 'Unassigned') === batchName).length
+                  const folderKey = `${category}::${batchName}`
+                  const isOpen = selectedTrainingFolder === folderKey
+                  return <button key={folderKey} type="button" className={isOpen ? 'apx-btn' : 'apx-btn2'} onClick={() => setSelectedTrainingFolder(isOpen ? '' : folderKey)} style={{ minHeight: 54, textAlign: 'left' }}>
+                    📁 {batchName} · {count} Students
+                  </button>
+                })}
+              </div> : <p className="apx-muted">No {category} batches yet. Add a student and enter a batch name to create the first folder.</p>}
+              {selectedBatch && <div style={{ marginTop: 16 }}>
+                <h4>📁 {selectedBatch} — {batchStudents.length} Students</h4>
+                <div className="apx-tablewrap"><table className="apx-table apx-training-fee-table">
                   <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Edit</th></tr></thead>
-                  <tbody>
-                    {categoryStudents.map(t => {
-                      const paid = trainingPayments.filter(p => p.student_id === t.id).reduce((sum, p) => sum + Number(p.amount || 0), 0)
-                      return <tr key={t.id}>
-                        <td>{t.full_name}</td><td>{t.mobile}</td><td>{t.course_name}</td><td>{t.reference_source || '—'}</td>
-                        <td>₹{Number(t.course_fee).toLocaleString('en-IN')}</td>
-                        <td>₹{paid.toLocaleString('en-IN')}</td>
-                        <td>₹{Math.max(0, Number(t.course_fee) - paid).toLocaleString('en-IN')}</td>
-                        <td><select value={t.status} onChange={e => updateTrainingStudentStatus(t.id, e.target.value)}>{['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(v => <option key={v}>{v}</option>)}</select></td>
-                        <td><button className="apx-btn2" type="button" onClick={() => startEditTrainingStudent(t)}>Edit</button></td>
-                      </tr>
-                    })}
-                  </tbody>
-                </table>
-                {!categoryStudents.length && <p className="apx-muted">No {category} students added yet.</p>}
-              </div>
-              {categoryStudents.some(student => student.id === editingTrainingStudent) && <form id="apx-edit-training-student-form" onSubmit={saveTrainingStudentEdit} className="apx-card" style={{ marginTop: 14, border: '1px solid #c90018' }}>
-                <h4>Edit {category} Student Details</h4>
-                <div className="apx-grid">
-                  <Field label="Student Full Name" value={trainingStudentEditForm.full_name || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, full_name: v }))} required />
-                  <Field label="Mobile Number" value={trainingStudentEditForm.mobile || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, mobile: v }))} required />
-                  <Field label="Email" type="email" value={trainingStudentEditForm.email || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, email: v }))} />
-                  <label className="apx-label">Student Category
-                    <select className="apx-input" value={trainingStudentEditForm.training_category || category} onChange={e => setTrainingStudentEditForm(p => ({ ...p, training_category: e.target.value }))}>
-                      <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option>
-                    </select>
-                  </label>
-                  <Field label="Course Name" value={trainingStudentEditForm.course_name || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, course_name: v }))} required />
-                  <Field label="Total Course Fee (₹)" type="number" value={trainingStudentEditForm.course_fee || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, course_fee: v }))} required />
-                  <Field label="Batch Name" value={trainingStudentEditForm.batch_name || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, batch_name: v }))} />
-                  <Field label="Training Start Date" type="date" value={trainingStudentEditForm.training_start_date || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, training_start_date: v }))} />
-                  <Field label="Training End Date" type="date" value={trainingStudentEditForm.training_end_date || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, training_end_date: v }))} />
-                  <label className="apx-label">Student Status
-                    <select className="apx-input" value={trainingStudentEditForm.status || 'Enrolled'} onChange={e => setTrainingStudentEditForm(p => ({ ...p, status: e.target.value }))}>
-                      {['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(v => <option key={v}>{v}</option>)}
-                    </select>
-                  </label>
-                  <Field label="Reference" value={trainingStudentEditForm.reference_source || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, reference_source: v }))} />
-                  <Field label="Notes" value={trainingStudentEditForm.notes || ''} onChange={v => setTrainingStudentEditForm(p => ({ ...p, notes: v }))} />
-                </div>
-                <button className="apx-btn" type="submit">Save Changes</button>
-                <button className="apx-btn2" type="button" onClick={() => { setEditingTrainingStudent(null); setTrainingStudentEditForm({}) }}>Cancel</button>
-              </form>}
+                  <tbody>{batchStudents.map(student => {
+                    const paid = trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0)
+                    return <tr key={student.id}>
+                      <td>{student.full_name}</td><td>{student.mobile}</td><td>{student.course_name}</td><td>{student.reference_source || '—'}</td>
+                      <td>₹{Number(student.course_fee).toLocaleString('en-IN')}</td><td>₹{paid.toLocaleString('en-IN')}</td>
+                      <td>₹{Math.max(0, Number(student.course_fee) - paid).toLocaleString('en-IN')}</td>
+                      <td><select value={student.status} onChange={e => updateTrainingStudentStatus(student.id, e.target.value)}>{['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(value => <option key={value}>{value}</option>)}</select></td>
+                      <td><button className="apx-btn2" type="button" onClick={() => startEditTrainingStudent(student)}>Edit</button></td>
+                    </tr>
+                  })}</tbody>
+                </table></div>
+                {batchStudents.some(student => student.id === editingTrainingStudent) && <form id="apx-edit-training-student-form" onSubmit={saveTrainingStudentEdit} className="apx-card" style={{ marginTop: 14, border: '1px solid #c90018' }}>
+                  <h4>Edit {category} Student Details</h4>
+                  <div className="apx-grid">
+                    <Field label="Student Full Name" value={trainingStudentEditForm.full_name || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, full_name: value }))} required />
+                    <Field label="Mobile Number" value={trainingStudentEditForm.mobile || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, mobile: value }))} required />
+                    <Field label="Email" type="email" value={trainingStudentEditForm.email || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, email: value }))} />
+                    <label className="apx-label">Student Category
+                      <select className="apx-input" value={trainingStudentEditForm.training_category || category} onChange={e => setTrainingStudentEditForm(p => ({ ...p, training_category: e.target.value }))}>
+                        <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option><option value="HR">HR Students</option>
+                      </select>
+                    </label>
+                    <Field label="Course Name" value={trainingStudentEditForm.course_name || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, course_name: value }))} required />
+                    <Field label="Total Course Fee (₹)" type="number" value={trainingStudentEditForm.course_fee || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, course_fee: value }))} required />
+                    <Field label="Batch Number / Name" value={trainingStudentEditForm.batch_name || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, batch_name: value }))} />
+                    <Field label="Training Start Date" type="date" value={trainingStudentEditForm.training_start_date || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, training_start_date: value }))} />
+                    <Field label="Training End Date" type="date" value={trainingStudentEditForm.training_end_date || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, training_end_date: value }))} />
+                    <label className="apx-label">Student Status
+                      <select className="apx-input" value={trainingStudentEditForm.status || 'Enrolled'} onChange={e => setTrainingStudentEditForm(p => ({ ...p, status: e.target.value }))}>
+                        {['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(value => <option key={value}>{value}</option>)}
+                      </select>
+                    </label>
+                    <Field label="Reference" value={trainingStudentEditForm.reference_source || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, reference_source: value }))} />
+                    <Field label="Notes" value={trainingStudentEditForm.notes || ''} onChange={value => setTrainingStudentEditForm(p => ({ ...p, notes: value }))} />
+                  </div>
+                  <button className="apx-btn" type="submit">Save Changes</button>
+                  <button className="apx-btn2" type="button" onClick={() => { setEditingTrainingStudent(null); setTrainingStudentEditForm({}) }}>Cancel</button>
+                </form>}
+              </div>}
             </div>
           })}
           <h3 style={{ marginTop: 24 }}>Record Course Fee Instalment</h3>
@@ -1933,6 +1945,18 @@ function App() {
             const pendingStudents = trainingStudents.length - paidStudents
             const totalExpenses = financeExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0)
             const money = value => `₹${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+            const categoryFinance = ['IT', 'Non-IT', 'HR'].map(category => {
+              const students = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === category)
+              const studentIds = new Set(students.map(student => student.id))
+              const payments = trainingPayments.filter(payment => studentIds.has(payment.student_id))
+              const batchNames = [...new Set(students.map(student => (student.batch_name || '').trim() || 'Unassigned'))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+              return { category, students, batchNames, fees: students.reduce((sum, student) => sum + Number(student.course_fee || 0), 0), collected: payments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0), batches: batchNames.map(batchName => {
+                const batchStudents = students.filter(student => ((student.batch_name || '').trim() || 'Unassigned') === batchName)
+                const batchIds = new Set(batchStudents.map(student => student.id))
+                const batchPayments = payments.filter(payment => batchIds.has(payment.student_id))
+                return { batchName, count: batchStudents.length, fees: batchStudents.reduce((sum, student) => sum + Number(student.course_fee || 0), 0), collected: batchPayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0) }
+              }) }
+            })
             const months = Array.from({ length: 6 }, (_, index) => {
               const date = new Date()
               date.setDate(1)
@@ -1972,6 +1996,15 @@ function App() {
                   ['Total Expenses', money(totalExpenses)],
                   ['Net Cash Balance', money(totalCollected - totalExpenses)]
                 ].map(([label, value]) => <div className="apx-card" key={label}><b>{label}</b><h2>{value}</h2></div>)}
+              </div>
+              <h3 style={{ marginTop: 22 }}>Category & Batch-wise Finance</h3>
+              <div className="apx-grid">
+                {categoryFinance.map(item => <div className="apx-card" key={item.category}>
+                  <h3>{item.category === 'HR' ? 'HR Training' : `${item.category} Training`}</h3>
+                  <p className="apx-muted">{item.students.length} students · {item.batchNames.length} batches</p>
+                  <p><b>Total Fees:</b> {money(item.fees)}</p><p><b>Collected:</b> {money(item.collected)}</p><p><b>Pending:</b> {money(Math.max(0, item.fees - item.collected))}</p>
+                  {item.batches.length ? <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Batch</th><th>Students</th><th>Fees</th><th>Collected</th><th>Pending</th></tr></thead><tbody>{item.batches.map(batch => <tr key={batch.batchName}><td>{batch.batchName}</td><td>{batch.count}</td><td>{money(batch.fees)}</td><td>{money(batch.collected)}</td><td>{money(Math.max(0, batch.fees - batch.collected))}</td></tr>)}</tbody></table></div> : <p className="apx-muted">No batches yet.</p>}
+                </div>)}
               </div>
               <h3 style={{ marginTop: 22 }}>Monthly Revenue & Expenses — Last 6 Months</h3>
               <div className="apx-card">
