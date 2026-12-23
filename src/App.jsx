@@ -1877,8 +1877,8 @@ function App() {
             </div>
             <button className="apx-btn" type="submit">Add Training Student</button>
           </form>
-          <div className="apx-card" style={{ marginTop: 20, border: '1px solid #3b82f6' }}>
-            <h3>🎥 Demo Sessions ({demoSessions.length})</h3>
+          <details className="apx-card" style={{ marginTop: 20, border: '1px solid #3b82f6' }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎥 Demo Sessions ({demoSessions.length}) — Click to Open</summary>
             <p className="apx-muted">Attended: {demoSessions.filter(item => item.attendance_status === 'Attended').length} · Absent: {demoSessions.filter(item => item.attendance_status === 'Absent').length} · Pending: {demoSessions.filter(item => item.attendance_status === 'Pending').length}</p>
             <form onSubmit={addDemoSession}>
               <div className="apx-grid">
@@ -1909,7 +1909,7 @@ function App() {
               <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Date</th><th>Attendance</th><th>Status</th><th>Action</th></tr></thead>
               <tbody>{demoSessions.map(item => <tr key={item.id}><td>{item.full_name}</td><td>{item.mobile}</td><td>{item.course_name}</td><td>{item.reference_source || '—'}</td><td>{item.demo_date}</td><td>{item.attendance_status}</td><td>{item.status}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_demo_sessions', item.id, `Demo: ${item.full_name}`)}>Delete</button></td></tr>)}</tbody>
             </table></div>
-          </div>
+          </details>
           <h3 style={{ marginTop: 24 }}>Student Records — Category & Batch Folders</h3>
           {['IT', 'Non-IT', 'HR'].map(category => {
             const categoryStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === category)
@@ -2177,8 +2177,8 @@ function App() {
             </table>
           </div>
         </div>
-        <div className="apx-card">
-          <h3>Job Approval Management</h3>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💼 Job Approval Management — Click to Open</summary>
           <div className="apx-tablewrap">
             <table className="apx-table">
               <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
@@ -2197,7 +2197,7 @@ function App() {
               </tbody>
             </table>
           </div>
-        </div>
+        </details>
         <div className="apx-card">
           <h3>Recycle Bin ({recycleBin.length})</h3>
           <p className="apx-muted">Deleted records stay here until restored or permanently deleted.</p>
