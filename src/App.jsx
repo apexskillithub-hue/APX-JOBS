@@ -2024,8 +2024,8 @@ function App() {
             </table>
           </div>
         </div>
-        <div className="apx-card">
-          <h3>APX WORKS — Finance Dashboard</h3>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💰 APX WORKS — Finance Dashboard · Click to Open</summary>
           <p className="apx-muted">Student fee collection, outstanding balances, monthly revenue and business expenses. Re-enter the finance password after every page refresh.</p>
           {!financeUnlocked ? <>
             <form onSubmit={unlockFinance}>
@@ -2155,9 +2155,9 @@ function App() {
               <p className="apx-muted">Paid students are those whose recorded payments meet or exceed their course fee. Students with any remaining balance are counted as pending. Monthly figures use payment and expense dates.</p>
             </>
           })()}
-        </div>
-        <div className="apx-card">
-          <h3>Course, Internship, Workshop & Business Enquiries</h3>
+        </details>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📩 Course, Internship, Workshop & Business Enquiries — Click to Open</summary>
           <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
           <button className="apx-btn2" onClick={loadAdmin} disabled={adminLoading} aria-live="polite">
             {adminLoading ? 'Refreshing…' : 'Refresh Dashboard'}
@@ -2176,7 +2176,7 @@ function App() {
               </tbody>
             </table>
           </div>
-        </div>
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💼 Job Approval Management — Click to Open</summary>
           <div className="apx-tablewrap">
@@ -2198,16 +2198,16 @@ function App() {
             </table>
           </div>
         </details>
-        <div className="apx-card">
-          <h3>Recycle Bin ({recycleBin.length})</h3>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗑️ Recycle Bin ({recycleBin.length}) — Click to Open</summary>
           <p className="apx-muted">Deleted records stay here until restored or permanently deleted.</p>
           <div className="apx-tablewrap"><table className="apx-table">
             <thead><tr><th>Record</th><th>Original Module</th><th>Deleted On</th><th>Actions</th></tr></thead>
             <tbody>{recycleBin.map(item => <tr key={item.id}><td>{item.display_label || item.source_record_id}</td><td>{item.source_table}</td><td>{new Date(item.deleted_at).toLocaleString('en-IN')}</td><td><button className="apx-btn2" type="button" onClick={() => restoreRecycleRecord(item)}>Restore</button><button className="apx-btn2" type="button" onClick={() => permanentlyDeleteRecycleRecord(item)}>Permanently Delete</button></td></tr>)}</tbody>
           </table></div>
-        </div>
-        <div className="apx-card">
-          <h3>Registered Companies</h3>
+        </details>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🏢 Registered Companies — Click to Open</summary>
           <div className="apx-tablewrap">
             <table className="apx-table">
               <thead><tr><th>Company</th><th>Contact Person</th><th>Email</th><th>Mobile</th><th>Location</th><th>Action</th></tr></thead>
@@ -2218,7 +2218,7 @@ function App() {
               </tbody>
             </table>
           </div>
-        </div>
+        </details>
       </section>
     )
   }
