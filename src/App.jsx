@@ -297,6 +297,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app .apx-btn,.apx-app .apx-btn2{background:var(--fest-secondary)!important;border:1px solid var(--fest-accent)!important;color:#fff!important}
 .apx-app .apx-btn:hover,.apx-app .apx-btn2:hover{background:var(--fest-primary)!important}
 .apx-app .apx-pill{background:color-mix(in srgb,var(--fest-primary) 10%,white)!important;color:var(--fest-primary)!important;border:1px solid var(--fest-accent)!important}
+.apx-app .apx-success-placement{color:#000000!important;-webkit-text-fill-color:#000000!important}
 .apx-app .apx-footer{background:linear-gradient(110deg,var(--fest-primary),var(--fest-secondary))!important;color:#fff!important;border-top:3px solid var(--fest-accent)!important}
 .apx-festival-banner{
   position:relative;overflow:hidden;text-align:center;padding:11px 14px;color:#fff;
@@ -1679,7 +1680,7 @@ function App() {
             <div className="apx-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <div>
-                  <span className="apx-pill" style={{ color: "#000000" }}>Successful Placement</span>
+                  <span className="apx-pill apx-success-placement">Successful Placement</span>
                   <h3 style={{ margin: '12px 0 4px' }}>Tech Mahindra</h3>
                   <p className="apx-muted" style={{ margin: 0 }}>International Voice Process</p>
                 </div>
