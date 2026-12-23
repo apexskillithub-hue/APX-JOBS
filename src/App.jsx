@@ -657,6 +657,15 @@ function App() {
         email: user.email
       })
       if (!error) {
+        setCandidate({
+          full_name: metadata.full_name || '',
+          mobile: metadata.mobile || '',
+          email: user.email || '',
+          qualification: '',
+          skills: '',
+          preferred_location: '',
+          resume_url: ''
+        })
         setRole('candidate')
         setPage('candidate')
         await loadCandidate(user.id)
@@ -671,6 +680,13 @@ function App() {
         mobile: metadata.mobile || ''
       })
       if (!error) {
+        setCompany({
+          company_name: metadata.company_name || metadata.full_name || '',
+          contact_person: metadata.full_name || '',
+          official_email: user.email || '',
+          mobile: metadata.mobile || '',
+          location: ''
+        })
         setRole('company')
         setPage('company')
         await loadCompany(user.id)
