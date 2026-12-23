@@ -1143,8 +1143,21 @@ function App() {
   async function restoreRecycleRecord(item) {
     const { error: restoreError } = await supabase.from(item.source_table).insert(item.record_data)
     if (restoreError) return notice(`Restore failed: ${restoreError.message}`, true)
-    const { error: markError } = await supabase.from('apx_recycle_bin').update({ restored_at: new Date().toISOString() }).eq('id', item.id)
+    const restoredAt = new Date().toISOString()
+    const { error: markError } = await supabase.from('apx_recycle_bin').update({ restored_at: restoredAt }).eq('id', item.id)
     if (markError) return notice(markError.message, true)
+    if (item.source_table === 'training_students') {
+      const relatedItems = recycleBin.filter(row =>
+        ['training_payments', 'training_attendance'].includes(row.source_table) &&
+        row.record_data?.student_id === item.source_record_id
+      )
+      for (const related of relatedItems) {
+        const { error: relatedRestoreError } = await supabase.from(related.source_table).insert(related.record_data)
+        if (relatedRestoreError) return notice(`Student restored, but related record restore failed: ${relatedRestoreError.message}`, true)
+        const { error: relatedMarkError } = await supabase.from('apx_recycle_bin').update({ restored_at: restoredAt }).eq('id', related.id)
+        if (relatedMarkError) return notice(relatedMarkError.message, true)
+      }
+    }
     notice('Record restored successfully.')
     await loadAdmin({ silent: true })
   }
