@@ -1479,10 +1479,26 @@ function App() {
             <h2>About APX WORKS</h2>
             <p>APX WORKS supports students, job seekers, colleges and companies through skill development, internships, workshops and recruitment services. APX JOBS is the online careers and hiring platform of APX WORKS.</p>
           </section>
-          <section className="apx-section apx-card">
-            <h2>Contact APX WORKS</h2>
-            <p>For training, college programs, company empanelment and recruitment enquiries, contact our team.</p>
-            <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Send Enquiry</button>
+          <section className="apx-section">
+            <h2>Our Successful Placements</h2>
+            <p className="apx-muted">Celebrating career milestones achieved with APX WORKS.</p>
+            <div className="apx-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <div>
+                  <span className="apx-pill">Successful Placement</span>
+                  <h3 style={{ margin: '12px 0 4px' }}>Tech Mahindra</h3>
+                  <p className="apx-muted" style={{ margin: 0 }}>International Voice Process</p>
+                </div>
+                <div className="apx-price">₹3 LPA</div>
+              </div>
+              <div className="apx-grid" style={{ marginTop: 18 }}>
+                {['Parsad', 'Sri Lekha', 'Swati'].map(name => (
+                  <div className="apx-card" key={name} style={{ marginBottom: 0, textAlign: 'center' }}>
+                    <h3 style={{ margin: 0 }}>{name}</h3>
+                  </div>
+                ))}
+              </div>
+            </div>
           </section>
         </>}
 
