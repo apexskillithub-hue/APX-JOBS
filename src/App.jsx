@@ -932,7 +932,7 @@ function App() {
             <button onClick={logout}>Logout</button>
           </> : (
             <button onClick={() => { setPage('auth'); setAuthMode('login') }}>
-              Admin Login
+              Login
             </button>
           )}
         </div>
