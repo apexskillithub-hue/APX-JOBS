@@ -539,6 +539,7 @@ function App() {
   const [trainingAttendance, setTrainingAttendance] = useState([])
   const [financeExpenses, setFinanceExpenses] = useState([])
   const [financeUnlocked, setFinanceUnlocked] = useState(false)
+  const [financeChangeOpen, setFinanceChangeOpen] = useState(false)
   const [financePassword, setFinancePassword] = useState('')
   const [financeNewPassword, setFinanceNewPassword] = useState('')
   const [financeConfirmPassword, setFinanceConfirmPassword] = useState('')
@@ -1053,6 +1054,7 @@ function App() {
     setFinanceNewPassword('')
     setFinanceConfirmPassword('')
     setFinanceUnlocked(true)
+    setFinanceChangeOpen(false)
     notice('Finance password saved successfully.')
   }
 
@@ -1847,8 +1849,19 @@ function App() {
             return <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <span className="apx-pill">Finance unlocked</span>
-                <button className="apx-btn2" onClick={() => setFinanceUnlocked(false)}>Lock Finance Dashboard</button>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button className="apx-btn2" onClick={() => setFinanceChangeOpen(value => !value)}>{financeChangeOpen ? 'Cancel Password Change' : 'Change Password'}</button>
+                  <button className="apx-btn2" onClick={() => { setFinanceChangeOpen(false); setFinanceUnlocked(false) }}>Lock Finance Dashboard</button>
+                </div>
               </div>
+              {financeChangeOpen && <div style={{ marginTop: 14, padding: 14, border: '1px solid #ddd', borderRadius: 10 }}>
+                <p className="apx-muted">Choose a new finance password (at least 10 characters).</p>
+                <form onSubmit={saveFinancePassword}>
+                  <Field label="New Finance Password" type="password" value={financeNewPassword} onChange={setFinanceNewPassword} required />
+                  <Field label="Confirm Finance Password" type="password" value={financeConfirmPassword} onChange={setFinanceConfirmPassword} required />
+                  <button className="apx-btn2" type="submit">Save New Password</button>
+                </form>
+              </div>}
               <div className="apx-grid" style={{ marginTop: 16 }}>
                 {[
                   ['Total Course Fees', money(totalFees)],
