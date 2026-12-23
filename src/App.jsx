@@ -63,7 +63,7 @@ const courses = [
   { name: 'Python & AI', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'Full Stack Development', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'Software Testing', fee: 14999, duration: 'Course duration as per batch', category: 'IT' },
-  { name: 'AI Content Creation & Video Production', fee: 14999, payment: 'As per batch payment plan', duration: '1 Month Practical Training', category: 'IT', description: 'AI content writing, prompts, video and reels creation, AI voiceovers, video editing, social media content, AI website creation and freelancing portfolio projects.' },
+  { name: 'AI Content Creation & Video Production', fee: 14999, duration: '1 Month Practical Training', category: 'IT', description: 'AI content writing, prompts, video and reels creation, AI voiceovers, video editing, social media content, AI website creation and freelancing portfolio projects.' },
   { name: 'HR Training', fee: 9999, payment: '2 instalments', duration: '1 Month Online Training', category: 'Non-IT' },
   { name: 'Non-IT Career Training', fee: 9999, payment: '₹4,999 first instalment + ₹5,000 balance', duration: '3 Weeks Training', category: 'Non-IT' }
 ]
@@ -1886,6 +1886,7 @@ function App() {
             <p className="apx-muted">{c.category} TRAINING</p>
             <h3>{c.name}</h3>
             <p>{c.duration}</p>
+            {c.description && <p>{c.description}</p>}
             <p className="apx-muted">100% Placement Assistance with interview preparation, profile support and recruitment coordination.</p>
             <button className="apx-btn" onClick={() => {
               setEnquiryForm({ ...enquiryForm, program_name: c.name })
