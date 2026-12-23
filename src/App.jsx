@@ -343,6 +343,81 @@ body{background:#fff!important;color:#172b45!important}
 @keyframes apx-christmas-fall{from{transform:translateY(-30px)}to{transform:translateY(110vh)}}
 @media(prefers-reduced-motion:reduce){.apx-christmas-snow::before,.apx-christmas-snow::after{animation:none!important}}
 
+/* Christmas poster-inspired finishing touches */
+.apx-app{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(20,107,67,.055),transparent 48%),
+    #f7faf8!important;
+}
+.apx-app .apx-nav{
+  background:linear-gradient(100deg,rgba(9,45,39,.98),rgba(15,64,52,.97) 55%,rgba(117,24,39,.97))!important;
+  border-bottom:3px solid #d8ad4b!important;
+}
+.apx-app .apx-nav button{
+  background:rgba(255,255,255,.96)!important;
+  color:#14583b!important;
+  border-color:#d8ad4b!important;
+}
+.apx-app .apx-nav button:hover{background:#fff2cf!important}
+.apx-app .apx-logo{
+  background:linear-gradient(90deg,#fff4cf,#e9c66e,#fff)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.apx-app .apx-hero{
+  color:#fff!important;
+  border:2px solid #d8ad4b!important;
+  background:
+    radial-gradient(circle at 12% 20%,rgba(255,255,255,.13) 0 2px,transparent 3px),
+    radial-gradient(circle at 82% 28%,rgba(255,255,255,.16) 0 2px,transparent 3px),
+    radial-gradient(circle at 70% 80%,rgba(216,173,75,.12),transparent 24%),
+    linear-gradient(125deg,#092c3d 0%,#123d39 52%,#501b2a 100%)!important;
+  box-shadow:0 16px 42px rgba(9,45,39,.2)!important;
+}
+.apx-app .apx-hero h1{color:#fff8e8!important;text-shadow:0 3px 18px rgba(0,0,0,.25)}
+.apx-app .apx-hero p{color:#f4f7f4!important}
+.apx-app .apx-hero-tag{color:#f0cb70!important}
+.apx-app .apx-weather{
+  color:#fff6dc!important;background:rgba(255,255,255,.12)!important;
+  border:1px solid rgba(240,203,112,.55)!important;
+}
+.apx-app .apx-card{
+  background:linear-gradient(145deg,#fff 0%,#fbfdfb 100%)!important;
+  border:1px solid #d9e6dc!important;
+  border-top:3px solid #176b46!important;
+  box-shadow:0 7px 22px rgba(18,73,49,.07)!important;
+}
+.apx-app .apx-card:nth-child(3n){border-top-color:#b51f2e!important}
+.apx-app .apx-section h2{color:#15583d!important}
+.apx-app .apx-price{color:#176b46!important}
+.apx-app .apx-btn,.apx-app .apx-btn2{
+  background:linear-gradient(110deg,#a91f31,#c52b38)!important;
+  border:1px solid #d8ad4b!important;
+  box-shadow:0 3px 10px rgba(117,24,39,.13)!important;
+}
+.apx-app .apx-btn:hover,.apx-app .apx-btn2:hover{
+  background:linear-gradient(110deg,#0b5b3b,#19784e)!important;
+}
+.apx-app .apx-pill{
+  background:#edf7ef!important;color:#145b3b!important;border:1px solid #d8ad4b!important;
+}
+.apx-app .apx-footer{
+  background:linear-gradient(110deg,#092c3d,#123d39 55%,#501b2a)!important;
+  color:#fff4dc!important;border-top:3px solid #d8ad4b!important;
+}
+.apx-app .apx-footer b{
+  background:linear-gradient(90deg,#fff4cf,#e9c66e,#fff)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.apx-christmas-banner{
+  text-shadow:0 1px 3px rgba(0,0,0,.25);
+  box-shadow:0 3px 14px rgba(10,55,39,.12);
+}
+@media(max-width:650px){
+  .apx-app .apx-hero{padding:48px 17px}
+  .apx-christmas-banner{font-size:13px;padding:10px 8px}
+}
+
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -1326,9 +1401,9 @@ function App() {
         {page === 'home' && <>
           <section className="apx-hero">
             <div className="apx-weather">
-              <span className="apx-sun">☀️</span>
-              <span className="apx-cloud">☁️</span>
-              <span>Learning • Careers • New Opportunities</span>
+              <span className="apx-sun">🎄</span>
+              <span className="apx-cloud">❄️</span>
+              <span>Christmas Wishes • New Opportunities • Bright Careers</span>
             </div>
             <p className="apx-hero-tag">APX WORKS | CAREERS, TRAINING & HIRING PLATFORM</p>
             <h1>Build Skills. Grow Careers.</h1>
