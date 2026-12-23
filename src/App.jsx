@@ -515,6 +515,22 @@ function App() {
   const [enquiryForm, setEnquiryForm] = useState({
     full_name: '', mobile: '', email: '', program_name: '', qualification: ''
   })
+  const [trainingStudents, setTrainingStudents] = useState([])
+  const [trainingPayments, setTrainingPayments] = useState([])
+  const [trainingAttendance, setTrainingAttendance] = useState([])
+  const [trainingStudentForm, setTrainingStudentForm] = useState({
+    full_name: '', mobile: '', email: '', course_name: 'Java + AI',
+    course_fee: '18999', batch_name: '', training_start_date: '',
+    training_end_date: '', status: 'Enrolled', notes: ''
+  })
+  const [trainingPaymentForm, setTrainingPaymentForm] = useState({
+    student_id: '', amount: '', payment_date: '', payment_method: 'UPI',
+    installment_no: '1', reference_no: '', notes: ''
+  })
+  const [trainingAttendanceForm, setTrainingAttendanceForm] = useState({
+    student_id: '', attendance_date: new Date().toISOString().slice(0, 10),
+    attendance_status: 'Present', topic: '', notes: ''
+  })
 
   const [interview, setInterview] = useState({
     applicationId: '', scheduledAt: '', mode: 'online', meetingLink: '', location: ''
@@ -898,9 +914,12 @@ function App() {
         supabase.from('jobs').select('*').order('created_at', { ascending: false }),
         supabase.from('company_profiles').select('*').order('created_at', { ascending: false }),
         supabase.from('candidate_profiles').select('*').order('created_at', { ascending: false }),
-        supabase.from('job_applications').select('*').order('created_at', { ascending: false })
+        supabase.from('job_applications').select('*').order('created_at', { ascending: false }),
+        supabase.from('training_students').select('*').order('created_at', { ascending: false }),
+        supabase.from('training_payments').select('*').order('payment_date', { ascending: false }),
+        supabase.from('training_attendance').select('*').order('attendance_date', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true)
@@ -918,12 +937,88 @@ function App() {
       setCompanies(companyData.data || [])
       setAdminCandidates(candidateData.data || [])
       setAdminApplications(applicationData.data || [])
+      setTrainingStudents(trainingStudentData.data || [])
+      setTrainingPayments(trainingPaymentData.data || [])
+      setTrainingAttendance(trainingAttendanceData.data || [])
       notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true)
     } finally {
       setAdminLoading(false)
     }
+  }
+
+  async function addTrainingStudent(e) {
+    e.preventDefault()
+    const payload = {
+      ...trainingStudentForm,
+      course_fee: Number(trainingStudentForm.course_fee),
+      email: trainingStudentForm.email || null,
+      batch_name: trainingStudentForm.batch_name || null,
+      training_start_date: trainingStudentForm.training_start_date || null,
+      training_end_date: trainingStudentForm.training_end_date || null,
+      notes: trainingStudentForm.notes || null,
+      created_by: session.user.id
+    }
+    const { error } = await supabase.from('training_students').insert(payload)
+    if (error) return notice(error.message, true)
+    setTrainingStudentForm({
+      full_name: '', mobile: '', email: '', course_name: 'Java + AI',
+      course_fee: '18999', batch_name: '', training_start_date: '',
+      training_end_date: '', status: 'Enrolled', notes: ''
+    })
+    notice('Training student added successfully.')
+    await loadAdmin()
+  }
+
+  async function addTrainingPayment(e) {
+    e.preventDefault()
+    const amount = Number(trainingPaymentForm.amount)
+    if (!trainingPaymentForm.student_id || !Number.isFinite(amount) || amount <= 0) {
+      return notice('Student and valid payment amount select cheyyandi.', true)
+    }
+    const payload = {
+      student_id: trainingPaymentForm.student_id,
+      amount,
+      payment_method: trainingPaymentForm.payment_method,
+      installment_no: trainingPaymentForm.installment_no ? Number(trainingPaymentForm.installment_no) : null,
+      reference_no: trainingPaymentForm.reference_no || null,
+      notes: trainingPaymentForm.notes || null,
+      recorded_by: session.user.id,
+      ...(trainingPaymentForm.payment_date ? { payment_date: trainingPaymentForm.payment_date } : {})
+    }
+    const { error } = await supabase.from('training_payments').insert(payload)
+    if (error) return notice(error.message, true)
+    setTrainingPaymentForm({
+      student_id: '', amount: '', payment_date: '', payment_method: 'UPI',
+      installment_no: '1', reference_no: '', notes: ''
+    })
+    notice('Training payment recorded successfully.')
+    await loadAdmin()
+  }
+
+  async function addTrainingAttendance(e) {
+    e.preventDefault()
+    if (!trainingAttendanceForm.student_id) return notice('Student select cheyyandi.', true)
+    const { error } = await supabase.from('training_attendance').upsert({
+      student_id: trainingAttendanceForm.student_id,
+      attendance_date: trainingAttendanceForm.attendance_date,
+      attendance_status: trainingAttendanceForm.attendance_status,
+      topic: trainingAttendanceForm.topic || null,
+      notes: trainingAttendanceForm.notes || null,
+      recorded_by: session.user.id
+    }, { onConflict: 'student_id,attendance_date' })
+    if (error) return notice(error.message, true)
+    notice('Attendance saved successfully.')
+    await loadAdmin()
+  }
+
+  async function updateTrainingStudentStatus(id, status) {
+    const { error } = await supabase.from('training_students')
+      .update({ status, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Training student status updated.')
+    await loadAdmin()
   }
 
   async function saveCandidate(e) {
@@ -1544,6 +1639,100 @@ function App() {
           ].map(([label, value]) => (
             <div className="apx-card" key={label}><b>{label}</b><h2>{value}</h2></div>
           ))}
+        </div>
+        <div className="apx-card">
+          <h3>APX WORKS — Training Management</h3>
+          <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
+          <form onSubmit={addTrainingStudent}>
+            <div className="apx-grid">
+              <Field label="Student Full Name" value={trainingStudentForm.full_name} onChange={v => setTrainingStudentForm(p => ({ ...p, full_name: v }))} required />
+              <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
+              <Field label="Email (optional)" type="email" value={trainingStudentForm.email} onChange={v => setTrainingStudentForm(p => ({ ...p, email: v }))} />
+              <label className="apx-label">Course
+                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => setTrainingStudentForm(p => ({ ...p, course_name: e.target.value, course_fee: e.target.value === 'Java + AI' ? '18999' : e.target.value === 'HR Training' ? '9999' : '7999' }))}>
+                  <option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option>
+                </select>
+              </label>
+              <Field label="Total Course Fee (₹)" type="number" value={trainingStudentForm.course_fee} onChange={v => setTrainingStudentForm(p => ({ ...p, course_fee: v }))} required />
+              <Field label="Batch Name" value={trainingStudentForm.batch_name} onChange={v => setTrainingStudentForm(p => ({ ...p, batch_name: v }))} />
+              <Field label="Training Start Date" type="date" value={trainingStudentForm.training_start_date} onChange={v => setTrainingStudentForm(p => ({ ...p, training_start_date: v }))} />
+              <Field label="Training End Date" type="date" value={trainingStudentForm.training_end_date} onChange={v => setTrainingStudentForm(p => ({ ...p, training_end_date: v }))} />
+              <label className="apx-label">Student Status
+                <select className="apx-input" value={trainingStudentForm.status} onChange={e => setTrainingStudentForm(p => ({ ...p, status: e.target.value }))}>
+                  {['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(v => <option key={v}>{v}</option>)}
+                </select>
+              </label>
+              <Field label="Notes (optional)" value={trainingStudentForm.notes} onChange={v => setTrainingStudentForm(p => ({ ...p, notes: v }))} />
+            </div>
+            <button className="apx-btn" type="submit">Add Training Student</button>
+          </form>
+          <h3 style={{ marginTop: 24 }}>Student Fee & Progress Records</h3>
+          <div className="apx-tablewrap">
+            <table className="apx-table">
+              <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+              <tbody>
+                {trainingStudents.map(t => {
+                  const paid = trainingPayments.filter(p => p.student_id === t.id).reduce((sum, p) => sum + Number(p.amount || 0), 0)
+                  return <tr key={t.id}>
+                    <td>{t.full_name}</td><td>{t.mobile}</td><td>{t.course_name}</td>
+                    <td>₹{Number(t.course_fee).toLocaleString('en-IN')}</td>
+                    <td>₹{paid.toLocaleString('en-IN')}</td>
+                    <td>₹{Math.max(0, Number(t.course_fee) - paid).toLocaleString('en-IN')}</td>
+                    <td><select value={t.status} onChange={e => updateTrainingStudentStatus(t.id, e.target.value)}>{['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(v => <option key={v}>{v}</option>)}</select></td>
+                  </tr>
+                })}
+              </tbody>
+            </table>
+            {!trainingStudents.length && <p className="apx-muted">No training students added yet.</p>}
+          </div>
+          <h3 style={{ marginTop: 24 }}>Record Course Fee Instalment</h3>
+          <form onSubmit={addTrainingPayment}>
+            <div className="apx-grid">
+              <label className="apx-label">Student
+                <select className="apx-input" value={trainingPaymentForm.student_id} onChange={e => setTrainingPaymentForm(p => ({ ...p, student_id: e.target.value }))} required>
+                  <option value="">Select student</option>{trainingStudents.map(t => <option key={t.id} value={t.id}>{t.full_name} — {t.course_name}</option>)}
+                </select>
+              </label>
+              <Field label="Amount Paid (₹)" type="number" value={trainingPaymentForm.amount} onChange={v => setTrainingPaymentForm(p => ({ ...p, amount: v }))} required />
+              <Field label="Payment Date" type="date" value={trainingPaymentForm.payment_date} onChange={v => setTrainingPaymentForm(p => ({ ...p, payment_date: v }))} />
+              <label className="apx-label">Payment Method
+                <select className="apx-input" value={trainingPaymentForm.payment_method} onChange={e => setTrainingPaymentForm(p => ({ ...p, payment_method: e.target.value }))}>
+                  {['UPI','Cash','Bank Transfer','Other'].map(v => <option key={v}>{v}</option>)}
+                </select>
+              </label>
+              <Field label="Instalment Number" type="number" value={trainingPaymentForm.installment_no} onChange={v => setTrainingPaymentForm(p => ({ ...p, installment_no: v }))} />
+              <Field label="UPI / Transaction Reference" value={trainingPaymentForm.reference_no} onChange={v => setTrainingPaymentForm(p => ({ ...p, reference_no: v }))} />
+            </div>
+            <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Payment</button>
+          </form>
+          <h3 style={{ marginTop: 24 }}>Training Attendance</h3>
+          <form onSubmit={addTrainingAttendance}>
+            <div className="apx-grid">
+              <label className="apx-label">Student
+                <select className="apx-input" value={trainingAttendanceForm.student_id} onChange={e => setTrainingAttendanceForm(p => ({ ...p, student_id: e.target.value }))} required>
+                  <option value="">Select student</option>{trainingStudents.map(t => <option key={t.id} value={t.id}>{t.full_name} — {t.course_name}</option>)}
+                </select>
+              </label>
+              <Field label="Attendance Date" type="date" value={trainingAttendanceForm.attendance_date} onChange={v => setTrainingAttendanceForm(p => ({ ...p, attendance_date: v }))} required />
+              <label className="apx-label">Attendance
+                <select className="apx-input" value={trainingAttendanceForm.attendance_status} onChange={e => setTrainingAttendanceForm(p => ({ ...p, attendance_status: e.target.value }))}>
+                  {['Present','Absent','Leave'].map(v => <option key={v}>{v}</option>)}
+                </select>
+              </label>
+              <Field label="Topic / Session" value={trainingAttendanceForm.topic} onChange={v => setTrainingAttendanceForm(p => ({ ...p, topic: v }))} />
+            </div>
+            <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Attendance</button>
+          </form>
+          <h3 style={{ marginTop: 24 }}>Recent Attendance</h3>
+          <div className="apx-tablewrap">
+            <table className="apx-table">
+              <thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Topic</th></tr></thead>
+              <tbody>{trainingAttendance.slice(0, 30).map(a => {
+                const t = trainingStudents.find(x => x.id === a.student_id) || {}
+                return <tr key={a.id}><td>{t.full_name || 'Student'}</td><td>{a.attendance_date}</td><td>{a.attendance_status}</td><td>{a.topic || '—'}</td></tr>
+              })}</tbody>
+            </table>
+          </div>
         </div>
         <div className="apx-card">
           <h3>Course, Internship, Workshop & Business Enquiries</h3>
