@@ -85,7 +85,7 @@ const collegeServices = [
 const companyOpenings = [
   {
     id: 'manual-playwright',
-    company: 'Hiring Partner (Company undisclosed)',
+    company: 'We Are Hiring',
     title: 'Manual Testing + Automation with Playwright',
     experience: '3–4 Years',
     location: 'Bangalore',
@@ -129,7 +129,7 @@ const companyOpenings = [
   },
   {
     id: 'capgemini-azure-data',
-    company: 'Capgemini',
+    company: 'We Are Hiring',
     title: 'Azure Data Engineer',
     experience: '4–8 Years',
     location: 'Bangalore / Hyderabad',
