@@ -530,6 +530,9 @@ function App() {
     candidates: 0, companies: 0, jobs: 0, applications: 0
   })
   const [adminLoading, setAdminLoading] = useState(false)
+  const [trainingActivity, setTrainingActivity] = useState([])
+  const [staffCategoryFilter, setStaffCategoryFilter] = useState('IT')
+  const [staffBatchFilter, setStaffBatchFilter] = useState('All')
 
   const [enquiryForm, setEnquiryForm] = useState({
     full_name: '', mobile: '', email: '', program_name: '', qualification: ''
@@ -744,6 +747,19 @@ function App() {
       return
     }
 
+    const { data: staffAccount, error: staffAccountError } = await supabase.from('apx_staff_accounts')
+      .select('user_id,email,is_active').eq('user_id', user.id).maybeSingle()
+    if (staffAccountError) {
+      notice('Staff access check failed. Please try again.', true)
+      return
+    }
+    if (staffAccount?.is_active) {
+      setRole('staff')
+      setPage('staff')
+      await loadStaffData()
+      return
+    }
+
     const [candidateResult, companyResult, recruiterResult] = await Promise.all([
       supabase.from('candidate_profiles').select('*').eq('user_id', user.id).maybeSingle(),
       supabase.from('company_profiles').select('*').eq('user_id', user.id).maybeSingle(),
@@ -878,6 +894,21 @@ function App() {
     notice('Account created successfully.')
   }
 
+  async function staffSetup(e) {
+    e.preventDefault()
+    const normalizedEmail = email.trim().toLowerCase()
+    if (normalizedEmail !== 'apx.hr@gmail.com') return notice('Ee staff account kosam approved email maatrame use cheyyali.', true)
+    if (password.length < 8) return notice('Password minimum 8 characters undali.', true)
+    const { data, error } = await supabase.auth.signUp({ email: normalizedEmail, password })
+    if (error) return notice(error.message, true)
+    if (data.session) {
+      notice('Staff account ready. Students and Attendance access open avuthundi.')
+    } else {
+      notice('Account request successful. Email verification complete chesi login avvandi.')
+      setAuthMode('login')
+    }
+  }
+
   async function login(e) {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
@@ -997,6 +1028,19 @@ function App() {
     setInterviewSchedules(i.data || [])
   }
 
+  async function loadStaffData() {
+    const [studentsResult, attendanceResult] = await Promise.all([
+      supabase.from('training_students').select('*').order('created_at', { ascending: false }),
+      supabase.from('training_attendance').select('*').order('attendance_date', { ascending: false })
+    ])
+    if (studentsResult.error || attendanceResult.error) {
+      notice(studentsResult.error?.message || attendanceResult.error?.message || 'Staff data load failed.', true)
+      return
+    }
+    setTrainingStudents(studentsResult.data || [])
+    setTrainingAttendance(attendanceResult.data || [])
+  }
+
   async function loadAdmin({ silent = false } = {}) {
     setAdminLoading(true)
     try {
@@ -1018,9 +1062,10 @@ function App() {
         supabase.from('apx_recycle_bin').select('*').is('restored_at', null).order('deleted_at', { ascending: false }),
         supabase.from('apx_colleges').select('*').order('college_name', { ascending: true }),
         supabase.from('apx_college_workshops').select('*').order('event_date', { ascending: false }),
-        supabase.from('apx_workshop_registrations').select('*').order('created_at', { ascending: false })
+        supabase.from('apx_workshop_registrations').select('*').order('created_at', { ascending: false }),
+        supabase.from('apx_training_activity').select('*').order('changed_at', { ascending: false }).limit(40)
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -1047,6 +1092,7 @@ function App() {
       setColleges(collegeData.data || [])
       setCollegeWorkshops(collegeWorkshopData.data || [])
       setWorkshopRegistrations(workshopRegistrationData.data || [])
+      setTrainingActivity(trainingActivityData.data || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
@@ -1077,7 +1123,8 @@ function App() {
       training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
     })
     notice('Training student added successfully.', false, false)
-    await loadAdmin({ silent: true })
+    if (role === 'staff') await loadStaffData()
+    else await loadAdmin({ silent: true })
   }
 
   function startEditTrainingStudent(student) {
@@ -1376,7 +1423,8 @@ function App() {
     }, { onConflict: 'student_id,attendance_date' })
     if (error) return notice(error.message, true)
     notice('Attendance saved successfully.')
-    await loadAdmin()
+    if (role === 'staff') await loadStaffData()
+    else await loadAdmin()
   }
 
   async function updateTrainingStudentStatus(id, status) {
@@ -1753,17 +1801,78 @@ function App() {
   }
 
   function AuthPage() {
+    const isStaffSetup = authMode === 'staff-setup'
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>APX WORKS Company Portal</h2>
-        <p className="apx-muted">For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.</p>
+        <h2>{isStaffSetup ? 'APX WORKS Staff Account Setup' : 'APX WORKS Company Portal'}</h2>
+        <p className="apx-muted">{isStaffSetup ? 'Approved staff email tho first-time password set cheskondi. Staff ki Students Form and Attendance Sheet maatrame access.' : 'For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.'}</p>
         {Notice()}
-        <form onSubmit={login}>
-          <Field label="Admin Email" value={email} onChange={setEmail} type="email" required />
+        <form onSubmit={isStaffSetup ? staffSetup : login}>
+          <Field label={isStaffSetup ? 'Approved Staff Email' : 'Admin Email'} value={email} onChange={setEmail} type="email" required />
           <Field label="Password" value={password} onChange={setPassword} type="password" required />
-          <button className="apx-btn">Login & Open Dashboard</button>
+          <button className="apx-btn">{isStaffSetup ? 'Create Staff Login' : 'Login & Open Dashboard'}</button>
         </form>
+        <button type="button" className="apx-btn2" onClick={() => { setAuthMode(isStaffSetup ? 'login' : 'staff-setup'); setEmail(isStaffSetup ? '' : 'apx.hr@gmail.com'); setPassword('') }}>{isStaffSetup ? 'Back to Company Portal Login' : 'First-time Staff Account Setup'}</button>
       </div>
+    )
+  }
+
+  function StaffDashboard() {
+    const staffBatches = [...new Set(trainingStudents.filter(s => (s.training_category || 'IT') === staffCategoryFilter).map(s => s.batch_name || 'Unassigned'))].sort()
+    const visibleStudents = trainingStudents.filter(s => (s.training_category || 'IT') === staffCategoryFilter && (staffBatchFilter === 'All' || (s.batch_name || 'Unassigned') === staffBatchFilter))
+    const visibleAttendance = trainingAttendance.filter(a => visibleStudents.some(s => s.id === a.student_id))
+    return (
+      <section className="apx-section apx-admin-dashboard">
+        <h2>APX WORKS — Staff Dashboard</h2>
+        <p className="apx-muted">Signed in: {session?.user?.email} · Students Form and Attendance Sheet access only.</p>
+        {Notice()}
+        <div className="apx-grid">
+          <div className="apx-card"><b>Total Students</b><h2>{trainingStudents.length}</h2></div>
+          <div className="apx-card"><b>{staffCategoryFilter} Students</b><h2>{trainingStudents.filter(s => (s.training_category || 'IT') === staffCategoryFilter).length}</h2></div>
+          <div className="apx-card"><b>Attendance Records</b><h2>{trainingAttendance.length}</h2></div>
+        </div>
+        <div className="apx-card">
+          <h3>Students Form</h3>
+          <form onSubmit={addTrainingStudent}>
+            <div className="apx-grid">
+              <Field label="Student Full Name" value={trainingStudentForm.full_name} onChange={v => setTrainingStudentForm(p => ({ ...p, full_name: v }))} required />
+              <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
+              <Field label="Email (optional)" type="email" value={trainingStudentForm.email} onChange={v => setTrainingStudentForm(p => ({ ...p, email: v }))} />
+              <label className="apx-label">Category<select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category=e.target.value; setTrainingStudentForm(p => ({...p,training_category:category,course_name:category==='IT'?'Java + AI':category==='HR'?'HR Training':'Non-IT Training',course_fee:category==='IT'?'18999':category==='HR'?'9999':'7999'})) }}><option value="IT">IT</option><option value="Non-IT">Non-IT</option><option value="HR">HR</option></select></label>
+              <label className="apx-label">Course<select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course=e.target.value; const category=course==='Java + AI'?'IT':course==='HR Training'?'HR':'Non-IT'; setTrainingStudentForm(p => ({...p,course_name:course,training_category:category,course_fee:course==='Java + AI'?'18999':course==='HR Training'?'9999':'7999'})) }}><option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option></select></label>
+              <Field label="Course Fee (₹)" type="number" value={trainingStudentForm.course_fee} onChange={v => setTrainingStudentForm(p => ({...p,course_fee:v}))} required />
+              <Field label="Batch Name / Number" value={trainingStudentForm.batch_name} onChange={v => setTrainingStudentForm(p => ({...p,batch_name:v}))} placeholder="Batch 1" />
+              <Field label="Training Start Date" type="date" value={trainingStudentForm.training_start_date} onChange={v => setTrainingStudentForm(p => ({...p,training_start_date:v}))} />
+              <Field label="Training End Date" type="date" value={trainingStudentForm.training_end_date} onChange={v => setTrainingStudentForm(p => ({...p,training_end_date:v}))} />
+            </div>
+            <button className="apx-btn" type="submit">Add Student</button>
+          </form>
+        </div>
+        <div className="apx-card">
+          <h3>Student Batches</h3>
+          <div className="apx-grid">
+            <label className="apx-label">Category<select className="apx-input" value={staffCategoryFilter} onChange={e => {setStaffCategoryFilter(e.target.value);setStaffBatchFilter('All')}}><option>IT</option><option>Non-IT</option><option>HR</option></select></label>
+            <label className="apx-label">Batch<select className="apx-input" value={staffBatchFilter} onChange={e=>setStaffBatchFilter(e.target.value)}><option>All</option>{staffBatches.map(b=><option key={b}>{b}</option>)}</select></label>
+          </div>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>S.No.</th><th>Student</th><th>Mobile</th><th>Course</th><th>Batch</th></tr></thead><tbody>{visibleStudents.map((st,i)=><tr key={st.id}><td>{i+1}</td><td>{st.full_name}</td><td>{st.mobile}</td><td>{st.course_name}</td><td>{st.batch_name||'Unassigned'}</td></tr>)}</tbody></table></div>
+          {!visibleStudents.length && <p className="apx-muted">Ee category / batch lo students leru.</p>}
+        </div>
+        <div className="apx-card">
+          <h3>Daily Attendance Sheet</h3>
+          <form onSubmit={addTrainingAttendance}>
+            <div className="apx-grid">
+              <label className="apx-label">Student<select className="apx-input" value={trainingAttendanceForm.student_id} onChange={e=>setTrainingAttendanceForm(p=>({...p,student_id:e.target.value}))} required><option value="">Select student</option>{visibleStudents.map(st=><option key={st.id} value={st.id}>{st.full_name} — {st.batch_name||'Unassigned'}</option>)}</select></label>
+              <Field label="Attendance Date" type="date" value={trainingAttendanceForm.attendance_date} onChange={v=>setTrainingAttendanceForm(p=>({...p,attendance_date:v}))} required />
+              <label className="apx-label">Status<select className="apx-input" value={trainingAttendanceForm.attendance_status} onChange={e=>setTrainingAttendanceForm(p=>({...p,attendance_status:e.target.value}))}>{['Present','Absent','Leave'].map(v=><option key={v}>{v}</option>)}</select></label>
+              <Field label="Topic / Session" value={trainingAttendanceForm.topic} onChange={v=>setTrainingAttendanceForm(p=>({...p,topic:v}))} />
+            </div>
+            <button className="apx-btn" type="submit" disabled={!visibleStudents.length}>Save Attendance</button>
+          </form>
+          <h3>Attendance History</h3>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Topic</th></tr></thead><tbody>{visibleAttendance.slice(0,60).map(a=>{const st=trainingStudents.find(x=>x.id===a.student_id)||{};return <tr key={a.id}><td>{st.full_name||'Student'}</td><td>{a.attendance_date}</td><td>{a.attendance_status}</td><td>{a.topic||'—'}</td></tr>})}</tbody></table></div>
+        </div>
+        <button className="apx-btn2" onClick={logout}>Logout</button>
+      </section>
     )
   }
 
@@ -2636,6 +2745,7 @@ function App() {
         {page === 'company' && role === 'company' && CompanyDashboard()}
         {page === 'recruiter' && role === 'recruiter' && RecruiterDashboard()}
         {page === 'admin' && role === 'admin' && AdminDashboard()}
+        {page === 'staff' && role === 'staff' && StaffDashboard()}
 
         {page === 'admin' && role !== 'admin' && (
           <div className="apx-card">
