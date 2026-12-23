@@ -277,7 +277,25 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app[data-festival="christmas"] .apx-footer b{color:#f5d4b5!important;-webkit-text-fill-color:#f5d4b5!important}
 .apx-app[data-festival="christmas"] .apx-btn,.apx-app[data-festival="christmas"] .apx-btn2{background:#a94d39!important;border-color:#e4c18a!important;color:#fff7eb!important}
 .apx-app[data-festival="christmas"] .apx-btn:hover,.apx-app[data-festival="christmas"] .apx-btn2:hover{background:#d18a59!important}
-@media(max-width:650px){.apx-app[data-festival="christmas"] .apx-hero{min-height:510px;background-size:auto 100%!important;background-position:center bottom!important;padding:38px 17px 190px!important}.apx-app[data-festival="christmas"] .apx-hero h1{font-size:32px}}
+.apx-app[data-festival="christmas"] .apx-hero{min-height:0;padding:44px 30px 0!important;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#103d36,#092d2a)!important;overflow:hidden}
+.apx-app[data-festival="christmas"] .apx-hero:before,.apx-app[data-festival="christmas"] .apx-hero:after{display:none!important}
+.apx-app[data-festival="christmas"] .apx-weather{display:none!important}
+.apx-app[data-festival="christmas"] .apx-hero-tag{font-size:13px;letter-spacing:1.2px;margin:4px auto 10px!important}
+.apx-app[data-festival="christmas"] .apx-hero h1{font-size:clamp(30px,4.5vw,46px)!important;margin:8px auto 12px!important;line-height:1.16}
+.apx-app[data-festival="christmas"] .apx-hero>p:not(.apx-hero-tag){max-width:680px;font-size:16px;line-height:1.65;margin:0 auto 18px!important}
+.apx-app[data-festival="christmas"] .apx-hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:4px auto 22px}
+.apx-app[data-festival="christmas"] .apx-hero-actions .apx-btn{min-width:160px;margin:0;padding:12px 22px}
+.apx-christmas-scene{width:calc(100% + 60px);height:clamp(170px,27vw,290px);overflow:hidden;position:relative;margin-top:4px;line-height:0}
+.apx-christmas-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 72%}
+@media(max-width:650px){
+ .apx-app[data-festival="christmas"] .apx-hero{padding:34px 17px 0!important}
+ .apx-app[data-festival="christmas"] .apx-hero h1{font-size:31px!important}
+ .apx-app[data-festival="christmas"] .apx-hero>p:not(.apx-hero-tag){font-size:15px;line-height:1.55}
+ .apx-app[data-festival="christmas"] .apx-hero-actions{width:100%;gap:8px}
+ .apx-app[data-festival="christmas"] .apx-hero-actions .apx-btn{min-width:0;flex:1;padding:11px 12px;font-size:14px}
+ .apx-christmas-scene{width:calc(100% + 34px);height:190px;margin-top:2px}
+ .apx-christmas-scene img{object-position:center 70%}
+}
 .apx-app[data-festival="gandhi"]{--fest-primary:#42634e;--fest-secondary:#8d8d8d;--fest-accent:#d2b66b;--fest-bg:#f7f8f4}
 .apx-app[data-theme="dark"]{--fest-bg:#0b1220;--fest-ink:#e8eef8;--fest-card:#121e30}
 .apx-app[data-theme="dark"] .apx-card{color:#e8eef8!important}
@@ -1342,8 +1360,11 @@ function App() {
               APX WORKS brings together IT and Non-IT training, college internships,
               workshops, recruitment and company empanelment through APX JOBS.
             </p>
-            <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Send Enquiry</button>
-            <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
+            <div className="apx-hero-actions">
+              <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Send Enquiry</button>
+              <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
+            </div>
+            {festivalTheme.key === 'christmas' && <div className="apx-christmas-scene" aria-hidden="true"><img src="/christmas-village.svg" alt="" /></div>}
           </section>
 
           <section className="apx-section">
