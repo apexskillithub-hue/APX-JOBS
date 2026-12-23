@@ -64,7 +64,7 @@ const courses = [
   { name: 'Full Stack Development', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'Software Testing', fee: 9999, duration: 'Course duration as per batch', category: 'IT' },
   { name: 'HR Training', fee: 9999, payment: '2 instalments', duration: '1 Month Online Training', category: 'Non-IT' },
-  { name: 'Non-IT Career Training', fee: 7999, payment: '₹4,999 first instalment + ₹3,000 balance', duration: '3 Weeks Training', category: 'Non-IT' }
+  { name: 'Non-IT Career Training', fee: 9999, payment: '₹4,999 first instalment + ₹5,000 balance', duration: '3 Weeks Training', category: 'Non-IT' }
 ]
 
 const collegeServices = [
