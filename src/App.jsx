@@ -1063,10 +1063,11 @@ function App() {
     if (!payload.full_name.trim() || !payload.mobile.trim() || !Number.isFinite(payload.course_fee) || payload.course_fee < 0) {
       return notice('Student name, mobile and valid course fee enter cheyyandi.', true)
     }
-    const currentStudent = trainingStudents.find(student => student.id === editingTrainingStudent)
-    const returnCategory = currentStudent?.training_category || (currentStudent?.course_name === 'Java + AI' ? 'IT' : 'Non-IT')
+    const returnCategory = payload.training_category || 'Non-IT'
+    const returnBatch = (payload.batch_name || '').trim() || 'Unassigned'
     const { error } = await supabase.from('training_students').update(payload).eq('id', editingTrainingStudent)
     if (error) return notice(error.message, true)
+    setSelectedTrainingFolder(`${returnCategory}::${returnBatch}`)
     setEditingTrainingStudent(null)
     setTrainingStudentEditForm({})
     notice('Student details updated successfully.')
