@@ -1120,7 +1120,7 @@ function App() {
     await loadAdmin()
   }
 
-  async function moveToRecycleBin(table, id, label, extraRecords = []) {
+  async function moveToRecycleBin(table, id, label, extraRecords = [], keyColumn = 'id') {
     if (!window.confirm(`Move ${label || 'this record'} to Recycle Bin? You can restore it later.`)) return
     for (const extra of extraRecords) {
       const { data: related, error: relatedReadError } = await supabase.from(extra.table).select('*').eq(extra.foreignKey, id)
@@ -1130,11 +1130,11 @@ function App() {
         if (archiveError) return notice(archiveError.message, true)
       }
     }
-    const { data: record, error: readError } = await supabase.from(table).select('*').eq('id', id).maybeSingle()
+    const { data: record, error: readError } = await supabase.from(table).select('*').eq(keyColumn, id).maybeSingle()
     if (readError || !record) return notice(readError?.message || 'Record not found.', true)
     const { error: archiveError } = await supabase.from('apx_recycle_bin').insert({ source_table: table, source_record_id: String(id), display_label: label || record.full_name || record.title || record.company_name || 'Record', record_data: record, deleted_by: session.user.id })
     if (archiveError) return notice(archiveError.message, true)
-    const { error: deleteError } = await supabase.from(table).delete().eq('id', id)
+    const { error: deleteError } = await supabase.from(table).delete().eq(keyColumn, id)
     if (deleteError) return notice(`Record archive ayindi, kani source delete avvaledu: ${deleteError.message}`, true)
     notice('Moved to Recycle Bin. You can restore it anytime.')
     await loadAdmin({ silent: true })
@@ -2197,10 +2197,10 @@ function App() {
           <h3>Registered Companies</h3>
           <div className="apx-tablewrap">
             <table className="apx-table">
-              <thead><tr><th>Company</th><th>Contact Person</th><th>Email</th><th>Mobile</th><th>Location</th></tr></thead>
+              <thead><tr><th>Company</th><th>Contact Person</th><th>Email</th><th>Mobile</th><th>Location</th><th>Action</th></tr></thead>
               <tbody>
                 {companies.map(c => (
-                  <tr key={c.user_id}><td>{c.company_name}</td><td>{c.contact_person}</td><td>{c.official_email}</td><td>{c.mobile}</td><td>{c.location}</td></tr>
+                  <tr key={c.user_id}><td>{c.company_name}</td><td>{c.contact_person}</td><td>{c.official_email}</td><td>{c.mobile}</td><td>{c.location}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('company_profiles', c.user_id, `Company: ${c.company_name}`, [], 'user_id')}>Delete</button></td></tr>
                 ))}
               </tbody>
             </table>
