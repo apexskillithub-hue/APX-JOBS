@@ -544,6 +544,24 @@ function App() {
   const [financeExpenses, setFinanceExpenses] = useState([])
   const [demoSessions, setDemoSessions] = useState([])
   const [recycleBin, setRecycleBin] = useState([])
+  const [colleges, setColleges] = useState([])
+  const [collegeWorkshops, setCollegeWorkshops] = useState([])
+  const [workshopRegistrations, setWorkshopRegistrations] = useState([])
+  const [collegeForm, setCollegeForm] = useState({
+    college_name: '', college_type: 'Engineering', city: '', state: 'Telangana',
+    contact_person: '', contact_email: '', contact_mobile: '', status: 'Prospect', notes: ''
+  })
+  const [collegeWorkshopForm, setCollegeWorkshopForm] = useState({
+    college_id: '', workshop_title: '', program_type: 'Workshop', topic: '',
+    event_date: new Date().toISOString().slice(0, 10), start_time: '', end_time: '',
+    mode: 'On Campus', venue: '', trainer_name: '', capacity: '', fee_per_student: '0',
+    status: 'Planned', notes: ''
+  })
+  const [workshopRegistrationForm, setWorkshopRegistrationForm] = useState({
+    workshop_id: '', student_name: '', mobile: '', email: '', department: '',
+    year_of_study: '', registration_status: 'Registered', attendance_status: 'Pending',
+    payment_status: 'Not Applicable', amount_paid: '0', certificate_issued: false, notes: ''
+  })
   const [demoSessionForm, setDemoSessionForm] = useState({ full_name: '', mobile: '', email: '', course_name: 'Java + AI', reference_source: '', demo_date: new Date().toISOString().slice(0, 10), attendance_status: 'Pending', status: 'Interested', notes: '' })
   const [financeUnlocked, setFinanceUnlocked] = useState(false)
   const [financeChangeOpen, setFinanceChangeOpen] = useState(false)
@@ -997,9 +1015,12 @@ function App() {
         supabase.from('training_attendance').select('*').order('attendance_date', { ascending: false }),
         supabase.from('apx_finance_expenses').select('*').order('expense_date', { ascending: false }),
         supabase.from('apx_demo_sessions').select('*').order('demo_date', { ascending: false }),
-        supabase.from('apx_recycle_bin').select('*').is('restored_at', null).order('deleted_at', { ascending: false })
+        supabase.from('apx_recycle_bin').select('*').is('restored_at', null).order('deleted_at', { ascending: false }),
+        supabase.from('apx_colleges').select('*').order('college_name', { ascending: true }),
+        supabase.from('apx_college_workshops').select('*').order('event_date', { ascending: false }),
+        supabase.from('apx_workshop_registrations').select('*').order('created_at', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -1023,6 +1044,9 @@ function App() {
       setFinanceExpenses(financeExpenseData.data || [])
       setDemoSessions(demoSessionData.data || [])
       setRecycleBin(recycleBinData.data || [])
+      setColleges(collegeData.data || [])
+      setCollegeWorkshops(collegeWorkshopData.data || [])
+      setWorkshopRegistrations(workshopRegistrationData.data || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
@@ -1187,6 +1211,112 @@ function App() {
     setDemoSessionForm({ full_name: '', mobile: '', email: '', course_name: 'Java + AI', reference_source: '', demo_date: new Date().toISOString().slice(0, 10), attendance_status: 'Pending', status: 'Interested', notes: '' })
     notice('Demo session record saved.')
     await loadAdmin({ silent: true })
+  }
+
+  async function addCollege(e) {
+    e.preventDefault()
+    if (!collegeForm.college_name.trim()) return notice('College name enter cheyyandi.', true)
+    const { error } = await supabase.from('apx_colleges').insert({
+      ...collegeForm,
+      college_name: collegeForm.college_name.trim(),
+      city: collegeForm.city || null,
+      contact_person: collegeForm.contact_person || null,
+      contact_email: collegeForm.contact_email || null,
+      contact_mobile: collegeForm.contact_mobile || null,
+      notes: collegeForm.notes || null,
+      created_by: session.user.id
+    })
+    if (error) return notice(error.message, true)
+    setCollegeForm({ college_name: '', college_type: 'Engineering', city: '', state: 'Telangana', contact_person: '', contact_email: '', contact_mobile: '', status: 'Prospect', notes: '' })
+    notice('College record added successfully.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function addCollegeWorkshop(e) {
+    e.preventDefault()
+    if (!collegeWorkshopForm.college_id) return notice('First add/select a college.', true)
+    if (!collegeWorkshopForm.workshop_title.trim()) return notice('Workshop title enter cheyyandi.', true)
+    const { error } = await supabase.from('apx_college_workshops').insert({
+      ...collegeWorkshopForm,
+      workshop_title: collegeWorkshopForm.workshop_title.trim(),
+      topic: collegeWorkshopForm.topic || null,
+      start_time: collegeWorkshopForm.start_time || null,
+      end_time: collegeWorkshopForm.end_time || null,
+      venue: collegeWorkshopForm.venue || null,
+      trainer_name: collegeWorkshopForm.trainer_name || null,
+      capacity: collegeWorkshopForm.capacity ? Number(collegeWorkshopForm.capacity) : null,
+      fee_per_student: Number(collegeWorkshopForm.fee_per_student || 0),
+      notes: collegeWorkshopForm.notes || null,
+      created_by: session.user.id
+    })
+    if (error) return notice(error.message, true)
+    setCollegeWorkshopForm(p => ({ ...p, workshop_title: '', topic: '', trainer_name: '', capacity: '', venue: '', notes: '', status: 'Planned' }))
+    notice('College workshop schedule created.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function addWorkshopRegistration(e) {
+    e.preventDefault()
+    if (!workshopRegistrationForm.workshop_id) return notice('Workshop select cheyyandi.', true)
+    if (!workshopRegistrationForm.student_name.trim() || !workshopRegistrationForm.mobile.trim()) return notice('Student name and mobile enter cheyyandi.', true)
+    const { error } = await supabase.from('apx_workshop_registrations').insert({
+      ...workshopRegistrationForm,
+      student_name: workshopRegistrationForm.student_name.trim(),
+      mobile: workshopRegistrationForm.mobile.trim(),
+      email: workshopRegistrationForm.email || null,
+      department: workshopRegistrationForm.department || null,
+      year_of_study: workshopRegistrationForm.year_of_study || null,
+      amount_paid: Number(workshopRegistrationForm.amount_paid || 0),
+      notes: workshopRegistrationForm.notes || null,
+      created_by: session.user.id
+    })
+    if (error) return notice(error.code === '23505' ? 'This mobile number is already registered for this workshop.' : error.message, true)
+    setWorkshopRegistrationForm(p => ({ ...p, student_name: '', mobile: '', email: '', department: '', year_of_study: '', notes: '', amount_paid: '0', certificate_issued: false }))
+    notice('Workshop participant registered.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function updateCollegeStatus(id, status) {
+    const { error } = await supabase.from('apx_colleges').update({ status, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+    await loadAdmin({ silent: true })
+  }
+
+  async function updateCollegeWorkshopStatus(id, status) {
+    const { error } = await supabase.from('apx_college_workshops').update({ status, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+    await loadAdmin({ silent: true })
+  }
+
+  async function updateWorkshopRegistration(id, updates) {
+    const { error } = await supabase.from('apx_workshop_registrations').update({ ...updates, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+    await loadAdmin({ silent: true })
+  }
+
+  function exportWorkshopReport() {
+    const rows = workshopRegistrations.map(item => {
+      const workshop = collegeWorkshops.find(w => w.id === item.workshop_id) || {}
+      const college = colleges.find(c => c.id === workshop.college_id) || {}
+      return [college.college_name, workshop.workshop_title, workshop.event_date, item.student_name, item.mobile, item.email, item.department, item.year_of_study, item.registration_status, item.attendance_status, item.payment_status, item.amount_paid, item.certificate_issued ? 'Yes' : 'No']
+    })
+    const headers = ['College','Workshop','Date','Student','Mobile','Email','Department','Year','Registration','Attendance','Payment','Amount Paid','Certificate Issued']
+    const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"'
+    const csv = [headers, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n')
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'APX-College-Workshops-Report.csv'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  }
+
+  async function deleteCollegeWorkshop(id, title) {
+    const participantCount = workshopRegistrations.filter(item => item.workshop_id === id).length
+    if (participantCount) return notice('Delete participants first, then delete this workshop.', true)
+    await moveToRecycleBin('apx_college_workshops', id, `Workshop: ${title}`)
   }
 
   async function deleteEnquiry(id, name) {
@@ -2033,6 +2163,133 @@ function App() {
             </table>
           </div>
         </div>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 College Workshops Management ({colleges.length} Colleges · {collegeWorkshops.length} Programs · {workshopRegistrations.length} Students) — Click to Open</summary>
+          <p className="apx-muted">College partnerships, workshop schedules, participant registrations, attendance, payments and certificates. Admin-only records.</p>
+          <div className="apx-grid">
+            {[
+              ['Colleges', colleges.length],
+              ['Workshops / Events', collegeWorkshops.length],
+              ['Registered Students', workshopRegistrations.length],
+              ['Present Students', workshopRegistrations.filter(item => item.attendance_status === 'Present').length]
+            ].map(([label, value]) => <div className="apx-card" key={label}><b>{label}</b><h2>{value}</h2></div>)}
+          </div>
+          <h3>Add College / Institution</h3>
+          <form onSubmit={addCollege}>
+            <div className="apx-grid">
+              <Field label="College / Institution Name" value={collegeForm.college_name} onChange={v => setCollegeForm(p => ({ ...p, college_name: v }))} required />
+              <label className="apx-label">Institution Type
+                <select className="apx-input" value={collegeForm.college_type} onChange={e => setCollegeForm(p => ({ ...p, college_type: e.target.value }))}>
+                  {['Engineering','Degree','MBA / Management','Polytechnic','Junior College','University','Other'].map(v => <option key={v}>{v}</option>)}
+                </select>
+              </label>
+              <Field label="City" value={collegeForm.city} onChange={v => setCollegeForm(p => ({ ...p, city: v }))} />
+              <Field label="State" value={collegeForm.state} onChange={v => setCollegeForm(p => ({ ...p, state: v }))} />
+              <Field label="Contact Person" value={collegeForm.contact_person} onChange={v => setCollegeForm(p => ({ ...p, contact_person: v }))} />
+              <Field label="Contact Mobile" value={collegeForm.contact_mobile} onChange={v => setCollegeForm(p => ({ ...p, contact_mobile: v }))} />
+              <Field label="Official Email" type="email" value={collegeForm.contact_email} onChange={v => setCollegeForm(p => ({ ...p, contact_email: v }))} />
+              <Field label="Notes" value={collegeForm.notes} onChange={v => setCollegeForm(p => ({ ...p, notes: v }))} />
+            </div>
+            <button className="apx-btn" type="submit">Add College</button>
+          </form>
+          <h3 style={{ marginTop: 24 }}>College Directory</h3>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>College</th><th>Type</th><th>City</th><th>Contact</th><th>Mobile</th><th>Status</th></tr></thead>
+            <tbody>{colleges.map(item => <tr key={item.id}>
+              <td>{item.college_name}</td><td>{item.college_type}</td><td>{item.city || '—'}</td><td>{item.contact_person || '—'}</td><td>{item.contact_mobile || '—'}</td>
+              <td><select className="apx-input" style={{ minWidth: 130, margin: 0 }} value={item.status} onChange={e => updateCollegeStatus(item.id, e.target.value)}>{['Prospect','Contacted','Partner','Inactive'].map(v => <option key={v}>{v}</option>)}</select></td>
+            </tr>)}</tbody>
+          </table></div>
+          <h3 style={{ marginTop: 28 }}>Schedule a Workshop / College Event</h3>
+          <form onSubmit={addCollegeWorkshop}>
+            <div className="apx-grid">
+              <label className="apx-label">Select College
+                <select className="apx-input" value={collegeWorkshopForm.college_id} onChange={e => setCollegeWorkshopForm(p => ({ ...p, college_id: e.target.value }))} required>
+                  <option value="">Choose college</option>{colleges.map(item => <option key={item.id} value={item.id}>{item.college_name}</option>)}
+                </select>
+              </label>
+              <Field label="Workshop / Event Title" value={collegeWorkshopForm.workshop_title} onChange={v => setCollegeWorkshopForm(p => ({ ...p, workshop_title: v }))} required />
+              <label className="apx-label">Program Type
+                <select className="apx-input" value={collegeWorkshopForm.program_type} onChange={e => setCollegeWorkshopForm(p => ({ ...p, program_type: e.target.value }))}>{['Workshop','Seminar','Guest Lecture','Bootcamp','Internship Orientation'].map(v => <option key={v}>{v}</option>)}</select>
+              </label>
+              <Field label="Topic / Technology" value={collegeWorkshopForm.topic} onChange={v => setCollegeWorkshopForm(p => ({ ...p, topic: v }))} />
+              <Field label="Event Date" type="date" value={collegeWorkshopForm.event_date} onChange={v => setCollegeWorkshopForm(p => ({ ...p, event_date: v }))} required />
+              <Field label="Start Time" type="time" value={collegeWorkshopForm.start_time} onChange={v => setCollegeWorkshopForm(p => ({ ...p, start_time: v }))} />
+              <Field label="End Time" type="time" value={collegeWorkshopForm.end_time} onChange={v => setCollegeWorkshopForm(p => ({ ...p, end_time: v }))} />
+              <label className="apx-label">Mode
+                <select className="apx-input" value={collegeWorkshopForm.mode} onChange={e => setCollegeWorkshopForm(p => ({ ...p, mode: e.target.value }))}>{['On Campus','Online','Hybrid'].map(v => <option key={v}>{v}</option>)}</select>
+              </label>
+              <Field label="Venue / Meeting Link" value={collegeWorkshopForm.venue} onChange={v => setCollegeWorkshopForm(p => ({ ...p, venue: v }))} />
+              <Field label="Trainer / Speaker" value={collegeWorkshopForm.trainer_name} onChange={v => setCollegeWorkshopForm(p => ({ ...p, trainer_name: v }))} />
+              <Field label="Student Capacity" type="number" value={collegeWorkshopForm.capacity} onChange={v => setCollegeWorkshopForm(p => ({ ...p, capacity: v }))} />
+              <Field label="Fee per Student (₹)" type="number" value={collegeWorkshopForm.fee_per_student} onChange={v => setCollegeWorkshopForm(p => ({ ...p, fee_per_student: v }))} />
+              <Field label="Notes" value={collegeWorkshopForm.notes} onChange={v => setCollegeWorkshopForm(p => ({ ...p, notes: v }))} />
+            </div>
+            <button className="apx-btn" type="submit" disabled={!colleges.length}>Create Workshop Schedule</button>
+            {!colleges.length && <p className="apx-muted">Add a college first to create its workshop schedule.</p>}
+          </form>
+          <h3 style={{ marginTop: 24 }}>Workshop Calendar / Event List</h3>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>College</th><th>Program</th><th>Date</th><th>Mode</th><th>Trainer</th><th>Participants</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>{collegeWorkshops.map(item => {
+              const college = colleges.find(c => c.id === item.college_id) || {}
+              const participants = workshopRegistrations.filter(r => r.workshop_id === item.id).length
+              return <tr key={item.id}>
+                <td>{college.college_name || 'College'}</td><td><b>{item.workshop_title}</b><div className="apx-muted">{item.program_type}{item.topic ? ' · ' + item.topic : ''}</div></td>
+                <td>{item.event_date}{item.start_time ? ' · ' + item.start_time.slice(0,5) : ''}</td><td>{item.mode}</td><td>{item.trainer_name || '—'}</td><td>{participants}{item.capacity ? ' / ' + item.capacity : ''}</td>
+                <td><select className="apx-input" style={{ minWidth: 125, margin: 0 }} value={item.status} onChange={e => updateCollegeWorkshopStatus(item.id, e.target.value)}>{['Planned','Confirmed','Completed','Cancelled'].map(v => <option key={v}>{v}</option>)}</select></td>
+                <td><button className="apx-btn2" type="button" onClick={() => deleteCollegeWorkshop(item.id, item.workshop_title)}>Delete</button></td>
+              </tr>
+            })}</tbody>
+          </table></div>
+          <h3 style={{ marginTop: 28 }}>Register Workshop Participants</h3>
+          <form onSubmit={addWorkshopRegistration}>
+            <div className="apx-grid">
+              <label className="apx-label">Workshop
+                <select className="apx-input" value={workshopRegistrationForm.workshop_id} onChange={e => setWorkshopRegistrationForm(p => ({ ...p, workshop_id: e.target.value }))} required>
+                  <option value="">Choose workshop</option>{collegeWorkshops.filter(item => item.status !== 'Cancelled').map(item => {
+                    const college = colleges.find(c => c.id === item.college_id) || {}
+                    return <option key={item.id} value={item.id}>{college.college_name || 'College'} — {item.workshop_title} ({item.event_date})</option>
+                  })}
+                </select>
+              </label>
+              <Field label="Student Full Name" value={workshopRegistrationForm.student_name} onChange={v => setWorkshopRegistrationForm(p => ({ ...p, student_name: v }))} required />
+              <Field label="Mobile Number" value={workshopRegistrationForm.mobile} onChange={v => setWorkshopRegistrationForm(p => ({ ...p, mobile: v }))} required />
+              <Field label="Email (optional)" type="email" value={workshopRegistrationForm.email} onChange={v => setWorkshopRegistrationForm(p => ({ ...p, email: v }))} />
+              <Field label="Department / Branch" value={workshopRegistrationForm.department} onChange={v => setWorkshopRegistrationForm(p => ({ ...p, department: v }))} />
+              <Field label="Year of Study" value={workshopRegistrationForm.year_of_study} onChange={v => setWorkshopRegistrationForm(p => ({ ...p, year_of_study: v }))} placeholder="e.g. 2nd Year" />
+              <label className="apx-label">Registration Status
+                <select className="apx-input" value={workshopRegistrationForm.registration_status} onChange={e => setWorkshopRegistrationForm(p => ({ ...p, registration_status: e.target.value }))}>{['Registered','Confirmed','Cancelled'].map(v => <option key={v}>{v}</option>)}</select>
+              </label>
+              <label className="apx-label">Payment Status
+                <select className="apx-input" value={workshopRegistrationForm.payment_status} onChange={e => setWorkshopRegistrationForm(p => ({ ...p, payment_status: e.target.value }))}>{['Not Applicable','Pending','Partial','Paid'].map(v => <option key={v}>{v}</option>)}</select>
+              </label>
+              <Field label="Amount Paid (₹)" type="number" value={workshopRegistrationForm.amount_paid} onChange={v => setWorkshopRegistrationForm(p => ({ ...p, amount_paid: v }))} />
+              <Field label="Notes" value={workshopRegistrationForm.notes} onChange={v => setWorkshopRegistrationForm(p => ({ ...p, notes: v }))} />
+            </div>
+            <button className="apx-btn" type="submit" disabled={!collegeWorkshops.length}>Register Student</button>
+          </form>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginTop: 24 }}>
+            <h3 style={{ margin: 0 }}>Student Attendance & Registration Records</h3>
+            <button className="apx-btn2" type="button" onClick={exportWorkshopReport}>Export Workshop Report (CSV)</button>
+          </div>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>Student</th><th>Mobile</th><th>College / Workshop</th><th>Registration</th><th>Attendance</th><th>Payment</th><th>Certificate</th><th>Action</th></tr></thead>
+            <tbody>{workshopRegistrations.map(item => {
+              const workshop = collegeWorkshops.find(w => w.id === item.workshop_id) || {}
+              const college = colleges.find(c => c.id === workshop.college_id) || {}
+              return <tr key={item.id}>
+                <td>{item.student_name}<div className="apx-muted">{item.department || ''}{item.year_of_study ? ' · ' + item.year_of_study : ''}</div></td><td>{item.mobile}</td>
+                <td>{college.college_name || 'College'}<div className="apx-muted">{workshop.workshop_title || 'Workshop'}</div></td>
+                <td><select className="apx-input" style={{ minWidth: 120, margin: 0 }} value={item.registration_status} onChange={e => updateWorkshopRegistration(item.id, { registration_status: e.target.value })}>{['Registered','Confirmed','Cancelled'].map(v => <option key={v}>{v}</option>)}</select></td>
+                <td><select className="apx-input" style={{ minWidth: 110, margin: 0 }} value={item.attendance_status} onChange={e => updateWorkshopRegistration(item.id, { attendance_status: e.target.value })}>{['Pending','Present','Absent'].map(v => <option key={v}>{v}</option>)}</select></td>
+                <td><select className="apx-input" style={{ minWidth: 125, margin: 0 }} value={item.payment_status} onChange={e => updateWorkshopRegistration(item.id, { payment_status: e.target.value })}>{['Not Applicable','Pending','Partial','Paid'].map(v => <option key={v}>{v}</option>)}</select><div className="apx-muted">₹{Number(item.amount_paid || 0).toLocaleString('en-IN')}</div></td>
+                <td><input type="checkbox" checked={Boolean(item.certificate_issued)} onChange={e => updateWorkshopRegistration(item.id, { certificate_issued: e.target.checked })} aria-label={`Certificate issued to ${item.student_name}`} /></td>
+                <td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_workshop_registrations', item.id, `Workshop participant: ${item.student_name}`)}>Delete</button></td>
+              </tr>
+            })}</tbody>
+          </table></div>
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💰 APX WORKS — Finance Dashboard · Click to Open</summary>
           <p className="apx-muted">Student fee collection, outstanding balances, monthly revenue and business expenses. Re-enter the finance password after every page refresh.</p>
