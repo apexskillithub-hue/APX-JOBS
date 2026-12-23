@@ -583,31 +583,103 @@ function App() {
   }, [session])
 
   async function identifyUser(user) {
-    const isAdminEmail = user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-    if (!isAdminEmail) {
-      await supabase.auth.signOut()
-      setSession(null)
-      setRole('')
-      setPage('home')
-      notice('APX JOBS lo Admin account maatrame login avvagaladu. Enquiry form use cheyyandi.', true)
+    if (user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      const { data, error } = await supabase.from('app_admins')
+        .select('user_id').eq('user_id', user.id).maybeSingle()
+      if (error || !data) {
+        await supabase.auth.signOut()
+        setSession(null)
+        setRole('')
+        setPage('home')
+        notice('Mee account ki Admin access ledu. APX WORKS administrator ni contact cheyyandi.', true)
+        return
+      }
+      setRole('admin')
+      setPage('admin')
+      await loadAdmin()
       return
     }
 
-    const { data, error } = await supabase.from('app_admins')
-      .select('user_id').eq('user_id', user.id).maybeSingle()
-
-    if (error || !data) {
-      await supabase.auth.signOut()
-      setSession(null)
-      setRole('')
-      setPage('home')
-      notice('Mee account ki Admin access ledu. APX WORKS administrator ni contact cheyyandi.', true)
+    const [candidateResult, companyResult, recruiterResult] = await Promise.all([
+      supabase.from('candidate_profiles').select('*').eq('user_id', user.id).maybeSingle(),
+      supabase.from('company_profiles').select('*').eq('user_id', user.id).maybeSingle(),
+      supabase.from('recruiter_profiles').select('*').eq('user_id', user.id).maybeSingle()
+    ])
+    if (candidateResult.error || companyResult.error || recruiterResult.error) {
+      notice('Account details load avvaledu. Please try login again.', true)
       return
     }
 
-    setRole('admin')
-    setPage('admin')
-    loadAdmin()
+    if (recruiterResult.data?.is_active) {
+      setRole('recruiter')
+      setPage('recruiter')
+      await loadRecruiter(recruiterResult.data)
+      return
+    }
+    if (candidateResult.data) {
+      setCandidate({
+        full_name: candidateResult.data.full_name || '',
+        mobile: candidateResult.data.mobile || '',
+        email: candidateResult.data.email || user.email || '',
+        qualification: candidateResult.data.qualification || '',
+        skills: candidateResult.data.skills || '',
+        preferred_location: candidateResult.data.preferred_location || '',
+        resume_url: candidateResult.data.resume_url || ''
+      })
+      setRole('candidate')
+      setPage('candidate')
+      await loadCandidate(user.id)
+      return
+    }
+    if (companyResult.data) {
+      setCompany({
+        company_name: companyResult.data.company_name || '',
+        contact_person: companyResult.data.contact_person || '',
+        official_email: companyResult.data.official_email || user.email || '',
+        mobile: companyResult.data.mobile || '',
+        location: companyResult.data.location || ''
+      })
+      setRole('company')
+      setPage('company')
+      await loadCompany(user.id)
+      return
+    }
+
+    const metadata = user.user_metadata || {}
+    if (metadata.role === 'candidate') {
+      const { error } = await supabase.from('candidate_profiles').upsert({
+        user_id: user.id,
+        full_name: metadata.full_name || user.email || 'Candidate',
+        mobile: metadata.mobile || '',
+        email: user.email
+      })
+      if (!error) {
+        setRole('candidate')
+        setPage('candidate')
+        await loadCandidate(user.id)
+        return
+      }
+    } else if (metadata.role === 'company') {
+      const { error } = await supabase.from('company_profiles').upsert({
+        user_id: user.id,
+        company_name: metadata.company_name || metadata.full_name || 'Company',
+        contact_person: metadata.full_name || '',
+        official_email: user.email,
+        mobile: metadata.mobile || ''
+      })
+      if (!error) {
+        setRole('company')
+        setPage('company')
+        await loadCompany(user.id)
+        return
+      }
+    }
+
+    await supabase.auth.signOut()
+    setSession(null)
+    setRole('')
+    setPage('home')
+    notice('Candidate or Company profile dorakaledu. Please register again or contact APX WORKS.', true)
   }
 
   async function register(e) {
@@ -616,7 +688,7 @@ function App() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { role: authRole, full_name: name } }
+      options: { data: { role: authRole, full_name: name, mobile, company_name: companyName } }
     })
 
     if (error) return notice(error.message, true)
@@ -1019,7 +1091,6 @@ function App() {
         </div>
         <div>
           <button onClick={() => setPage('home')}>Home</button>
-          <button onClick={() => setPage('services')}>Our Services</button>
           <button onClick={() => setPage('jobs')}>Find Jobs</button>
           <button onClick={() => setPage('services')}>Our Services</button>
           <button onClick={() => setPage('courses')}>Courses</button>
@@ -1141,14 +1212,35 @@ function App() {
   function AuthPage() {
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>APX JOBS Admin Login</h2>
-        <p className="apx-muted">Authorized APX WORKS administrators only.</p>
+        <h2>APX JOBS {authMode === 'register' ? 'Create Account' : 'Login'}</h2>
+        <p className="apx-muted">Candidates and company partners can access their own dashboards.</p>
         {Notice()}
-        <form onSubmit={login}>
-          <Field label="Admin Email" value={email} onChange={setEmail} type="email" required />
-          <Field label="Password" value={password} onChange={setPassword} type="password" required />
-          <button className="apx-btn">Admin Login</button>
-        </form>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+          <button type="button" className="apx-btn2" onClick={() => setAuthMode('login')}>Login</button>
+          <button type="button" className="apx-btn2" onClick={() => setAuthMode('register')}>Create Account</button>
+        </div>
+        {authMode === 'register' ? (
+          <form onSubmit={register}>
+            <label className="apx-label">Account Type
+              <select className="apx-input" value={authRole} onChange={e => setAuthRole(e.target.value)}>
+                <option value="candidate">Candidate</option>
+                <option value="company">Company</option>
+              </select>
+            </label>
+            <Field label="Full Name / Contact Person" value={name} onChange={setName} required />
+            {authRole === 'company' && <Field label="Company Name" value={companyName} onChange={setCompanyName} required />}
+            <Field label="Mobile Number" value={mobile} onChange={setMobile} required />
+            <Field label="Email" value={email} onChange={setEmail} type="email" required />
+            <Field label="Password" value={password} onChange={setPassword} type="password" required />
+            <button className="apx-btn">Create Account</button>
+          </form>
+        ) : (
+          <form onSubmit={login}>
+            <Field label="Email" value={email} onChange={setEmail} type="email" required />
+            <Field label="Password" value={password} onChange={setPassword} type="password" required />
+            <button className="apx-btn">Login</button>
+          </form>
+        )}
       </div>
     )
   }
