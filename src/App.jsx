@@ -897,7 +897,7 @@ function App() {
   async function staffSetup(e) {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
-    if (normalizedEmail !== 'apx.hr@gmail.com') return notice('Ee staff account kosam approved email maatrame use cheyyali.', true)
+    if (normalizedEmail !== 'apx.hr@outlook.com') return notice('Ee staff account kosam approved email maatrame use cheyyali.', true)
     if (password.length < 8) return notice('Password minimum 8 characters undali.', true)
     const { data, error } = await supabase.auth.signUp({ email: normalizedEmail, password })
     if (error) return notice(error.message, true)
@@ -1691,7 +1691,7 @@ function App() {
             <button onClick={() => { setPage('auth'); setAuthMode('login'); setEmail(''); setPassword('') }}>
               Company Portal
             </button>
-            <button onClick={() => { setPage('auth'); setAuthMode('staff-login'); setEmail('apx.hr@gmail.com'); setPassword('') }}>
+            <button onClick={() => { setPage('auth'); setAuthMode('staff-login'); setEmail('apx.hr@outlook.com'); setPassword('') }}>
               Employees Login
             </button>
           </>}
@@ -1817,7 +1817,7 @@ function App() {
           <Field label="Password" value={password} onChange={setPassword} type="password" required />
           <button className="apx-btn">{isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
         </form>
-        <button type="button" className="apx-btn2" onClick={() => { setAuthMode(isStaffSetup ? 'staff-login' : isStaffLogin ? 'staff-setup' : 'staff-setup'); setEmail('apx.hr@gmail.com'); setPassword('') }}>{isStaffSetup ? 'Back to Employees Login' : isStaffLogin ? 'First-time Employee Account Setup' : 'First-time Staff Account Setup'}</button>
+        <button type="button" className="apx-btn2" onClick={() => { setAuthMode(isStaffSetup ? 'staff-login' : isStaffLogin ? 'staff-setup' : 'staff-setup'); setEmail('apx.hr@outlook.com'); setPassword('') }}>{isStaffSetup ? 'Back to Employees Login' : isStaffLogin ? 'First-time Employee Account Setup' : 'First-time Staff Account Setup'}</button>
         {isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal Login</button>}
       </div>
     )
