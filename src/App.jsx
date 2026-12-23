@@ -260,7 +260,24 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app[data-festival="onam"]{--fest-primary:#267044;--fest-secondary:#b77b22;--fest-accent:#e0c46c;--fest-bg:#f7fbf1}
 .apx-app[data-festival="dussehra"]{--fest-primary:#8e321f;--fest-secondary:#d17b18;--fest-accent:#e8c35d;--fest-bg:#fff7ee}
 .apx-app[data-festival="diwali"]{--fest-primary:#51216f;--fest-secondary:#b52639;--fest-accent:#edbd43;--fest-bg:#fff8f0}
-.apx-app[data-festival="christmas"]{--fest-primary:#0b5b3b;--fest-secondary:#9d1725;--fest-accent:#d8ad4b;--fest-bg:#f7faf8}
+.apx-app[data-festival="christmas"]{--fest-primary:#f0c49e;--fest-secondary:#a94d39;--fest-accent:#e4c18a;--fest-bg:#092d2a;--fest-ink:#f8ead8;--fest-card:#123b35}
+.apx-app[data-festival="christmas"] .apx-nav{background:rgba(7,38,35,.96)!important;border-bottom:2px solid #c08a59!important}
+.apx-app[data-festival="christmas"] .apx-nav button{background:#f5dfc2!important;color:#8d3f31!important;border-color:#d6a66f!important}
+.apx-app[data-festival="christmas"] .apx-main{background:#092d2a!important}
+.apx-app[data-festival="christmas"] .apx-section h2{color:#f0c49e!important}
+.apx-app[data-festival="christmas"] .apx-card{color:#f8ead8!important;background:linear-gradient(145deg,#16443c,#0e332f)!important;border:1px solid rgba(228,193,138,.38)!important;border-top:2px solid #c18a59!important;box-shadow:0 12px 28px rgba(0,0,0,.2)!important}
+.apx-app[data-festival="christmas"] .apx-card p,.apx-app[data-festival="christmas"] .apx-muted{color:#e2d7c6!important}
+.apx-app[data-festival="christmas"] .apx-hero{min-height:570px;background-color:#092d2a!important;background-image:linear-gradient(180deg,rgba(7,39,35,.18) 0%,rgba(7,39,35,.04) 45%,rgba(7,39,35,.02) 100%),url('/christmas-village.svg')!important;background-size:cover!important;background-position:center bottom!important;border:1px solid rgba(228,193,138,.55)!important;box-shadow:0 18px 45px rgba(0,0,0,.3)!important}
+.apx-app[data-festival="christmas"] .apx-hero h1{color:#f5cba9!important;text-shadow:0 3px 18px rgba(0,0,0,.55)!important}
+.apx-app[data-festival="christmas"] .apx-hero p{color:#fff1df!important;text-shadow:0 2px 9px rgba(0,0,0,.7)!important}
+.apx-app[data-festival="christmas"] .apx-hero-tag{color:#ffd6b2!important}
+.apx-app[data-festival="christmas"] .apx-weather{background:rgba(8,47,42,.8)!important;color:#ffe6c9!important;border:1px solid #d8ad78!important}
+.apx-app[data-festival="christmas"] .apx-festival-banner{background:linear-gradient(90deg,#092d2a,#16483e,#092d2a)!important;color:#f7d4b4!important;border-color:#d8ad78!important}
+.apx-app[data-festival="christmas"] .apx-footer{background:linear-gradient(100deg,#082723,#17463d)!important;color:#f8ead8!important;border-color:#c18a59!important}
+.apx-app[data-festival="christmas"] .apx-footer b{color:#f5d4b5!important;-webkit-text-fill-color:#f5d4b5!important}
+.apx-app[data-festival="christmas"] .apx-btn,.apx-app[data-festival="christmas"] .apx-btn2{background:#a94d39!important;border-color:#e4c18a!important;color:#fff7eb!important}
+.apx-app[data-festival="christmas"] .apx-btn:hover,.apx-app[data-festival="christmas"] .apx-btn2:hover{background:#d18a59!important}
+@media(max-width:650px){.apx-app[data-festival="christmas"] .apx-hero{min-height:510px;background-size:auto 100%!important;background-position:center bottom!important;padding:38px 17px 190px!important}.apx-app[data-festival="christmas"] .apx-hero h1{font-size:32px}}
 .apx-app[data-festival="gandhi"]{--fest-primary:#42634e;--fest-secondary:#8d8d8d;--fest-accent:#d2b66b;--fest-bg:#f7f8f4}
 .apx-app[data-theme="dark"]{--fest-bg:#0b1220;--fest-ink:#e8eef8;--fest-card:#121e30}
 .apx-app[data-theme="dark"] .apx-card{color:#e8eef8!important}
