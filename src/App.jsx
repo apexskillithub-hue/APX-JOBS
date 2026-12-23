@@ -298,7 +298,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app .apx-btn:hover,.apx-app .apx-btn2:hover{background:var(--fest-primary)!important}
 .apx-app .apx-pill{background:color-mix(in srgb,var(--fest-primary) 10%,white)!important;color:var(--fest-primary)!important;border:1px solid var(--fest-accent)!important}
 .apx-app .apx-success-placement{color:#000000!important;-webkit-text-fill-color:#000000!important}
-.apx-app .apx-footer{background:linear-gradient(110deg,var(--fest-primary),var(--fest-secondary))!important;color:#fff!important;border-top:3px solid var(--fest-accent)!important}
+.apx-app .apx-footer{background:linear-gradient(110deg,#4b1020,#861f36)!important;color:#fff!important;border-top:3px solid var(--fest-accent)!important}
 .apx-app .apx-footer-brands{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:22px;font-weight:900;letter-spacing:.4px}
 .apx-app .apx-footer-works{color:#d9f5df!important;-webkit-text-fill-color:#d9f5df!important}
 .apx-app .apx-footer-jobs{color:#bfe3ff!important;-webkit-text-fill-color:#bfe3ff!important}
