@@ -347,7 +347,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app[data-festival="christmas"] .apx-footer b{color:#f5d4b5!important;-webkit-text-fill-color:#f5d4b5!important}
 .apx-app[data-festival="christmas"] .apx-btn,.apx-app[data-festival="christmas"] .apx-btn2{background:#a94d39!important;border-color:#e4c18a!important;color:#fff7eb!important}
 .apx-app[data-festival="christmas"] .apx-btn:hover,.apx-app[data-festival="christmas"] .apx-btn2:hover{background:#d18a59!important}
-.apx-app[data-festival="christmas"] .apx-hero{min-height:0;padding:44px 30px 0!important;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#103d36,#092d2a)!important;overflow:hidden}
+.apx-app[data-festival="christmas"] .apx-hero{min-height:0;padding:44px 30px 0!important;display:flex;flex-direction:column;align-items:center;background-color:#092d2a!important;background-image:linear-gradient(180deg,rgba(7,49,43,.82) 0%,rgba(7,49,43,.70) 48%,rgba(7,49,43,.34) 100%),url('/christmas-village.svg')!important;background-size:cover!important;background-position:center center!important;overflow:hidden}
 .apx-app[data-festival="christmas"] .apx-hero:before,.apx-app[data-festival="christmas"] .apx-hero:after{display:none!important}
 .apx-app[data-festival="christmas"] .apx-weather{display:none!important}
 .apx-app[data-festival="christmas"] .apx-hero-tag{font-size:13px;letter-spacing:1.2px;margin:4px auto 10px!important}
@@ -377,13 +377,10 @@ html,body,#root{min-height:100%;background:#f7faf8}
  .apx-app[data-festival="christmas"] .apx-hero>p:not(.apx-hero-tag){font-size:15px;line-height:1.55}
  .apx-app[data-festival="christmas"] .apx-hero-actions{width:100%;gap:8px}
  .apx-app[data-festival="christmas"] .apx-hero-actions .apx-btn{min-width:0;flex:1;padding:11px 12px;font-size:14px}
- .apx-christmas-scene{width:calc(100% + 34px);height:260px;margin-left:-17px}
  .apx-newyear-countdown{margin:10px auto 14px;padding:10px 12px}
  .apx-countdown-units{gap:6px}
  .apx-countdown-unit{padding:6px 2px}
  .apx-countdown-unit span{font-size:10px}
- .apx-christmas-scene{width:calc(100% + 34px);height:190px;margin-top:2px}
- .apx-christmas-scene img{object-position:center 70%}
 }
 .apx-app[data-festival="gandhi"]{--fest-primary:#42634e;--fest-secondary:#8d8d8d;--fest-accent:#d2b66b;--fest-bg:#f7f8f4}
 .apx-app[data-theme="dark"]{--fest-bg:#0b1220;--fest-ink:#e8eef8;--fest-card:#121e30}
@@ -1655,7 +1652,6 @@ function App() {
               <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Send Enquiry</button>
               <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
             </div>
-            {festivalTheme.key === 'christmas' && <div className="apx-christmas-scene" aria-hidden="true"><img src="/christmas-village.svg" alt="" /></div>}
           </section>
 
           <section className="apx-section">
