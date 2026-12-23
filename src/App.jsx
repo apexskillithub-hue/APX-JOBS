@@ -1081,26 +1081,12 @@ function App() {
   }
 
   async function applyJob(jobId) {
-    if (!session) {
-      setPage('auth')
-      setAuthMode('login')
-      return notice('Job apply cheyyadaniki candidate login avvandi.')
-    }
-    if (role !== 'candidate') return notice('Candidate account tho login avvali.', true)
-
-    const { data: existingApplication, error: lookupError } = await supabase.from('job_applications')
-      .select('id').eq('job_id', jobId).eq('candidate_user_id', session.user.id).maybeSingle()
-    if (lookupError) return notice(lookupError.message, true)
-    if (existingApplication) return notice('You have already applied for this job.', true)
-
-    const { error } = await supabase.from('job_applications').insert({
-      job_id: jobId,
-      candidate_user_id: session.user.id
+    const selectedJob = jobs.find(j => j.id === jobId)
+    setEnquiryForm({
+      ...enquiryForm,
+      program_name: selectedJob ? `Job Interest: ${selectedJob.title}` : 'Job Enquiry'
     })
-    if (error) return notice(error.message, true)
-
-    notice('Job application submitted.')
-    loadCandidate(session.user.id)
+    setPage('enquiry')
   }
 
   async function saveJob(jobId) {
@@ -1283,7 +1269,7 @@ function App() {
             <button onClick={logout}>Logout</button>
           </> : (
             <button onClick={() => { setPage('auth'); setAuthMode('login') }}>
-              Login
+              Admin Login
             </button>
           )}
         </div>
@@ -1397,35 +1383,14 @@ function App() {
   function AuthPage() {
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>APX JOBS {authMode === 'register' ? 'Create Account' : 'Login'}</h2>
-        <p className="apx-muted">Candidates and company partners can access their own dashboards.</p>
+        <h2>APX WORKS Admin Login</h2>
+        <p className="apx-muted">For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.</p>
         {Notice()}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-          <button type="button" className="apx-btn2" onClick={() => setAuthMode('login')}>Login</button>
-          <button type="button" className="apx-btn2" onClick={() => setAuthMode('register')}>Create Account</button>
-        </div>
-        {authMode === 'register' ? (
-          <form onSubmit={register}>
-            <label className="apx-label">Account Type
-              <select className="apx-input" value={authRole} onChange={e => setAuthRole(e.target.value)}>
-                <option value="candidate">Candidate</option>
-                <option value="company">Company</option>
-              </select>
-            </label>
-            <Field label="Full Name / Contact Person" value={name} onChange={setName} required />
-            {authRole === 'company' && <Field label="Company Name" value={companyName} onChange={setCompanyName} required />}
-            <Field label="Mobile Number" value={mobile} onChange={setMobile} required />
-            <Field label="Email" value={email} onChange={setEmail} type="email" required />
-            <Field label="Password" value={password} onChange={setPassword} type="password" required />
-            <button className="apx-btn">Create Account</button>
-          </form>
-        ) : (
-          <form onSubmit={login}>
-            <Field label="Email" value={email} onChange={setEmail} type="email" required />
-            <Field label="Password" value={password} onChange={setPassword} type="password" required />
-            <button className="apx-btn">Login</button>
-          </form>
-        )}
+        <form onSubmit={login}>
+          <Field label="Admin Email" value={email} onChange={setEmail} type="email" required />
+          <Field label="Password" value={password} onChange={setPassword} type="password" required />
+          <button className="apx-btn">Admin Login</button>
+        </form>
       </div>
     )
   }
