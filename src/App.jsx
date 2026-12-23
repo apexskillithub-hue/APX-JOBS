@@ -537,10 +537,16 @@ function App() {
   const [trainingStudents, setTrainingStudents] = useState([])
   const [trainingPayments, setTrainingPayments] = useState([])
   const [trainingAttendance, setTrainingAttendance] = useState([])
+  const [financeExpenses, setFinanceExpenses] = useState([])
+  const [financeUnlocked, setFinanceUnlocked] = useState(false)
+  const [financePassword, setFinancePassword] = useState('')
+  const [financeNewPassword, setFinanceNewPassword] = useState('')
+  const [financeConfirmPassword, setFinanceConfirmPassword] = useState('')
+  const [financeExpenseForm, setFinanceExpenseForm] = useState({ expense_date: new Date().toISOString().slice(0, 10), category: 'Rent', description: '', amount: '' })
   const [trainingStudentForm, setTrainingStudentForm] = useState({
     full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
     course_fee: '18999', batch_name: '', training_start_date: '',
-    training_end_date: '', status: 'Enrolled', notes: ''
+    training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
   })
   const [trainingPaymentForm, setTrainingPaymentForm] = useState({
     student_id: '', amount: '', payment_date: '', payment_method: 'UPI',
@@ -936,9 +942,10 @@ function App() {
         supabase.from('job_applications').select('*').order('created_at', { ascending: false }),
         supabase.from('training_students').select('*').order('created_at', { ascending: false }),
         supabase.from('training_payments').select('*').order('payment_date', { ascending: false }),
-        supabase.from('training_attendance').select('*').order('attendance_date', { ascending: false })
+        supabase.from('training_attendance').select('*').order('attendance_date', { ascending: false }),
+        supabase.from('apx_finance_expenses').select('*').order('expense_date', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -959,6 +966,7 @@ function App() {
       setTrainingStudents(trainingStudentData.data || [])
       setTrainingPayments(trainingPaymentData.data || [])
       setTrainingAttendance(trainingAttendanceData.data || [])
+      setFinanceExpenses(financeExpenseData.data || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
@@ -978,6 +986,7 @@ function App() {
       training_start_date: trainingStudentForm.training_start_date || null,
       training_end_date: trainingStudentForm.training_end_date || null,
       notes: trainingStudentForm.notes || null,
+      reference_source: trainingStudentForm.reference_source || null,
       created_by: session.user.id
     }
     const { error } = await supabase.from('training_students').insert(payload)
@@ -985,7 +994,7 @@ function App() {
     setTrainingStudentForm({
       full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
       course_fee: '18999', batch_name: '', training_start_date: '',
-      training_end_date: '', status: 'Enrolled', notes: ''
+      training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
     })
     notice('Training student added successfully.', false, false)
     await loadAdmin({ silent: true })
@@ -1015,6 +1024,53 @@ function App() {
     })
     notice('Training payment recorded successfully.')
     await loadAdmin()
+  }
+
+  async function deleteEnquiry(id, name) {
+    if (!window.confirm(`Delete enquiry from ${name || 'this person'} permanently? This cannot be undone.`)) return
+    const { error } = await supabase.from('course_enquiries').delete().eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Enquiry deleted successfully.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function unlockFinance(e) {
+    e.preventDefault()
+    const { data, error } = await supabase.rpc('verify_apx_finance_password', { p_password: financePassword })
+    if (error) return notice(error.message, true)
+    if (!data) return notice('Finance password incorrect, or not set yet.', true)
+    setFinanceUnlocked(true)
+    setFinancePassword('')
+    notice('Finance Dashboard unlocked.')
+  }
+
+  async function saveFinancePassword(e) {
+    e.preventDefault()
+    if (financeNewPassword.length < 10) return notice('Finance password must be at least 10 characters.', true)
+    if (financeNewPassword !== financeConfirmPassword) return notice('Passwords do not match.', true)
+    const { error } = await supabase.rpc('set_apx_finance_password', { p_password: financeNewPassword })
+    if (error) return notice(error.message, true)
+    setFinanceNewPassword('')
+    setFinanceConfirmPassword('')
+    setFinanceUnlocked(true)
+    notice('Finance password saved successfully.')
+  }
+
+  async function addFinanceExpense(e) {
+    e.preventDefault()
+    const amount = Number(financeExpenseForm.amount)
+    if (!Number.isFinite(amount) || amount <= 0) return notice('Enter a valid expense amount.', true)
+    const { error } = await supabase.from('apx_finance_expenses').insert({
+      expense_date: financeExpenseForm.expense_date,
+      category: financeExpenseForm.category,
+      description: financeExpenseForm.description || null,
+      amount,
+      created_by: session.user.id
+    })
+    if (error) return notice(error.message, true)
+    setFinanceExpenseForm({ expense_date: new Date().toISOString().slice(0, 10), category: 'Rent', description: '', amount: '' })
+    notice('Expense saved.')
+    await loadAdmin({ silent: true })
   }
 
   async function addTrainingAttendance(e) {
@@ -1665,6 +1721,7 @@ function App() {
                   {['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(v => <option key={v}>{v}</option>)}
                 </select>
               </label>
+              <Field label="Reference (who referred this student?)" value={trainingStudentForm.reference_source} onChange={v => setTrainingStudentForm(p => ({ ...p, reference_source: v }))} />
               <Field label="Notes (optional)" value={trainingStudentForm.notes} onChange={v => setTrainingStudentForm(p => ({ ...p, notes: v }))} />
             </div>
             <button className="apx-btn" type="submit">Add Training Student</button>
@@ -1744,6 +1801,106 @@ function App() {
           </div>
         </div>
         <div className="apx-card">
+          <h3>APX WORKS — Finance Dashboard</h3>
+          <p className="apx-muted">Student fee collection, outstanding balances, monthly revenue and business expenses. Re-enter the finance password after every page refresh.</p>
+          {!financeUnlocked ? <>
+            <form onSubmit={unlockFinance}>
+              <Field label="Finance Password" type="password" value={financePassword} onChange={setFinancePassword} required />
+              <button className="apx-btn" type="submit">Unlock Finance Dashboard</button>
+            </form>
+            <details style={{ marginTop: 16 }}>
+              <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Set / Change Finance Password</summary>
+              <p className="apx-muted">Use a unique password with at least 10 characters. This is separate from the admin login password.</p>
+              <form onSubmit={saveFinancePassword}>
+                <Field label="New Finance Password" type="password" value={financeNewPassword} onChange={setFinanceNewPassword} required />
+                <Field label="Confirm Finance Password" type="password" value={financeConfirmPassword} onChange={setFinanceConfirmPassword} required />
+                <button className="apx-btn2" type="submit">Save Finance Password</button>
+              </form>
+            </details>
+          </> : (() => {
+            const totalFees = trainingStudents.reduce((sum, student) => sum + Number(student.course_fee || 0), 0)
+            const totalCollected = trainingPayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0)
+            const totalOutstanding = trainingStudents.reduce((sum, student) => {
+              const paid = trainingPayments.filter(payment => payment.student_id === student.id).reduce((value, payment) => value + Number(payment.amount || 0), 0)
+              return sum + Math.max(0, Number(student.course_fee || 0) - paid)
+            }, 0)
+            const paidStudents = trainingStudents.filter(student => {
+              const paid = trainingPayments.filter(payment => payment.student_id === student.id).reduce((value, payment) => value + Number(payment.amount || 0), 0)
+              return paid >= Number(student.course_fee || 0) && Number(student.course_fee || 0) > 0
+            }).length
+            const pendingStudents = trainingStudents.length - paidStudents
+            const totalExpenses = financeExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0)
+            const money = value => `₹${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+            const months = Array.from({ length: 6 }, (_, index) => {
+              const date = new Date()
+              date.setDate(1)
+              date.setMonth(date.getMonth() - (5 - index))
+              const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+              return {
+                key,
+                label: date.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }),
+                revenue: trainingPayments.filter(payment => String(payment.payment_date || '').slice(0, 7) === key).reduce((sum, payment) => sum + Number(payment.amount || 0), 0),
+                expenses: financeExpenses.filter(expense => String(expense.expense_date || '').slice(0, 7) === key).reduce((sum, expense) => sum + Number(expense.amount || 0), 0)
+              }
+            })
+            const maxMonthly = Math.max(1, ...months.flatMap(month => [month.revenue, month.expenses]))
+            return <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <span className="apx-pill">Finance unlocked</span>
+                <button className="apx-btn2" onClick={() => setFinanceUnlocked(false)}>Lock Finance Dashboard</button>
+              </div>
+              <div className="apx-grid" style={{ marginTop: 16 }}>
+                {[
+                  ['Total Course Fees', money(totalFees)],
+                  ['Total Collected', money(totalCollected)],
+                  ['Outstanding Balance', money(totalOutstanding)],
+                  ['Students Fully Paid', paidStudents],
+                  ['Students With Balance', pendingStudents],
+                  ['Total Expenses', money(totalExpenses)],
+                  ['Net Cash Balance', money(totalCollected - totalExpenses)]
+                ].map(([label, value]) => <div className="apx-card" key={label}><b>{label}</b><h2>{value}</h2></div>)}
+              </div>
+              <h3 style={{ marginTop: 22 }}>Monthly Revenue & Expenses — Last 6 Months</h3>
+              <div className="apx-card">
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 12 }}>
+                  <span><b style={{ color: '#188038' }}>■</b> Revenue</span>
+                  <span><b style={{ color: '#c5221f' }}>■</b> Expenses</span>
+                </div>
+                {months.map(month => <div key={month.key} style={{ marginBottom: 15 }}>
+                  <b>{month.label}</b>
+                  <div className="apx-muted">Revenue: {money(month.revenue)} · Expenses: {money(month.expenses)}</div>
+                  <div style={{ height: 11, background: '#edf0f2', borderRadius: 8, overflow: 'hidden', marginTop: 5 }}>
+                    <div style={{ width: `${month.revenue / maxMonthly * 100}%`, height: '100%', background: '#188038', borderRadius: 8 }} />
+                  </div>
+                  <div style={{ height: 7, background: '#edf0f2', borderRadius: 8, overflow: 'hidden', marginTop: 4 }}>
+                    <div style={{ width: `${month.expenses / maxMonthly * 100}%`, height: '100%', background: '#c5221f', borderRadius: 8 }} />
+                  </div>
+                </div>)}
+              </div>
+              <h3 style={{ marginTop: 22 }}>Record Business Expense</h3>
+              <form onSubmit={addFinanceExpense}>
+                <div className="apx-grid">
+                  <Field label="Expense Date" type="date" value={financeExpenseForm.expense_date} onChange={v => setFinanceExpenseForm(p => ({ ...p, expense_date: v }))} required />
+                  <label className="apx-label">Expense Category
+                    <select className="apx-input" value={financeExpenseForm.category} onChange={e => setFinanceExpenseForm(p => ({ ...p, category: e.target.value }))}>
+                      {['Rent','Salaries','Software / Subscriptions','Marketing','Internet / Utilities','Travel','Training Materials','Other'].map(item => <option key={item}>{item}</option>)}
+                    </select>
+                  </label>
+                  <Field label="Amount (₹)" type="number" value={financeExpenseForm.amount} onChange={v => setFinanceExpenseForm(p => ({ ...p, amount: v }))} required />
+                  <Field label="Description" value={financeExpenseForm.description} onChange={v => setFinanceExpenseForm(p => ({ ...p, description: v }))} />
+                </div>
+                <button className="apx-btn" type="submit">Save Expense</button>
+              </form>
+              <h3 style={{ marginTop: 22 }}>Recent Business Expenses</h3>
+              <div className="apx-tablewrap"><table className="apx-table">
+                <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+                <tbody>{financeExpenses.slice(0, 30).map(expense => <tr key={expense.id}><td>{expense.expense_date}</td><td>{expense.category}</td><td>{expense.description || '—'}</td><td>{money(expense.amount)}</td></tr>)}</tbody>
+              </table></div>
+              <p className="apx-muted">Paid students are those whose recorded payments meet or exceed their course fee. Students with any remaining balance are counted as pending. Monthly figures use payment and expense dates.</p>
+            </>
+          })()}
+        </div>
+        <div className="apx-card">
           <h3>Course, Internship, Workshop & Business Enquiries</h3>
           <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
           <button className="apx-btn2" onClick={loadAdmin} disabled={adminLoading} aria-live="polite">
@@ -1752,12 +1909,12 @@ function App() {
           {adminLoading && <p className="apx-muted" role="status">Latest dashboard data load avuthondi…</p>}
           <div className="apx-tablewrap">
             <table className="apx-table">
-              <thead><tr>{['Name', 'Mobile', 'Email', 'Enquiry', 'Qualification', 'Status', 'Update'].map(x => <th key={x}>{x}</th>)}</tr></thead>
+              <thead><tr>{['Name', 'Mobile', 'Email', 'Enquiry', 'Qualification', 'Status', 'Update / Delete'].map(x => <th key={x}>{x}</th>)}</tr></thead>
               <tbody>
                 {enquiries.map(e => (
                   <tr key={e.id}>
                     <td>{e.full_name}</td><td>{e.mobile}</td><td>{e.email}</td><td>{e.program_name}</td><td>{e.qualification}</td><td>{e.status}</td>
-                    <td><select value={e.status} onChange={ev => updateEnquiry(e.id, ev.target.value)}><option>New</option><option>Contacted</option><option>Joined</option></select></td>
+                    <td><select value={e.status} onChange={ev => updateEnquiry(e.id, ev.target.value)}><option>New</option><option>Contacted</option><option>Joined</option></select><button className="apx-btn2" style={{ background: '#b3261e', color: '#fff' }} onClick={() => deleteEnquiry(e.id, e.full_name)}>Delete</button></td>
                   </tr>
                 ))}
               </tbody>
