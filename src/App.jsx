@@ -338,6 +338,27 @@ body{background:#f7faf8!important;color:#173b30!important}
   .apx-christmas-banner{font-size:13px;padding:10px 8px}
 }
 
+/* Admin dashboard refresh + mobile table usability */
+.apx-tablewrap{
+  display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:visible;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  position:relative;isolation:isolate;margin-top:12px;
+}
+.apx-tablewrap .apx-table{min-width:760px;width:100%;border-collapse:separate;border-spacing:0}
+.apx-tablewrap .apx-table th{
+  position:static!important;top:auto!important;z-index:auto!important;
+  white-space:nowrap;
+}
+.apx-tablewrap .apx-table td{white-space:normal;overflow-wrap:anywhere}
+.apx-tablewrap .apx-table select{min-width:118px;max-width:100%}
+.apx-app button:disabled{opacity:.65;cursor:wait;transform:none}
+@media(max-width:650px){
+  .apx-app .apx-tablewrap{margin-left:-2px;margin-right:-2px;width:calc(100% + 4px)}
+  .apx-app .apx-tablewrap .apx-table{min-width:760px;font-size:13px}
+  .apx-app .apx-tablewrap .apx-table th,
+  .apx-app .apx-tablewrap .apx-table td{padding:10px 9px}
+}
+
 
 `
 
@@ -407,6 +428,7 @@ function App() {
   const [adminStats, setAdminStats] = useState({
     candidates: 0, companies: 0, jobs: 0, applications: 0
   })
+  const [adminLoading, setAdminLoading] = useState(false)
 
   const [enquiryForm, setEnquiryForm] = useState({
     full_name: '', mobile: '', email: '', program_name: '', qualification: ''
@@ -659,31 +681,39 @@ function App() {
   }
 
   async function loadAdmin() {
-    const results = await Promise.all([
-      supabase.from('candidate_profiles').select('*', { count: 'exact', head: true }),
-      supabase.from('company_profiles').select('*', { count: 'exact', head: true }),
-      supabase.from('jobs').select('*', { count: 'exact', head: true }),
-      supabase.from('job_applications').select('*', { count: 'exact', head: true }),
-      supabase.from('course_enquiries').select('*').order('created_at', { ascending: false }),
-      supabase.from('jobs').select('*').order('created_at', { ascending: false }),
-      supabase.from('company_profiles').select('*').order('created_at', { ascending: false })
-    ])
-    const [c, co, j, a, e, jobData, companyData] = results
-    const failed = results.find(result => result.error)
-    if (failed) {
-      notice(`Admin dashboard data load failed: ${failed.error.message}`, true)
-      return
-    }
+    setAdminLoading(true)
+    try {
+      const results = await Promise.all([
+        supabase.from('candidate_profiles').select('*', { count: 'exact', head: true }),
+        supabase.from('company_profiles').select('*', { count: 'exact', head: true }),
+        supabase.from('jobs').select('*', { count: 'exact', head: true }),
+        supabase.from('job_applications').select('*', { count: 'exact', head: true }),
+        supabase.from('course_enquiries').select('*').order('created_at', { ascending: false }),
+        supabase.from('jobs').select('*').order('created_at', { ascending: false }),
+        supabase.from('company_profiles').select('*').order('created_at', { ascending: false })
+      ])
+      const [c, co, j, a, e, jobData, companyData] = results
+      const failed = results.find(result => result.error)
+      if (failed) {
+        notice(`Admin dashboard data load failed: ${failed.error.message}`, true)
+        return
+      }
 
-    setAdminStats({
-      candidates: c.count ?? 0,
-      companies: co.count ?? 0,
-      jobs: j.count ?? 0,
-      applications: a.count ?? 0
-    })
-    setEnquiries(e.data || [])
-    setAllJobs(jobData.data || [])
-    setCompanies(companyData.data || [])
+      setAdminStats({
+        candidates: c.count ?? 0,
+        companies: co.count ?? 0,
+        jobs: j.count ?? 0,
+        applications: a.count ?? 0
+      })
+      setEnquiries(e.data || [])
+      setAllJobs(jobData.data || [])
+      setCompanies(companyData.data || [])
+      notice('Dashboard refreshed successfully.')
+    } catch (error) {
+      notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true)
+    } finally {
+      setAdminLoading(false)
+    }
   }
 
   async function saveCandidate(e) {
@@ -1235,7 +1265,10 @@ function App() {
         <div className="apx-card">
           <h3>Course, Internship, Workshop & Business Enquiries</h3>
           <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
-          <button className="apx-btn2" onClick={loadAdmin}>Refresh Dashboard</button>
+          <button className="apx-btn2" onClick={loadAdmin} disabled={adminLoading} aria-live="polite">
+            {adminLoading ? 'Refreshing…' : 'Refresh Dashboard'}
+          </button>
+          {adminLoading && <p className="apx-muted" role="status">Latest dashboard data load avuthondi…</p>}
           <div className="apx-tablewrap">
             <table className="apx-table">
               <thead><tr>{['Name', 'Mobile', 'Email', 'Enquiry', 'Qualification', 'Status', 'Update'].map(x => <th key={x}>{x}</th>)}</tr></thead>
