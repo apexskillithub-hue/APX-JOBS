@@ -293,7 +293,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app .apx-main{background:var(--fest-bg)!important;color:var(--fest-ink)!important}
 .apx-app .apx-section h2{color:var(--fest-primary)!important}
 .apx-app .apx-card{background:var(--fest-card)!important;border-color:color-mix(in srgb,var(--fest-primary) 18%,white)!important;border-top:3px solid var(--fest-primary)!important}
-.apx-app .apx-price{color:var(--fest-primary)!important}
+.apx-app .apx-price{color:#000000!important}
 .apx-app .apx-btn,.apx-app .apx-btn2{background:var(--fest-secondary)!important;border:1px solid var(--fest-accent)!important;color:#fff!important}
 .apx-app .apx-btn:hover,.apx-app .apx-btn2:hover{background:var(--fest-primary)!important}
 .apx-app .apx-pill{background:color-mix(in srgb,var(--fest-primary) 10%,white)!important;color:var(--fest-primary)!important;border:1px solid var(--fest-accent)!important}
