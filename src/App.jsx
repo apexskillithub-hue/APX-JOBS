@@ -1814,7 +1814,6 @@ function App() {
           <Field label="Password" value={password} onChange={setPassword} type="password" required />
           <button className="apx-btn">{isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
         </form>
-        <button type="button" className="apx-btn2" onClick={() => { setAuthMode(isStaffSetup ? 'staff-login' : isStaffLogin ? 'staff-setup' : 'staff-setup'); setEmail('apx.hr@outlook.com'); setPassword('') }}>{isStaffSetup ? 'Back to Employees Login' : isStaffLogin ? 'First-time Employee Account Setup' : 'First-time Staff Account Setup'}</button>
         {isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal Login</button>}
       </div>
     )
