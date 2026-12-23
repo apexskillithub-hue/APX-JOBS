@@ -248,10 +248,16 @@ a{color:#1a73e8}
 .apx-label{font-size:14px;font-weight:600;display:block;color:#3c4043}
 .apx-notice{padding:13px 16px;border-radius:12px;margin:12px 0;background:#e6f4ea;color:#137333}
 .apx-error{background:#fce8e6;color:#c5221f}
-.apx-tablewrap{overflow-x:auto}
-.apx-table{width:100%;border-collapse:collapse;font-size:14px}
-.apx-table th{background:#f1f3f4;text-align:left;padding:12px;white-space:nowrap}
-.apx-table td{padding:12px;border-bottom:1px solid #eceff1}
+.apx-tablewrap{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.apx-table{width:max-content;min-width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:14px}
+.apx-table th,.apx-table td{box-sizing:border-box;padding:12px;text-align:left;vertical-align:middle;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+.apx-table th{background:#f1f3f4;font-weight:700}
+.apx-table td{border-bottom:1px solid #eceff1}
+.apx-section,.apx-card,.apx-grid,.apx-grid>*{min-width:0}
+.apx-admin-dashboard{width:100%;max-width:100%;min-width:0}
+.apx-admin-dashboard .apx-tablewrap{margin-top:8px}
+.apx-admin-dashboard .apx-card{width:100%;max-width:100%}
+.apx-admin-dashboard form .apx-grid>*{min-width:0}
 /* Keep each training fee value directly beneath its own heading on narrow screens. */
 .apx-training-fee-table{min-width:780px;table-layout:auto}
 .apx-training-fee-table th,.apx-training-fee-table td{white-space:nowrap;vertical-align:middle}
@@ -568,7 +574,7 @@ function App() {
     }
   }, [])
 
-  function notice(text, error = false, scroll = true) {
+  function notice(text, error = false, scroll = false) {
     setMessage(text)
     setIsError(error)
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -935,7 +941,7 @@ function App() {
       const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData] = results
       const failed = results.find(result => result.error)
       if (failed) {
-        notice(`Admin dashboard data load failed: ${failed.error.message}`, true)
+        notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
         return
       }
 
@@ -955,7 +961,7 @@ function App() {
       setTrainingAttendance(trainingAttendanceData.data || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
-      notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true)
+      notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
     } finally {
       setAdminLoading(false)
     }
@@ -1617,7 +1623,7 @@ function App() {
 
   function AdminDashboard() {
     return (
-      <section className="apx-section">
+      <section className="apx-section apx-admin-dashboard">
         <h2>APX JOBS — Super Admin Dashboard</h2>
         <p className="apx-muted">Admin: {session?.user?.email}</p>
         {Notice()}
