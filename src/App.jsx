@@ -1199,19 +1199,20 @@ function App() {
     const escapeXml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
     })[char])
-    const makeRows = rows => rows.map((row, rowIndex) =>
-      `<Row ss:AutoFitHeight="1" ss:Height="${rowIndex === 0 ? 30 : 24}">${row.map((value, columnIndex) =>
-        `<Cell ss:Index="${columnIndex + 1}" ss:StyleID="${rowIndex === 0 ? 'Header' : 'Body'}"><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
+    const makeRows = (rows, columnCount) => rows.map((row, rowIndex) => {
+      const fixedRow = Array.from({ length: columnCount }, (_, index) => row[index] ?? '')
+      return `<Row ss:AutoFitHeight="1" ss:Height="${rowIndex === 0 ? 30 : 24}">${fixedRow.map(value =>
+        `<Cell ss:StyleID="${rowIndex === 0 ? 'Header' : 'Body'}"><Data ss:Type="String" xml:space="preserve">${escapeXml(value)}</Data></Cell>`
       ).join('')}</Row>`
-    ).join('')
+    }).join('')
     const sheet = (name, headers, records) => {
-      const rows = [headers, ...records]
+      const rows = [headers, ...records.map(record => Array.from({ length: headers.length }, (_, index) => record[index] ?? ''))]
       const columns = headers.map((header, index) => {
         const longest = rows.reduce((max, row) => Math.max(max, String(row[index] ?? '').length), String(header).length)
         const width = Math.max(index === 0 ? 150 : 110, Math.min(index === 0 ? 240 : 220, longest * 8 + 30))
         return `<Column ss:AutoFitWidth="0" ss:Width="${width}"/>`
       }).join('')
-      return `<Worksheet ss:Name="${name}"><Table ss:ExpandedColumnCount="${headers.length}" ss:ExpandedRowCount="${rows.length}">${columns}${makeRows(rows)}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>`
+      return `<Worksheet ss:Name="${name}"><Table ss:ExpandedColumnCount="${headers.length}" ss:ExpandedRowCount="${rows.length}">${columns}${makeRows(rows, headers.length)}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>`
     }
     const dateText = value => value ? new Date(value).toLocaleString('en-IN') : ''
     const companyName = userId => companies.find(item => item.user_id === userId)?.company_name || ''
