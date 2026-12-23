@@ -1733,12 +1733,12 @@ function App() {
               <h3>{category === 'IT' ? 'IT Students' : 'Non-IT Students'} ({categoryStudents.length})</h3>
               <div className="apx-tablewrap">
                 <table className="apx-table apx-training-fee-table">
-                  <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+                  <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
                   <tbody>
                     {categoryStudents.map(t => {
                       const paid = trainingPayments.filter(p => p.student_id === t.id).reduce((sum, p) => sum + Number(p.amount || 0), 0)
                       return <tr key={t.id}>
-                        <td>{t.full_name}</td><td>{t.mobile}</td><td>{t.course_name}</td>
+                        <td>{t.full_name}</td><td>{t.mobile}</td><td>{t.course_name}</td><td>{t.reference_source || '—'}</td>
                         <td>₹{Number(t.course_fee).toLocaleString('en-IN')}</td>
                         <td>₹{paid.toLocaleString('en-IN')}</td>
                         <td>₹{Math.max(0, Number(t.course_fee) - paid).toLocaleString('en-IN')}</td>
