@@ -2574,11 +2574,12 @@ function App() {
                   <span className="apx-pill apx-success-placement">Successful Placement</span>
                   <h3 style={{ margin: '12px 0 4px' }}>Tech Mahindra</h3>
                   <p className="apx-muted" style={{ margin: 0 }}>International Voice Process</p>
+                  <p className="apx-muted" style={{ margin: '6px 0 0' }}>Selected on 23 December 2026</p>
                 </div>
                 <div className="apx-price">₹3 LPA</div>
               </div>
               <div className="apx-grid" style={{ marginTop: 18 }}>
-                {['Parsad', 'Sri Lekha', 'Swati'].map(name => (
+                {['Parsad', 'Sri Lekha', 'Swati', 'Pranitha', 'Sagarika'].map(name => (
                   <div className="apx-card" key={name} style={{ marginBottom: 0, textAlign: 'center' }}>
                     <h3 style={{ margin: 0 }}>{name}</h3>
                   </div>
