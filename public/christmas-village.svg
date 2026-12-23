@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" role="img" aria-label="Snowy Christmas village with glowing cottages and pine trees">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#123d38"/><stop offset=".72" stop-color="#092c29"/><stop offset="1" stop-color="#071f1e"/></linearGradient>
+ <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fff6e7"/><stop offset="1" stop-color="#d8d9c9"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#a85a38"/><stop offset="1" stop-color="#633322"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#fdf0d9"/><stop offset="1" stop-color="#d8d0bc"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffcf77" stop-opacity=".8"/><stop offset="1" stop-color="#ffb34c" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1600" height="620" fill="url(#sky)"/>
+<g fill="#fff2d7" opacity=".8"><circle cx="140" cy="82" r="3"/><circle cx="280" cy="145" r="2"/><circle cx="440" cy="70" r="3"/><circle cx="610" cy="125" r="2"/><circle cx="790" cy="55" r="3"/><circle cx="990" cy="105" r="2"/><circle cx="1190" cy="66" r="3"/><circle cx="1390" cy="130" r="2"/><circle cx="1510" cy="75" r="3"/></g>
+<g fill="#f6d49a" opacity=".75"><path d="M210 75l8 20 21 2-16 14 5 21-18-12-18 12 5-21-16-14 21-2z"/><path d="M1290 90l7 17 18 2-14 12 4 18-15-10-15 10 4-18-14-12 18-2z"/></g>
+<g opacity=".5" filter="url(#soft)"><ellipse cx="800" cy="530" rx="760" ry="72" fill="#020f0e"/></g>
+<!-- pine trees -->
+<g fill="#1c4b3b" stroke="#53745d" stroke-width="5">
+ <path d="M80 450l75-180 75 180z"/><path d="M95 390l60-145 60 145z"/><path d="M118 330l37-115 37 115z"/>
+ <path d="M290 470l95-230 95 230z"/><path d="M310 390l75-180 75 180z"/><path d="M340 315l45-130 45 130z"/>
+ <path d="M1180 455l85-210 85 210z"/><path d="M1200 380l65-165 65 165z"/><path d="M1225 310l40-120 40 120z"/>
+ <path d="M1400 470l95-235 95 235z"/><path d="M1420 390l75-180 75 180z"/><path d="M1455 315l40-130 40 130z"/>
+</g>
+<g fill="#f4ead8"><path d="M88 425q65 25 135 0l-16 24q-48 15-102 0z"/><path d="M298 440q86 27 174 0l-18 26q-70 15-138 0z"/><path d="M1188 430q75 24 155 0l-17 25q-65 16-121 0z"/><path d="M1410 440q86 27 174 0l-18 26q-70 15-138 0z"/></g>
+<!-- left cottage -->
+<g>
+ <ellipse cx="400" cy="505" rx="270" ry="22" fill="#020f0e" opacity=".5"/>
+ <rect x="180" y="365" width="445" height="140" rx="8" fill="url(#wood)" stroke="#e1b88a" stroke-width="5"/>
+ <path d="M145 375l255-160 260 160z" fill="#7e3c2b" stroke="#dba67b" stroke-width="5"/>
+ <path d="M130 367q115 18 270-3 150 20 274 1l-18 35q-125 20-255 0-145 20-254 0z" fill="url(#roof)"/>
+ <rect x="230" y="410" width="80" height="95" fill="#4c2c20" stroke="#d4a16e" stroke-width="6"/>
+ <rect x="345" y="410" width="92" height="95" fill="#4c2c20" stroke="#d4a16e" stroke-width="6"/>
+ <rect x="485" y="410" width="80" height="95" fill="#4c2c20" stroke="#d4a16e" stroke-width="6"/>
+ <g fill="#ffbd63"><rect x="242" y="423" width="25" height="35"/><rect x="275" y="423" width="23" height="35"/><rect x="359" y="423" width="27" height="35"/><rect x="396" y="423" width="28" height="35"/><rect x="498" y="423" width="24" height="35"/><rect x="530" y="423" width="23" height="35"/></g>
+ <path d="M325 505v-58q0-45 65-45t65 45v58z" fill="#3d281f" stroke="#d5a274" stroke-width="5"/>
+ <circle cx="435" cy="480" r="5" fill="#e7c48d"/>
+</g>
+<!-- center small cottage -->
+<g>
+ <rect x="690" y="420" width="230" height="90" fill="#75402b" stroke="#d6a77c" stroke-width="4"/>
+ <path d="M660 425l145-110 145 110z" fill="#8b4a32" stroke="#d6a77c" stroke-width="4"/>
+ <path d="M650 417q150 24 310 0l-15 27q-140 20-280 0z" fill="url(#roof)"/>
+ <rect x="735" y="450" width="48" height="60" fill="#39261f" stroke="#d4a16e" stroke-width="4"/><rect x="815" y="450" width="60" height="40" fill="#ffbd63"/>
+</g>
+<!-- right grand lodge -->
+<g>
+ <ellipse cx="1170" cy="510" rx="300" ry="25" fill="#020f0e" opacity=".5"/>
+ <rect x="960" y="350" width="470" height="160" fill="#713c2b" stroke="#d7a477" stroke-width="5"/>
+ <path d="M915 360l280-170 285 170z" fill="#8e4a32" stroke="#d4a477" stroke-width="5"/>
+ <path d="M895 350q300 24 600 0l-20 42q-280 23-560 0z" fill="url(#roof)"/>
+ <rect x="1050" y="405" width="82" height="105" fill="#3b281f" stroke="#d4a477" stroke-width="5"/>
+ <rect x="1170" y="410" width="86" height="100" fill="#3b281f" stroke="#d4a477" stroke-width="5"/>
+ <rect x="1300" y="405" width="82" height="105" fill="#3b281f" stroke="#d4a477" stroke-width="5"/>
+ <g fill="#ffbf68"><rect x="1063" y="420" width="25" height="37"/><rect x="1095" y="420" width="25" height="37"/><rect x="1183" y="425" width="26" height="34"/><rect x="1217" y="425" width="25" height="34"/><rect x="1312" y="420" width="25" height="37"/><rect x="1344" y="420" width="25" height="37"/></g>
+ <path d="M1110 510v-60q0-56 78-56t78 56v60z" fill="#3b281f" stroke="#d4a477" stroke-width="5"/>
+ <path d="M1190 365v-165l55-105 55 105v165z" fill="#b95e3e" stroke="#e3b68c" stroke-width="5"/>
+ <path d="M1180 205q65 18 130 0l-13 28q-55 16-105 0z" fill="url(#roof)"/>
+ <path d="M1197 315q48 14 96 0l-10 25q-40 12-76 0z" fill="url(#roof)"/>
+ <path d="M1220 365v-58q0-40 27-40t27 40v58z" fill="#3b281f" stroke="#e0b38c" stroke-width="5"/>
+</g>
+<!-- warm windows glow -->
+<g fill="url(#glow)"><circle cx="275" cy="440" r="75"/><circle cx="400" cy="440" r="85"/><circle cx="1085" cy="440" r="85"/><circle cx="1210" cy="445" r="90"/><circle cx="1340" cy="440" r="85"/></g>
+<!-- ornaments -->
+<g><circle cx="680" cy="215" r="24" fill="#c15a3b"/><circle cx="680" cy="215" r="17" fill="none" stroke="#f2c58a" stroke-width="3"/><circle cx="850" cy="180" r="18" fill="#d49b48"/><circle cx="850" cy="180" r="12" fill="none" stroke="#fff0d1" stroke-width="2"/><circle cx="1480" cy="250" r="22" fill="#b54a37"/><circle cx="1480" cy="250" r="15" fill="none" stroke="#f4d4a2" stroke-width="3"/></g>
+<g fill="#f4ead8"><path d="M0 520q180 28 360 0t360 0 360 0 520 0v100H0z"/><path d="M0 520q180 28 360 0t360 0 360 0 520 0" fill="none" stroke="#fff7e9" stroke-width="12"/></g>
+<g fill="#fff" opacity=".85"><circle cx="180" cy="150" r="5"/><circle cx="520" cy="125" r="4"/><circle cx="930" cy="95" r="5"/><circle cx="1110" cy="155" r="4"/><circle cx="1510" cy="180" r="5"/></g>
+</svg>
