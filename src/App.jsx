@@ -1679,7 +1679,7 @@ function App() {
             <div className="apx-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <div>
-                  <span className="apx-pill">Successful Placement</span>
+                  <span className="apx-pill" style={{ color: "#000000" }}>Successful Placement</span>
                   <h3 style={{ margin: '12px 0 4px' }}>Tech Mahindra</h3>
                   <p className="apx-muted" style={{ margin: 0 }}>International Voice Process</p>
                 </div>
