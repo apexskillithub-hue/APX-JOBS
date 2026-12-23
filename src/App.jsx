@@ -604,6 +604,10 @@ function App() {
   })
   const [adminLoading, setAdminLoading] = useState(false)
   const [trainingActivity, setTrainingActivity] = useState([])
+  const [internalVacancies, setInternalVacancies] = useState([])
+  const [companyEmpanelments, setCompanyEmpanelments] = useState([])
+  const [internalVacancyForm, setInternalVacancyForm] = useState({ title: '', department: '', employment_type: 'Full Time', location: '', salary_range: '', description: '', requirements: '', status: 'Open' })
+  const [companyEmpanelmentForm, setCompanyEmpanelmentForm] = useState({ company_name: '', contact_person: '', official_email: '', mobile: '', website: '', industry: '', hiring_needs: '' })
   const [staffCategoryFilter, setStaffCategoryFilter] = useState('IT')
   const [staffBatchFilter, setStaffBatchFilter] = useState('All')
 
@@ -662,6 +666,10 @@ function App() {
   const [interview, setInterview] = useState({
     applicationId: '', scheduledAt: '', mode: 'online', meetingLink: '', location: ''
   })
+
+  useEffect(() => {
+    loadInternalVacancies(false)
+  }, [])
 
   useEffect(() => {
     if (!session?.user || role !== 'admin') return
@@ -1136,9 +1144,11 @@ function App() {
         supabase.from('apx_colleges').select('*').order('college_name', { ascending: true }),
         supabase.from('apx_college_workshops').select('*').order('event_date', { ascending: false }),
         supabase.from('apx_workshop_registrations').select('*').order('created_at', { ascending: false }),
-        supabase.from('apx_training_activity').select('*').order('changed_at', { ascending: false }).limit(40)
+        supabase.from('apx_training_activity').select('*').order('changed_at', { ascending: false }).limit(40),
+        supabase.from('apx_internal_vacancies').select('*').order('created_at', { ascending: false }),
+        supabase.from('apx_company_empanelments').select('*').order('submitted_at', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -1166,12 +1176,79 @@ function App() {
       setCollegeWorkshops(collegeWorkshopData.data || [])
       setWorkshopRegistrations(workshopRegistrationData.data || [])
       setTrainingActivity(trainingActivityData.data || [])
+      setInternalVacancies(vacancyData.data || [])
+      setCompanyEmpanelments(empanelmentData.data || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
     } finally {
       setAdminLoading(false)
     }
+  }
+
+  async function loadInternalVacancies(adminView = false) {
+    let query = supabase.from('apx_internal_vacancies').select('*').order('created_at', { ascending: false })
+    if (!adminView) query = query.eq('status', 'Open')
+    const { data, error } = await query
+    if (!error) setInternalVacancies(data || [])
+    return { data, error }
+  }
+
+  async function addInternalVacancy(e) {
+    e.preventDefault()
+    if (!internalVacancyForm.title.trim()) return notice('Vacancy title enter cheyyandi.', true)
+    const { error } = await supabase.from('apx_internal_vacancies').insert({
+      ...internalVacancyForm,
+      title: internalVacancyForm.title.trim(),
+      posted_by: session.user.id,
+      department: internalVacancyForm.department || null,
+      location: internalVacancyForm.location || null,
+      salary_range: internalVacancyForm.salary_range || null,
+      description: internalVacancyForm.description || null,
+      requirements: internalVacancyForm.requirements || null
+    })
+    if (error) return notice(error.message, true)
+    setInternalVacancyForm({ title: '', department: '', employment_type: 'Full Time', location: '', salary_range: '', description: '', requirements: '', status: 'Open' })
+    notice('APX WORKS vacancy published.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function updateInternalVacancy(id, status) {
+    const { error } = await supabase.from('apx_internal_vacancies')
+      .update({ status, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Internal vacancy status updated.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function submitCompanyEmpanelment(e) {
+    e.preventDefault()
+    const payload = {
+      ...companyEmpanelmentForm,
+      company_name: companyEmpanelmentForm.company_name.trim(),
+      contact_person: companyEmpanelmentForm.contact_person.trim(),
+      official_email: companyEmpanelmentForm.official_email.trim().toLowerCase(),
+      mobile: companyEmpanelmentForm.mobile.trim(),
+      website: companyEmpanelmentForm.website || null,
+      industry: companyEmpanelmentForm.industry || null,
+      hiring_needs: companyEmpanelmentForm.hiring_needs || null
+    }
+    if (!payload.company_name || !payload.contact_person || !payload.official_email || !payload.mobile) {
+      return notice('Company, contact person, email and mobile required.', true)
+    }
+    const { error } = await supabase.from('apx_company_empanelments').insert(payload)
+    if (error) return notice(error.message, true)
+    setCompanyEmpanelmentForm({ company_name: '', contact_person: '', official_email: '', mobile: '', website: '', industry: '', hiring_needs: '' })
+    notice('Company empanelment request submitted. APX WORKS team will review it.')
+    setPage('home')
+  }
+
+  async function updateCompanyEmpanelment(id, status) {
+    const { error } = await supabase.from('apx_company_empanelments')
+      .update({ status, reviewed_by: session.user.id, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Company empanelment status updated.')
+    await loadAdmin({ silent: true })
   }
 
   async function addTrainingStudent(e) {
@@ -2713,6 +2790,35 @@ function App() {
             </table>
           </div>
         </details>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🧑‍💼 APX WORKS Internal Careers ({internalVacancies.length}) — Click to Open</summary>
+          <p className="apx-muted">Create and manage vacancies shown only on the APX WORKS internal careers page.</p>
+          <form onSubmit={addInternalVacancy}>
+            <div className="apx-grid">
+              <Field label="Job Title" value={internalVacancyForm.title} onChange={v => setInternalVacancyForm(p => ({ ...p, title: v }))} required />
+              <Field label="Department" value={internalVacancyForm.department} onChange={v => setInternalVacancyForm(p => ({ ...p, department: v }))} />
+              <label className="apx-label">Employment Type<select className="apx-input" value={internalVacancyForm.employment_type} onChange={e => setInternalVacancyForm(p => ({ ...p, employment_type: e.target.value }))}>{['Full Time','Part Time','Internship','Contract'].map(v => <option key={v}>{v}</option>)}</select></label>
+              <Field label="Location" value={internalVacancyForm.location} onChange={v => setInternalVacancyForm(p => ({ ...p, location: v }))} />
+              <Field label="Salary / Stipend" value={internalVacancyForm.salary_range} onChange={v => setInternalVacancyForm(p => ({ ...p, salary_range: v }))} />
+              <label className="apx-label">Description<textarea className="apx-input" rows="3" value={internalVacancyForm.description} onChange={e => setInternalVacancyForm(p => ({ ...p, description: e.target.value }))} /></label>
+              <label className="apx-label">Requirements<textarea className="apx-input" rows="3" value={internalVacancyForm.requirements} onChange={e => setInternalVacancyForm(p => ({ ...p, requirements: e.target.value }))} /></label>
+              <label className="apx-label">Initial Status<select className="apx-input" value={internalVacancyForm.status} onChange={e => setInternalVacancyForm(p => ({ ...p, status: e.target.value }))}><option>Open</option><option>Draft</option></select></label>
+            </div>
+            <button className="apx-btn" type="submit">Add APX WORKS Vacancy</button>
+          </form>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Position</th><th>Department</th><th>Location</th><th>Status</th><th>Action</th></tr></thead><tbody>
+            {internalVacancies.map(item => <tr key={item.id}><td>{item.title}</td><td>{item.department || '—'}</td><td>{item.location || '—'}</td><td><select className="apx-input" style={{ margin: 0 }} value={item.status} onChange={e => updateInternalVacancy(item.id, e.target.value)}>{['Draft','Open','Closed'].map(v => <option key={v}>{v}</option>)}</select></td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_internal_vacancies', item.id, `APX Vacancy: ${item.title}`)}>Delete</button></td></tr>)}
+            {!internalVacancies.length && <tr><td colSpan="5">No APX WORKS vacancies added yet.</td></tr>}
+          </tbody></table></div>
+        </details>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🤝 Company Empanelment Requests ({companyEmpanelments.length}) — Click to Open</summary>
+          <p className="apx-muted">Review company partner requests and update their approval status.</p>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Company</th><th>Contact</th><th>Email</th><th>Mobile</th><th>Industry / Hiring</th><th>Status</th></tr></thead><tbody>
+            {companyEmpanelments.map(item => <tr key={item.id}><td>{item.company_name}<div className="apx-muted">{item.website || ''}</div></td><td>{item.contact_person}</td><td>{item.official_email}</td><td>{item.mobile}</td><td>{item.industry || '—'}<div className="apx-muted">{item.hiring_needs || ''}</div></td><td><select className="apx-input" style={{ minWidth: 130, margin: 0 }} value={item.status} onChange={e => updateCompanyEmpanelment(item.id, e.target.value)}>{['Submitted','Under Review','Approved','Rejected'].map(v => <option key={v}>{v}</option>)}</select></td></tr>)}
+            {!companyEmpanelments.length && <tr><td colSpan="6">No company empanelment requests yet.</td></tr>}
+          </tbody></table></div>
+        </details>
       </section>
     )
   }
@@ -2782,7 +2888,7 @@ function App() {
               <div className="apx-card"><h3>College Internships</h3><p>Internship opportunities and practical exposure for students.</p><button className="apx-btn" onClick={() => setPage('college')}>Explore Internships</button></div>
               <div className="apx-card"><h3>College Workshops</h3><p>Technology workshops, career guidance and interview preparation.</p><button className="apx-btn" onClick={() => setPage('college')}>Explore Workshops</button></div>
               <div className="apx-card"><h3>Job Placements</h3><p>Candidate preparation, recruitment coordination and placement assistance.</p><button className="apx-btn" onClick={() => setPage('services')}>Learn More</button></div>
-              <div className="apx-card"><h3>Company Empanelment</h3><p>Partner with APX WORKS for hiring and recruitment services.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'Company Empanelment' }); setPage('enquiry') }}>Partner With Us</button></div>
+              <div className="apx-card"><h3>Company Empanelment</h3><p>Partner with APX WORKS for hiring and recruitment services.</p><button className="apx-btn" onClick={() => setPage('company-empanelment')}>Partner With Us</button></div>
             </div>
           </section>
 
@@ -2829,11 +2935,30 @@ function App() {
               <h1>Build Your Career With APX WORKS</h1>
               <p>Explore job opportunities within APX WORKS. This portal displays APX WORKS openings only; vacancies from other companies are listed separately under Find Jobs.</p>
             </div>
-            <div className="apx-card" style={{ maxWidth: 760, margin: '24px auto', textAlign: 'center' }}>
-              <h2>Current Openings</h2>
-              <p>There are no active APX WORKS vacancies at the moment.</p>
-              <p className="apx-muted">Please check back later for new openings.</p>
-              <button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'APX WORKS Career Interest', qualification: '' }); setPage('enquiry') }}>Register Your Interest</button>
+            {internalVacancies.length ? internalVacancies.filter(item => item.status === 'Open').map(item => <div className="apx-card" key={item.id} style={{ maxWidth: 900, margin: '20px auto' }}>
+              <h2>{item.title}</h2><p className="apx-muted">{item.department || 'APX WORKS'} · {item.employment_type} · {item.location || 'Location not specified'}</p>
+              {item.salary_range && <p><b>Salary / Stipend:</b> {item.salary_range}</p>}
+              {item.description && <p>{item.description}</p>}{item.requirements && <p><b>Requirements:</b> {item.requirements}</p>}
+              <button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `APX WORKS Career: ${item.title}`, qualification: '' }); setPage('enquiry') }}>Apply for this Role</button>
+            </div>) : <div className="apx-card" style={{ maxWidth: 760, margin: '24px auto', textAlign: 'center' }}><h2>Current Openings</h2><p>There are no active APX WORKS vacancies at the moment.</p><p className="apx-muted">Please check back later for new openings.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'APX WORKS Career Interest', qualification: '' }); setPage('enquiry') }}>Register Your Interest</button></div>}
+          </section>
+        )}
+
+        {page === 'company-empanelment' && (
+          <section className="apx-section">
+            <div className="apx-hero"><p className="apx-hero-tag">APX WORKS | COMPANY PARTNERS</p><h1>Company Empanelment</h1><p>Register your organisation for recruitment and hiring collaboration with APX WORKS.</p></div>
+            <div className="apx-card" style={{ maxWidth: 720, margin: '24px auto' }}>
+              {Notice()}
+              <form onSubmit={submitCompanyEmpanelment}>
+                <Field label="Company Name" value={companyEmpanelmentForm.company_name} onChange={v => setCompanyEmpanelmentForm(p => ({ ...p, company_name: v }))} required />
+                <Field label="Contact Person" value={companyEmpanelmentForm.contact_person} onChange={v => setCompanyEmpanelmentForm(p => ({ ...p, contact_person: v }))} required />
+                <Field label="Official Email" type="email" value={companyEmpanelmentForm.official_email} onChange={v => setCompanyEmpanelmentForm(p => ({ ...p, official_email: v }))} required />
+                <Field label="Mobile Number" value={companyEmpanelmentForm.mobile} onChange={v => setCompanyEmpanelmentForm(p => ({ ...p, mobile: v }))} required />
+                <Field label="Company Website" value={companyEmpanelmentForm.website} onChange={v => setCompanyEmpanelmentForm(p => ({ ...p, website: v }))} />
+                <Field label="Industry" value={companyEmpanelmentForm.industry} onChange={v => setCompanyEmpanelmentForm(p => ({ ...p, industry: v }))} />
+                <label className="apx-label">Hiring Requirements<textarea className="apx-input" rows="4" value={companyEmpanelmentForm.hiring_needs} onChange={e => setCompanyEmpanelmentForm(p => ({ ...p, hiring_needs: e.target.value }))} /></label>
+                <button className="apx-btn" type="submit">Submit Company Registration</button>
+              </form>
             </div>
           </section>
         )}
