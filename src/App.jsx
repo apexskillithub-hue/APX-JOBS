@@ -287,6 +287,14 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app[data-festival="christmas"] .apx-hero-actions .apx-btn{min-width:160px;margin:0;padding:12px 22px}
 .apx-christmas-scene{width:calc(100% + 60px);height:clamp(170px,27vw,290px);overflow:hidden;position:relative;margin-top:4px;line-height:0}
 .apx-christmas-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 72%}
+.apx-app[data-festival="christmas"][data-theme="light"]{--fest-bg:#f5eee2;--fest-ink:#173b34;--fest-card:#fffaf1}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-main{background:#f5eee2!important;color:#173b34!important}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-card{background:linear-gradient(145deg,#fffaf1,#f0e5d3)!important;color:#173b34!important;border-color:#d7b98e!important}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-card p,.apx-app[data-festival="christmas"][data-theme="light"] .apx-muted{color:#52675e!important}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-section h2{color:#8c4a36!important}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-nav{background:#fff8eb!important}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-nav .apx-logo{color:#17483e!important}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-footer{background:#e9dfcf!important;color:#173b34!important}
 @media(max-width:650px){
  .apx-app[data-festival="christmas"] .apx-hero{padding:34px 17px 0!important}
  .apx-app[data-festival="christmas"] .apx-hero h1{font-size:31px!important}
@@ -367,7 +375,7 @@ function App() {
   const [page, setPage] = useState('home')
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
-  const [themeMode, setThemeMode] = useState('system')
+  const [themeMode, setThemeMode] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   const [festivalTheme, setFestivalTheme] = useState(() => getFestivalTheme())
   const [session, setSession] = useState(null)
   const [role, setRole] = useState('')
@@ -431,9 +439,17 @@ function App() {
     return () => window.clearInterval(interval)
   }, [])
 
-  function cycleTheme() {
-    setThemeMode(current => current === 'system' ? 'dark' : current === 'dark' ? 'light' : 'system')
-  }
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const syncDeviceTheme = event => setThemeMode(event.matches ? 'dark' : 'light')
+    setThemeMode(media.matches ? 'dark' : 'light')
+    if (media.addEventListener) media.addEventListener('change', syncDeviceTheme)
+    else media.addListener(syncDeviceTheme)
+    return () => {
+      if (media.removeEventListener) media.removeEventListener('change', syncDeviceTheme)
+      else media.removeListener(syncDeviceTheme)
+    }
+  }, [])
 
   function notice(text, error = false) {
     setMessage(text)
@@ -944,7 +960,6 @@ function App() {
           <input className="apx-input apx-site-search" type="search" value={siteSearch} onChange={e => setSiteSearch(e.target.value)} placeholder="Search courses, internships, jobs, companies & services..." aria-label="Search all APX WORKS offerings" />
         </div>
         <div>
-          <button onClick={cycleTheme} aria-label="Change color theme">Theme: {themeMode === 'system' ? 'System' : themeMode === 'dark' ? 'Dark' : 'Light'}</button>
           <button onClick={() => setPage('home')}>Home</button>
           <button onClick={() => setPage('services')}>Our Services</button>
           <button onClick={() => setPage('services')}>Careers</button>
