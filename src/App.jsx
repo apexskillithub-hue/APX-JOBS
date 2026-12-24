@@ -1753,7 +1753,7 @@ function Field({ label, value, onChange, type = 'text', required = false, placeh
 }
 
 function App() {
-  const [page, setPage] = useState('home')
+  const [page, setPage] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/thank-you' ? 'thank-you' : 'home')
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
   const [themeMode, setThemeMode] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -1974,7 +1974,7 @@ function App() {
     window.history.pushState(
       { ...(window.history.state || {}), apxJobsPage: page },
       '',
-      window.location.href
+      page === 'thank-you' ? '/thank-you' : (window.location.pathname.replace(/\/+$/, '') === '/thank-you' ? '/' : window.location.href)
     )
   }, [page])
 
@@ -3100,7 +3100,7 @@ function App() {
     setEnquiryForm({
       full_name: '', mobile: '', email: '', program_name: '', qualification: ''
     })
-    notice('Enquiry submitted successfully.')
+    setPage('thank-you')
   }
 
   async function scheduleInterview(e) {
@@ -4515,6 +4515,18 @@ function App() {
             <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Get in Touch <span>→</span></button>
           </section>
         </>}
+
+        {page === 'thank-you' && (
+          <section className="apx-section" style={{ maxWidth: 760, margin: '48px auto', textAlign: 'center' }}>
+            <div className="apx-card" style={{ padding: '36px 24px' }}>
+              <div aria-hidden="true" style={{ fontSize: 54, marginBottom: 12 }}>✓</div>
+              <p className="apx-home-eyebrow">APX WORKS</p>
+              <h1>Thank You!</h1>
+              <p>Your enquiry has been submitted successfully. Our team will review your details and contact you soon.</p>
+              <button className="apx-btn" type="button" onClick={() => setPage('home')}>Back to Home</button>
+            </div>
+          </section>
+        )}
 
         {page === 'training' && <section className="apx-section apx-training-page">
           <div className="apx-page-intro">
