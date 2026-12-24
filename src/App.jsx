@@ -3513,7 +3513,7 @@ function App() {
         <div className="apx-card apx-training-management">
           <h3>APX WORKS — Training Management</h3>
           <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
-          <details className="apx-card apx-training-module" style={{ marginTop: 0 }}>
+          <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card apx-training-module" style={{ marginTop: 0 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👤 Add Student Form — Click to Open</summary>
             <form onSubmit={addTrainingStudent}>
             <div className="apx-grid">
@@ -3545,7 +3545,7 @@ function App() {
             <button className="apx-btn" type="submit">Add Training Student</button>
             </form>
           </details>
-          <details className="apx-card apx-training-module">
+          <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👨‍🎓 Student Records ({trainingStudents.length} Total Students)</summary>
           {['IT', 'Non-IT', 'HR'].map(category => {
             const categoryStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === category)
@@ -3612,7 +3612,7 @@ function App() {
             </div>
           })}
           </details>
-          <details className="apx-card apx-training-module">
+          <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💳 Record Course Fee Instalment</summary>
           <form onSubmit={addTrainingPayment}>
             <div className="apx-grid">
@@ -3634,7 +3634,7 @@ function App() {
             <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Payment</button>
           </form>
           </details>
-          <details className="apx-card apx-training-module">
+          <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗓️ Training Attendance</summary>
           <form onSubmit={addTrainingAttendance}>
             <div className="apx-grid">
@@ -3654,7 +3654,7 @@ function App() {
             <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Attendance</button>
           </form>
           </details>
-          <details className="apx-card apx-training-module">
+          <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📋 Recent Attendance ({trainingAttendance.length})</summary>
           <div className="apx-tablewrap">
             <table className="apx-table">
@@ -3666,7 +3666,7 @@ function App() {
             </table>
           </div>
           </details>
-          <details className="apx-card" style={{ marginTop: 20, border: '1px solid #3b82f6' }}>
+          <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card" style={{ marginTop: 20, border: '1px solid #3b82f6' }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎥 Demo Sessions ({demoSessions.length}) — Click to Open</summary>
             <p className="apx-muted">Attended: {demoSessions.filter(item => item.attendance_status === 'Attended').length} · Absent: {demoSessions.filter(item => item.attendance_status === 'Absent').length} · Pending: {demoSessions.filter(item => item.attendance_status === 'Pending').length}</p>
             <form onSubmit={addDemoSession}>
@@ -3701,7 +3701,7 @@ function App() {
           </details>
   
         
-          <details className="apx-card apx-training-module">
+          <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📩 Course, Internship, Workshop & Business Enquiries — Click to Open</summary>
           <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
           <button className="apx-btn2" onClick={loadAdmin} disabled={adminLoading} aria-live="polite">
@@ -3726,7 +3726,7 @@ function App() {
         <div className="apx-admin-category">
           <h3>🏆 Placements</h3>
           <div className="apx-admin-module-grid">
-            <details className="apx-card" style={{ marginBottom: 18 }}>
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card" style={{ marginBottom: 18 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 Batch Placement Management ({trainingBatches.length})</summary>
             <p className="apx-muted">Add placement company and annual package for each IT or Non-IT batch. Existing student records remain unchanged.</p>
             <form onSubmit={addTrainingBatch}>
@@ -3773,28 +3773,28 @@ function App() {
         <div className="apx-admin-category">
           <h3>💼 Jobs & Careers</h3>
           <div className="apx-admin-module-grid">
-            <details className="apx-card">
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💼 Job Approval Management — Pending ({allJobs.filter(j => j.status === 'pending').length})</summary>
           <div className="apx-tablewrap"><table className="apx-table">
             <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{renderJobRows(allJobs.filter(j => j.status === 'pending'))}</tbody>
           </table></div>
         </details>
-            <details className="apx-card">
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>✅ Approved Jobs ({allJobs.filter(j => j.status === 'active').length})</summary>
           <div className="apx-tablewrap"><table className="apx-table">
             <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{renderJobRows(allJobs.filter(j => j.status === 'active'))}</tbody>
           </table></div>
         </details>
-            <details className="apx-card">
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🔒 Closed Jobs ({allJobs.filter(j => j.status === 'closed').length})</summary>
           <div className="apx-tablewrap"><table className="apx-table">
             <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{renderJobRows(allJobs.filter(j => j.status === 'closed'))}</tbody>
           </table></div>
         </details>
-            <details className="apx-card">
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🏢 Registered Companies — Click to Open</summary>
           <div className="apx-tablewrap">
             <table className="apx-table">
@@ -3807,7 +3807,7 @@ function App() {
             </table>
           </div>
         </details>
-            <details className="apx-card">
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🧑‍💼 APX WORKS Internal Careers ({internalVacancies.length}) — Click to Open</summary>
           <p className="apx-muted">Create and manage vacancies shown only on the APX WORKS internal careers page.</p>
           <form onSubmit={addInternalVacancy}>
@@ -3833,7 +3833,7 @@ function App() {
         <div className="apx-admin-category">
           <h3>💰 Financial Information</h3>
           <div className="apx-admin-module-grid">
-            <details className="apx-card">
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💰 APX WORKS — Finance Dashboard · Click to Open</summary>
           <p className="apx-muted">Student fee collection, outstanding balances, monthly revenue and business expenses. Re-enter the finance password after every page refresh.</p>
           {!financeUnlocked ? <>
@@ -3970,7 +3970,7 @@ function App() {
         <div className="apx-admin-category">
           <h3>🏫 Colleges</h3>
           <div className="apx-admin-module-grid">
-            <details className="apx-card">
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 College Workshops Management ({colleges.length} Colleges · {collegeWorkshops.length} Programs · {workshopRegistrations.length} Students) — Click to Open</summary>
           <p className="apx-muted">College partnerships, workshop schedules, participant registrations, attendance, payments and certificates. Admin-only records.</p>
           <div className="apx-grid">
@@ -4102,7 +4102,7 @@ function App() {
         <div className="apx-admin-category">
           <h3>🤝 Empanelment</h3>
           <div className="apx-admin-module-grid">
-            <details className="apx-card">
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🤝 Company Empanelment Requests ({companyEmpanelments.length}) — Click to Open</summary>
           <p className="apx-muted">Review company partner requests and update their approval status.</p>
           <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Company</th><th>Contact</th><th>Email</th><th>Mobile</th><th>Industry / Hiring</th><th>Status</th></tr></thead><tbody>
@@ -4115,7 +4115,7 @@ function App() {
         <div className="apx-admin-category">
           <h3>🗑️ Recycling Bin</h3>
           <div className="apx-admin-module-grid">
-            <details className="apx-card">
+            <details onToggle={(event) => { if (!event.currentTarget.open) event.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗑️ Recycle Bin ({recycleBin.length}) — Click to Open</summary>
           <p className="apx-muted">Deleted records stay here until restored or permanently deleted.</p>
           <div className="apx-tablewrap"><table className="apx-table">
