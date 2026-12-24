@@ -3464,23 +3464,8 @@ function App() {
   }
 
   function AdminDashboard() {
-    const dashboardCardsRef = useRef(null)
-    useEffect(() => {
-      const root = dashboardCardsRef.current
-      if (!root) return
-      const cards = Array.from(root.querySelectorAll('details'))
-      let saved = []
-      try { saved = JSON.parse(localStorage.getItem('apx-admin-open-cards-v1') || '[]') } catch {}
-      cards.forEach((card, index) => { card.open = saved.includes(index) })
-      const persist = () => {
-        const opened = cards.map((card, index) => card.open ? index : null).filter(index => index !== null)
-        try { localStorage.setItem('apx-admin-open-cards-v1', JSON.stringify(opened)) } catch {}
-      }
-      cards.forEach(card => card.addEventListener('toggle', persist))
-      return () => cards.forEach(card => card.removeEventListener('toggle', persist))
-    }, [])
     return (
-      <section ref={dashboardCardsRef} className="apx-section apx-admin-dashboard">
+      <section className="apx-section apx-admin-dashboard">
         <h2>APX JOBS — Super Admin Dashboard</h2>
         <p className="apx-muted">Admin: {session?.user?.email}</p>
         {Notice()}
