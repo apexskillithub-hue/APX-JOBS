@@ -394,6 +394,50 @@ a{color:#1a73e8}
   border-bottom:1px solid #e8eaed;
   margin-bottom:14px;
 }
+.apx-admin-dashboard>.apx-training-management{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));
+  gap:14px;
+  align-items:start;
+}
+.apx-admin-dashboard>.apx-training-management>h3,
+.apx-admin-dashboard>.apx-training-management>p{
+  grid-column:1/-1;
+}
+.apx-admin-dashboard>.apx-training-management>details.apx-training-module,
+.apx-admin-dashboard>.apx-training-management>details.apx-card{
+  min-width:0;
+  min-height:132px;
+  margin:0!important;
+  border:1px solid #dfe3eb;
+  border-radius:16px;
+  box-shadow:0 4px 14px rgba(32,45,70,.07);
+  padding:12px;
+}
+.apx-admin-dashboard>.apx-training-management>details.apx-training-module>summary,
+.apx-admin-dashboard>.apx-training-management>details.apx-card>summary{
+  min-height:104px;
+  display:flex;
+  align-items:center;
+  line-height:1.45;
+  padding:12px;
+}
+.apx-admin-dashboard>.apx-training-management>details[open]{
+  grid-column:1/-1;
+  min-height:0;
+}
+.apx-admin-dashboard>.apx-training-management>details[open]>summary{
+  min-height:0;
+  border-bottom:1px solid #e8eaed;
+  margin-bottom:14px;
+}
+@media(max-width:640px){
+  .apx-admin-dashboard>.apx-training-management{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .apx-admin-dashboard>.apx-training-management>details.apx-training-module,
+  .apx-admin-dashboard>.apx-training-management>details.apx-card{min-height:120px;padding:9px}
+  .apx-admin-dashboard>.apx-training-management>details.apx-training-module>summary,
+  .apx-admin-dashboard>.apx-training-management>details.apx-card>summary{min-height:96px;padding:8px;font-size:15px!important}
+}
 @media(max-width:640px){
   .apx-admin-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .apx-admin-dashboard>details.apx-card{min-height:128px;padding:12px}
@@ -3378,7 +3422,7 @@ function App() {
             <div className="apx-card" key={label}><b>{label}</b><h2>{value}</h2></div>
           ))}
         </div>
-        <div className="apx-card">
+        <div className="apx-card apx-training-management">
           <h3>APX WORKS — Training Management</h3>
           <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
           <details className="apx-card" open style={{ marginBottom: 18 }}>
@@ -3473,7 +3517,8 @@ function App() {
               <tbody>{demoSessions.map(item => <tr key={item.id}><td>{item.full_name}</td><td>{item.mobile}</td><td>{item.course_name}</td><td>{item.reference_source || '—'}</td><td>{item.demo_date}</td><td>{item.attendance_status}</td><td>{item.status}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_demo_sessions', item.id, `Demo: ${item.full_name}`)}>Delete</button></td></tr>)}</tbody>
             </table></div>
           </details>
-          <h3 style={{ marginTop: 24 }}>Student Records — {trainingStudents.length} Total Students</h3>
+          <details className="apx-card apx-training-module">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👨‍🎓 Student Records ({trainingStudents.length} Total Students)</summary>
           {['IT', 'Non-IT', 'HR'].map(category => {
             const categoryStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === category)
             const batchNames = [...new Set(categoryStudents.map(student => (student.batch_name || '').trim() || 'Unassigned'))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
@@ -3538,7 +3583,9 @@ function App() {
               </div>}
             </div>
           })}
-          <h3 style={{ marginTop: 24 }}>Record Course Fee Instalment</h3>
+          </details>
+          <details className="apx-card apx-training-module">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💳 Record Course Fee Instalment</summary>
           <form onSubmit={addTrainingPayment}>
             <div className="apx-grid">
               <label className="apx-label">Student
@@ -3558,7 +3605,9 @@ function App() {
             </div>
             <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Payment</button>
           </form>
-          <h3 style={{ marginTop: 24 }}>Training Attendance</h3>
+          </details>
+          <details className="apx-card apx-training-module">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗓️ Training Attendance</summary>
           <form onSubmit={addTrainingAttendance}>
             <div className="apx-grid">
               <label className="apx-label">Student
@@ -3576,7 +3625,9 @@ function App() {
             </div>
             <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Attendance</button>
           </form>
-          <h3 style={{ marginTop: 24 }}>Recent Attendance</h3>
+          </details>
+          <details className="apx-card apx-training-module">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📋 Recent Attendance ({trainingAttendance.length})</summary>
           <div className="apx-tablewrap">
             <table className="apx-table">
               <thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Topic</th><th>Action</th></tr></thead>
@@ -3586,6 +3637,8 @@ function App() {
               })}</tbody>
             </table>
           </div>
+          </details>
+          </details>
         </div>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 College Workshops Management ({colleges.length} Colleges · {collegeWorkshops.length} Programs · {workshopRegistrations.length} Students) — Click to Open</summary>
