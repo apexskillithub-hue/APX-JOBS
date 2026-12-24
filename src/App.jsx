@@ -2800,7 +2800,7 @@ function App() {
           <button onClick={() => setPage('home')}>Home</button>
           <button onClick={() => setPage('courses')}>Courses</button>
           <button onClick={() => setPage('training')}>Training</button>
-          <button onClick={() => setPage('jobs')}>Find Jobs</button>
+          <button onClick={() => setPage('jobs')}>Careers</button>
           <button onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Contact</button>
           {session ? <>
             <button onClick={() => setPage(role)}>Dashboard</button>
@@ -2875,7 +2875,7 @@ function App() {
     )
     return (
       <section className="apx-section">
-        <h2>Find Jobs</h2>
+        <h2>Careers</h2>
         <p className="apx-muted">Latest hiring requirements shared with APX WORKS. Select a role to send your interest.</p>
         <div className="apx-card apx-grid">
           <input className="apx-input" placeholder="Search job title, skill or company" value={search} onChange={e => setSearch(e.target.value)} />
