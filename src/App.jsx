@@ -3553,6 +3553,60 @@ function App() {
             <div className="apx-card" key={label}><b>{label}</b><h2>{value}</h2></div>
           ))}
         </div>
+        <div className="apx-admin-category">
+          <h3>👥 Staff &amp; Employees</h3>
+          <div className="apx-admin-module-grid">
+            <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
+              <summary style={{cursor:'pointer',fontWeight:800,fontSize:18,padding:'4px 0'}}>👤 Employees — {staffEmployees.length} | Add Employee &amp; Salary</summary>
+              <div className="apx-grid">
+                <div className="apx-card"><b>Total Employees</b><h2>{staffEmployees.length}</h2></div>
+                <div className="apx-card"><b>Active Employees</b><h2>{staffEmployees.filter(x=>x.employment_status==='Active').length}</h2></div>
+                <div className="apx-card"><b>Monthly Salary Budget</b><h2>₹{staffEmployees.filter(x=>x.employment_status==='Active').reduce((s,x)=>s+Number(x.monthly_salary||0),0).toLocaleString('en-IN')}</h2></div>
+                <div className="apx-card"><b>Pending Salaries</b><h2>₹{staffEmployees.filter(x=>x.employment_status==='Active'&&x.salary_status!=='Paid').reduce((s,x)=>s+Number(x.monthly_salary||0),0).toLocaleString('en-IN')}</h2></div>
+              </div>
+              <h3>Add Employee</h3>
+              <form onSubmit={addStaffEmployee}>
+                <div className="apx-grid">
+                  <Field label="Employee ID (optional)" value={staffEmployeeForm.employee_code} onChange={v=>setStaffEmployeeForm(p=>({...p,employee_code:v}))}/>
+                  <Field label="Employee Name" value={staffEmployeeForm.full_name} onChange={v=>setStaffEmployeeForm(p=>({...p,full_name:v}))} required/>
+                  <Field label="Mobile" value={staffEmployeeForm.mobile} onChange={v=>setStaffEmployeeForm(p=>({...p,mobile:v}))}/>
+                  <Field label="Email" type="email" value={staffEmployeeForm.email} onChange={v=>setStaffEmployeeForm(p=>({...p,email:v}))}/>
+                  <Field label="Designation" value={staffEmployeeForm.designation} onChange={v=>setStaffEmployeeForm(p=>({...p,designation:v}))}/>
+                  <Field label="Department" value={staffEmployeeForm.department} onChange={v=>setStaffEmployeeForm(p=>({...p,department:v}))}/>
+                  <Field label="Joining Date" type="date" value={staffEmployeeForm.joining_date} onChange={v=>setStaffEmployeeForm(p=>({...p,joining_date:v}))}/>
+                  <Field label="Duty From" type="time" value={staffEmployeeForm.duty_start_time} onChange={v=>setStaffEmployeeForm(p=>({...p,duty_start_time:v}))}/>
+                  <Field label="Duty To" type="time" value={staffEmployeeForm.duty_end_time} onChange={v=>setStaffEmployeeForm(p=>({...p,duty_end_time:v}))}/>
+                  <Field label="Daily Working Hours" type="number" value={staffEmployeeForm.hours_per_day} onChange={v=>setStaffEmployeeForm(p=>({...p,hours_per_day:v}))}/>
+                  <Field label="Monthly Total Hours (month end)" type="number" value={staffEmployeeForm.total_hours_month} onChange={v=>setStaffEmployeeForm(p=>({...p,total_hours_month:v}))}/>
+                  <Field label="Monthly Salary (₹)" type="number" value={staffEmployeeForm.monthly_salary} onChange={v=>setStaffEmployeeForm(p=>({...p,monthly_salary:v}))} required/>
+                  <Field label="Salary Month" type="month" value={staffEmployeeForm.salary_month.slice(0,7)} onChange={v=>setStaffEmployeeForm(p=>({...p,salary_month:v+'-01'}))}/>
+                  <Field label="Salary Paid Date" type="date" value={staffEmployeeForm.salary_paid_date} onChange={v=>setStaffEmployeeForm(p=>({...p,salary_paid_date:v}))}/>
+                  <label className="apx-label">Salary Status<select className="apx-input" value={staffEmployeeForm.salary_status} onChange={e=>setStaffEmployeeForm(p=>({...p,salary_status:e.target.value}))}><option>Pending</option><option>Paid</option><option>Partially Paid</option></select></label>
+                  <label className="apx-label">Employment Status<select className="apx-input" value={staffEmployeeForm.employment_status} onChange={e=>setStaffEmployeeForm(p=>({...p,employment_status:e.target.value}))}><option>Active</option><option>Inactive</option></select></label>
+                  <label className="apx-label" style={{gridColumn:'1/-1'}}>Notes<textarea className="apx-input" rows="2" value={staffEmployeeForm.notes} onChange={e=>setStaffEmployeeForm(p=>({...p,notes:e.target.value}))}/></label>
+                </div>
+                <button className="apx-btn" type="submit">Add Employee</button>
+              </form>
+              <h3>Employee Records &amp; Monthly Payroll</h3>
+              <div className="apx-tablewrap"><table className="apx-table">
+                <thead><tr><th>Employee</th><th>Designation / Department</th><th>Duty Time</th><th>Hours / Day</th><th>Month Total Hours</th><th>Monthly Salary</th><th>Salary Month</th><th>Paid Date</th><th>Salary Status</th><th>Employment</th><th>Update</th></tr></thead>
+                <tbody>{staffEmployees.map(emp=><tr key={emp.id}>
+                  <td>{emp.full_name}<br/><small>{emp.employee_code||''} {emp.mobile||''}</small></td>
+                  <td>{emp.designation||'—'}<br/><small>{emp.department||'—'}</small></td>
+                  <td>{emp.duty_start_time?.slice(0,5)||'—'} – {emp.duty_end_time?.slice(0,5)||'—'}</td>
+                  <td>{emp.hours_per_day??'—'}</td>
+                  <td><input className="apx-input" style={{width:90}} type="number" min="0" value={emp.total_hours_month??0} onChange={e=>setStaffEmployees(prev=>prev.map(x=>x.id===emp.id?{...x,total_hours_month:e.target.value}:x))} onBlur={e=>updateStaffEmployee(emp.id,'total_hours_month',Number(e.target.value))}/></td>
+                  <td>₹{Number(emp.monthly_salary||0).toLocaleString('en-IN')}</td>
+                  <td>{emp.salary_month?.slice(0,7)||'—'}</td>
+                  <td>{emp.salary_paid_date||'—'}</td>
+                  <td><select className="apx-input" value={emp.salary_status} onChange={e=>updateStaffEmployee(emp.id,'salary_status',e.target.value)}><option>Pending</option><option>Paid</option><option>Partially Paid</option></select></td>
+                  <td><select className="apx-input" value={emp.employment_status} onChange={e=>updateStaffEmployee(emp.id,'employment_status',e.target.value)}><option>Active</option><option>Inactive</option></select></td>
+                  <td><button type="button" className="apx-btn2" onClick={()=>updateStaffEmployee(emp.id,'salary_paid_date',new Date().toISOString().slice(0,10))}>Mark Paid Today</button></td>
+                </tr>)}</tbody>
+              </table></div>
+            </details>
+          </div>
+        </div>
         <div className="apx-card apx-training-management">
           <h3>APX WORKS — Training Management</h3>
           <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
@@ -4167,60 +4221,7 @@ function App() {
           </table></div>
         </details>
           </div>
-        <div className="apx-admin-category">
-          <h3>👥 Staff &amp; Employees</h3>
-          <div className="apx-admin-module-grid">
-            <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
-              <summary style={{cursor:'pointer',fontWeight:800,fontSize:18,padding:'4px 0'}}>👤 Employees — {staffEmployees.length} | Add Employee &amp; Salary</summary>
-              <div className="apx-grid">
-                <div className="apx-card"><b>Total Employees</b><h2>{staffEmployees.length}</h2></div>
-                <div className="apx-card"><b>Active Employees</b><h2>{staffEmployees.filter(x=>x.employment_status==='Active').length}</h2></div>
-                <div className="apx-card"><b>Monthly Salary Budget</b><h2>₹{staffEmployees.filter(x=>x.employment_status==='Active').reduce((s,x)=>s+Number(x.monthly_salary||0),0).toLocaleString('en-IN')}</h2></div>
-                <div className="apx-card"><b>Pending Salaries</b><h2>₹{staffEmployees.filter(x=>x.employment_status==='Active'&&x.salary_status!=='Paid').reduce((s,x)=>s+Number(x.monthly_salary||0),0).toLocaleString('en-IN')}</h2></div>
-              </div>
-              <h3>Add Employee</h3>
-              <form onSubmit={addStaffEmployee}>
-                <div className="apx-grid">
-                  <Field label="Employee ID (optional)" value={staffEmployeeForm.employee_code} onChange={v=>setStaffEmployeeForm(p=>({...p,employee_code:v}))}/>
-                  <Field label="Employee Name" value={staffEmployeeForm.full_name} onChange={v=>setStaffEmployeeForm(p=>({...p,full_name:v}))} required/>
-                  <Field label="Mobile" value={staffEmployeeForm.mobile} onChange={v=>setStaffEmployeeForm(p=>({...p,mobile:v}))}/>
-                  <Field label="Email" type="email" value={staffEmployeeForm.email} onChange={v=>setStaffEmployeeForm(p=>({...p,email:v}))}/>
-                  <Field label="Designation" value={staffEmployeeForm.designation} onChange={v=>setStaffEmployeeForm(p=>({...p,designation:v}))}/>
-                  <Field label="Department" value={staffEmployeeForm.department} onChange={v=>setStaffEmployeeForm(p=>({...p,department:v}))}/>
-                  <Field label="Joining Date" type="date" value={staffEmployeeForm.joining_date} onChange={v=>setStaffEmployeeForm(p=>({...p,joining_date:v}))}/>
-                  <Field label="Duty From" type="time" value={staffEmployeeForm.duty_start_time} onChange={v=>setStaffEmployeeForm(p=>({...p,duty_start_time:v}))}/>
-                  <Field label="Duty To" type="time" value={staffEmployeeForm.duty_end_time} onChange={v=>setStaffEmployeeForm(p=>({...p,duty_end_time:v}))}/>
-                  <Field label="Daily Working Hours" type="number" value={staffEmployeeForm.hours_per_day} onChange={v=>setStaffEmployeeForm(p=>({...p,hours_per_day:v}))}/>
-                  <Field label="Monthly Total Hours (month end)" type="number" value={staffEmployeeForm.total_hours_month} onChange={v=>setStaffEmployeeForm(p=>({...p,total_hours_month:v}))}/>
-                  <Field label="Monthly Salary (₹)" type="number" value={staffEmployeeForm.monthly_salary} onChange={v=>setStaffEmployeeForm(p=>({...p,monthly_salary:v}))} required/>
-                  <Field label="Salary Month" type="month" value={staffEmployeeForm.salary_month.slice(0,7)} onChange={v=>setStaffEmployeeForm(p=>({...p,salary_month:v+'-01'}))}/>
-                  <Field label="Salary Paid Date" type="date" value={staffEmployeeForm.salary_paid_date} onChange={v=>setStaffEmployeeForm(p=>({...p,salary_paid_date:v}))}/>
-                  <label className="apx-label">Salary Status<select className="apx-input" value={staffEmployeeForm.salary_status} onChange={e=>setStaffEmployeeForm(p=>({...p,salary_status:e.target.value}))}><option>Pending</option><option>Paid</option><option>Partially Paid</option></select></label>
-                  <label className="apx-label">Employment Status<select className="apx-input" value={staffEmployeeForm.employment_status} onChange={e=>setStaffEmployeeForm(p=>({...p,employment_status:e.target.value}))}><option>Active</option><option>Inactive</option></select></label>
-                  <label className="apx-label" style={{gridColumn:'1/-1'}}>Notes<textarea className="apx-input" rows="2" value={staffEmployeeForm.notes} onChange={e=>setStaffEmployeeForm(p=>({...p,notes:e.target.value}))}/></label>
-                </div>
-                <button className="apx-btn" type="submit">Add Employee</button>
-              </form>
-              <h3>Employee Records &amp; Monthly Payroll</h3>
-              <div className="apx-tablewrap"><table className="apx-table">
-                <thead><tr><th>Employee</th><th>Designation / Department</th><th>Duty Time</th><th>Hours / Day</th><th>Month Total Hours</th><th>Monthly Salary</th><th>Salary Month</th><th>Paid Date</th><th>Salary Status</th><th>Employment</th><th>Update</th></tr></thead>
-                <tbody>{staffEmployees.map(emp=><tr key={emp.id}>
-                  <td>{emp.full_name}<br/><small>{emp.employee_code||''} {emp.mobile||''}</small></td>
-                  <td>{emp.designation||'—'}<br/><small>{emp.department||'—'}</small></td>
-                  <td>{emp.duty_start_time?.slice(0,5)||'—'} – {emp.duty_end_time?.slice(0,5)||'—'}</td>
-                  <td>{emp.hours_per_day??'—'}</td>
-                  <td><input className="apx-input" style={{width:90}} type="number" min="0" value={emp.total_hours_month??0} onChange={e=>setStaffEmployees(prev=>prev.map(x=>x.id===emp.id?{...x,total_hours_month:e.target.value}:x))} onBlur={e=>updateStaffEmployee(emp.id,'total_hours_month',Number(e.target.value))}/></td>
-                  <td>₹{Number(emp.monthly_salary||0).toLocaleString('en-IN')}</td>
-                  <td>{emp.salary_month?.slice(0,7)||'—'}</td>
-                  <td>{emp.salary_paid_date||'—'}</td>
-                  <td><select className="apx-input" value={emp.salary_status} onChange={e=>updateStaffEmployee(emp.id,'salary_status',e.target.value)}><option>Pending</option><option>Paid</option><option>Partially Paid</option></select></td>
-                  <td><select className="apx-input" value={emp.employment_status} onChange={e=>updateStaffEmployee(emp.id,'employment_status',e.target.value)}><option>Active</option><option>Inactive</option></select></td>
-                  <td><button type="button" className="apx-btn2" onClick={()=>updateStaffEmployee(emp.id,'salary_paid_date',new Date().toISOString().slice(0,10))}>Mark Paid Today</button></td>
-                </tr>)}</tbody>
-              </table></div>
-            </details>
-          </div>
-        </div>
+
         </div>
       </section>
     )
