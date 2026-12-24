@@ -3638,7 +3638,6 @@ function App() {
             </table>
           </div>
           </details>
-          </details>
         </div>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 College Workshops Management ({colleges.length} Colleges · {collegeWorkshops.length} Programs · {workshopRegistrations.length} Students) — Click to Open</summary>
