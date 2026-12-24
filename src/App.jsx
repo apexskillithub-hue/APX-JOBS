@@ -1486,6 +1486,37 @@ html,body,#root{min-height:100%;background:#f7faf8}
   letter-spacing:1.8px!important;
 }
 
+/* Footer alignment: stack and center all footer content consistently */
+#root .apx-app footer.apx-footer{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  gap:10px!important;
+  padding:30px 20px!important;
+}
+#root .apx-app footer.apx-footer .apx-footer-brands{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+  text-align:center!important;
+  margin:0 auto!important;
+}
+#root .apx-app footer.apx-footer p{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  text-align:center!important;
+  margin:0 auto!important;
+  line-height:1.6!important;
+}
+@media(max-width:650px){
+  #root .apx-app footer.apx-footer{padding:24px 14px!important;gap:9px!important}
+  #root .apx-app footer.apx-footer .apx-footer-brands{font-size:19px!important}
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
