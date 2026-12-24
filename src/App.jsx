@@ -737,9 +737,11 @@ html,body,#root{min-height:100%;background:#f7faf8}
 
 /* Clean corporate landing page and simple navigation */
 .apx-app .apx-clean-nav{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:15px clamp(18px,5vw,76px);background:#fff!important;border:0!important;border-bottom:1px solid #e8ece9!important;box-shadow:0 4px 20px rgba(20,45,35,.04)}
-.apx-clean-brand{display:flex;align-items:center;gap:11px;border:0!important;background:transparent!important;padding:0!important;color:#123d2c!important}
-.apx-clean-brand .apx-brand-mark{width:170px;height:auto;max-height:86px;object-fit:contain;display:block}
-.apx-clean-brand .apx-logo{font-size:23px!important;letter-spacing:-.8px!important;color:#123d2c!important;-webkit-text-fill-color:#123d2c!important}
+.apx-clean-brand{display:flex;align-items:center;justify-content:center;border:0!important;background:transparent!important;padding:0!important;color:#123d2c!important}
+.apx-brand-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
+.apx-clean-brand .apx-brand-mark{width:104px;height:58px;max-height:58px;object-fit:contain;display:block}
+.apx-brand-name{font-size:19px;font-weight:900;letter-spacing:.4px;color:#092b61!important;-webkit-text-fill-color:#092b61!important}
+.apx-brand-tagline{font-size:8px;font-weight:800;letter-spacing:2px;color:#092b61!important;-webkit-text-fill-color:#092b61!important}
 .apx-clean-links{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
 .apx-app .apx-clean-links button{margin:0;padding:10px 14px;border:0!important;border-radius:8px;background:transparent!important;color:#34463d!important;font-size:14px;font-weight:650}
 .apx-app .apx-clean-links button:hover{background:#edf5f0!important;color:#176b46!important}
@@ -786,10 +788,10 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app .apx-courses-page .apx-section h2,.apx-training-page>h2{color:#173f2e!important}
 @media(max-width:900px){.apx-home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apx-home-hero{grid-template-columns:1fr .7fr}.apx-home-monogram{width:150px;height:150px;font-size:118px}}
 @media(max-width:650px){
- .apx-app .apx-clean-brand .apx-brand-mark{width:138px;max-height:70px}
- .apx-app .apx-clean-nav{padding:12px 14px;gap:10px}
- .apx-clean-brand .apx-brand-mark{width:35px;height:35px}
- .apx-clean-brand .apx-logo{font-size:19px!important}
+ .apx-app .apx-clean-brand .apx-brand-mark{width:88px;height:48px;max-height:48px}
+ .apx-app .apx-clean-nav{padding:10px 14px;gap:10px}
+ .apx-brand-name{font-size:16px}
+ .apx-brand-tagline{font-size:7px;letter-spacing:1.6px}
  .apx-clean-links{width:100%;justify-content:flex-start;gap:3px}
  .apx-app .apx-clean-links button{padding:8px 10px;font-size:13px}
  .apx-home-hero{margin:14px 12px 0;padding:34px 22px;grid-template-columns:1fr;min-height:auto}
@@ -3151,7 +3153,11 @@ function App() {
     return (
       <header className="apx-nav apx-clean-nav">
         <button className="apx-clean-brand" type="button" onClick={() => setPage('home')} aria-label="APX WORKS Home">
-          <img className="apx-brand-mark" src="/apx-logo.svg" alt="APX WORK'S — LET'S WORK TOGETHER" />
+          <span className="apx-brand-stack">
+            <img className="apx-brand-mark" src="/apx-logo.svg" alt="Original APX team and monogram logo" />
+            <span className="apx-brand-name">APX WORKS</span>
+            <span className="apx-brand-tagline">LET'S WORK TOGETHER</span>
+          </span>
         </button>
         <nav className="apx-clean-links" aria-label="Main navigation">
           <button onClick={() => setPage('home')}>Home</button>
