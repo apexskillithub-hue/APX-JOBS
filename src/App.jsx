@@ -531,6 +531,75 @@ html,body,#root{min-height:100%;background:#f7faf8}
 }
 
 
+
+/* Clean corporate landing page and simple navigation */
+.apx-app .apx-clean-nav{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:15px clamp(18px,5vw,76px);background:#fff!important;border:0!important;border-bottom:1px solid #e8ece9!important;box-shadow:0 4px 20px rgba(20,45,35,.04)}
+.apx-clean-brand{display:flex;align-items:center;gap:11px;border:0!important;background:transparent!important;padding:0!important;color:#123d2c!important}
+.apx-clean-brand .apx-brand-mark{width:43px;height:43px}
+.apx-clean-brand .apx-logo{font-size:23px!important;letter-spacing:-.8px!important;color:#123d2c!important;-webkit-text-fill-color:#123d2c!important}
+.apx-clean-links{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.apx-app .apx-clean-links button{margin:0;padding:10px 14px;border:0!important;border-radius:8px;background:transparent!important;color:#34463d!important;font-size:14px;font-weight:650}
+.apx-app .apx-clean-links button:hover{background:#edf5f0!important;color:#176b46!important}
+.apx-app .apx-clean-links .apx-portal-link{background:#176b46!important;color:#fff!important;padding-inline:18px}
+.apx-home-hero{max-width:1200px;margin:30px auto 0;padding:clamp(34px,6vw,76px);min-height:430px;border-radius:20px;background:linear-gradient(112deg,#f1f7f3 0%,#f7faf8 54%,#e7f1eb 100%);display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:24px;overflow:hidden}
+.apx-home-hero-copy{max-width:640px;position:relative;z-index:2}
+.apx-home-hero .apx-hero-tag,.apx-home-eyebrow{font-size:12px;font-weight:800;letter-spacing:1.7px;color:#24734e;margin:0 0 15px}
+.apx-home-hero h1{font-size:clamp(38px,5.2vw,64px);line-height:1.06;letter-spacing:-2.8px;color:#153d2d;margin:0 0 20px;font-weight:800}
+.apx-home-hero-copy>p:not(.apx-hero-tag){max-width:560px;color:#596b61;line-height:1.8;font-size:17px}
+.apx-home-hero .apx-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.apx-app .apx-home-hero .apx-btn{background:#176b46!important;color:#fff!important;border:1px solid #176b46!important;border-radius:8px;padding:13px 20px}
+.apx-app .apx-home-hero .apx-btn2{background:transparent!important;color:#176b46!important;border:1px solid #b9cfc1!important;border-radius:8px;padding:13px 20px}
+.apx-home-hero-art{position:relative;min-height:290px;display:grid;place-items:center}
+.apx-home-monogram{width:190px;height:190px;border-radius:42px;display:grid;place-items:center;font-size:150px;line-height:1;font-weight:900;color:#fff;background:linear-gradient(145deg,#1a7650,#0e4932);box-shadow:0 24px 65px rgba(21,87,57,.24);transform:rotate(-8deg);z-index:2}
+.apx-home-orbit{position:absolute;border:1px solid rgba(33,112,75,.18);border-radius:50%;width:290px;height:290px}
+.apx-home-orbit-two{width:350px;height:210px;transform:rotate(-32deg)}
+.apx-home-dot{position:absolute;width:15px;height:15px;border-radius:50%;background:#d4ad55;z-index:3}
+.apx-home-dot-one{top:38px;right:18%}.apx-home-dot-two{bottom:28px;left:15%;width:10px;height:10px;background:#2c8b60}
+.apx-home-intro{max-width:850px;margin:78px auto 66px;text-align:center;padding:0 20px}
+.apx-home-intro h2,.apx-home-section-heading h2,.apx-home-about h2,.apx-home-contact h2{font-size:clamp(28px,3.5vw,42px);line-height:1.2;letter-spacing:-1.2px;color:#173f2e;margin:0 0 16px;font-weight:750}
+.apx-home-intro>p:last-child{font-size:16px;line-height:1.8;color:#66756c;max-width:690px;margin:auto}
+.apx-home-services{max-width:1200px;margin:0 auto;padding:0 20px 66px}
+.apx-home-section-heading{text-align:center;margin-bottom:28px}
+.apx-home-service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.apx-home-service{background:#fff;border:1px solid #e7eee9;border-radius:13px;padding:24px 21px;min-height:235px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 6px 24px rgba(24,63,44,.035)}
+.apx-home-service-number{font-size:12px;font-weight:800;color:#b28b39;letter-spacing:1px;margin-bottom:22px}
+.apx-home-service h3{font-size:19px;line-height:1.3;color:#1a4331;margin:0 0 10px}
+.apx-home-service p{font-size:14px;line-height:1.7;color:#69766e;margin:0 0 18px}
+.apx-home-service button{margin:auto 0 0;padding:0;border:0;background:transparent;color:#176b46;font-size:14px;font-weight:750}
+.apx-home-service button span{margin-left:5px}
+.apx-home-about{max-width:1160px;margin:0 auto 70px;padding:42px clamp(22px,5vw,58px);background:#f0f6f2;border-radius:16px;display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}
+.apx-home-about>div:last-child p,.apx-home-about li{color:#5e7065;line-height:1.8;font-size:15px}
+.apx-home-about ul{padding-left:20px;margin-bottom:0}
+.apx-home-contact{max-width:1160px;margin:0 auto 40px;padding:38px clamp(22px,5vw,55px);border-radius:15px;background:#153f2e;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.apx-home-contact h2{color:#fff;margin-bottom:8px}
+.apx-home-contact p:last-child{color:#d5e5db;line-height:1.7}
+.apx-home-contact .apx-home-eyebrow{color:#d9bd79}
+.apx-app .apx-home-contact .apx-btn{background:#fff!important;color:#175b3d!important;border:0!important;border-radius:8px;padding:13px 21px;white-space:nowrap}
+.apx-page-intro{padding:44px 24px;margin:0 0 32px;text-align:center;border-radius:16px;background:#f0f6f2}
+.apx-page-intro h1{font-size:clamp(32px,4vw,48px);color:#173f2e;margin:0 0 10px;font-weight:800}
+.apx-page-intro p:last-child{color:#66756c;line-height:1.7}
+.apx-app .apx-courses-page .apx-card,.apx-app .apx-training-page .apx-card{border:1px solid #e7eee9!important;border-top:1px solid #e7eee9!important;border-radius:13px;box-shadow:0 5px 20px rgba(24,63,44,.04)}
+.apx-app .apx-courses-page .apx-btn,.apx-app .apx-training-page .apx-btn{background:#176b46!important;border:1px solid #176b46!important;border-radius:8px}
+.apx-app .apx-courses-page .apx-section h2,.apx-training-page>h2{color:#173f2e!important}
+@media(max-width:900px){.apx-home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apx-home-hero{grid-template-columns:1fr .7fr}.apx-home-monogram{width:150px;height:150px;font-size:118px}}
+@media(max-width:650px){
+ .apx-app .apx-clean-nav{padding:12px 14px;gap:10px}
+ .apx-clean-brand .apx-brand-mark{width:35px;height:35px}
+ .apx-clean-brand .apx-logo{font-size:19px!important}
+ .apx-clean-links{width:100%;justify-content:flex-start;gap:3px}
+ .apx-app .apx-clean-links button{padding:8px 10px;font-size:13px}
+ .apx-home-hero{margin:14px 12px 0;padding:34px 22px;grid-template-columns:1fr;min-height:auto}
+ .apx-home-hero h1{font-size:39px;letter-spacing:-1.8px}
+ .apx-home-hero-art{min-height:190px}
+ .apx-home-monogram{width:128px;height:128px;font-size:100px;border-radius:28px}
+ .apx-home-orbit{width:220px;height:220px}.apx-home-orbit-two{width:265px;height:160px}
+ .apx-home-intro{margin:52px auto 45px}
+ .apx-home-service-grid{grid-template-columns:1fr}
+ .apx-home-service{min-height:0}
+ .apx-home-about{margin:0 12px 45px;grid-template-columns:1fr;gap:10px;padding:28px 23px}
+ .apx-home-contact{margin:0 12px 30px;align-items:flex-start;flex-direction:column}
+ .apx-page-intro{padding:32px 16px}
+}
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -1855,25 +1924,22 @@ function App() {
 
   function Header() {
     return (
-      <header className="apx-nav">
-        <div className="apx-brand"><img className="apx-brand-mark" src="/apx-logo.svg" alt="APX symbol" /><div className="apx-logo">APX WORKS</div></div>
-        <div className="apx-nav-search">
-          <input className="apx-input apx-site-search" type="search" value={siteSearch} onChange={e => setSiteSearch(e.target.value)} placeholder="Search courses, internships, jobs, companies & services..." aria-label="Search all APX WORKS offerings" />
-        </div>
-        <div>
+      <header className="apx-nav apx-clean-nav">
+        <button className="apx-clean-brand" type="button" onClick={() => setPage('home')} aria-label="APX WORKS Home">
+          <img className="apx-brand-mark" src="/apx-logo.svg" alt="APX symbol" />
+          <span className="apx-logo">APX WORKS</span>
+        </button>
+        <nav className="apx-clean-links" aria-label="Main navigation">
           <button onClick={() => setPage('home')}>Home</button>
-          <button onClick={() => setPage('jobs')}>Find Jobs</button>
-          <button onClick={() => setPage('services')}>Our Services</button>
           <button onClick={() => setPage('courses')}>Courses</button>
+          <button onClick={() => setPage('training')}>Training</button>
+          <button onClick={() => setPage('jobs')}>Find Jobs</button>
+          <button onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Contact</button>
           {session ? <>
             <button onClick={() => setPage(role)}>Dashboard</button>
             <button onClick={logout}>Logout</button>
-          </> : <>
-            <button onClick={() => { setPage('auth'); setAuthMode('login'); setEmail(''); setPassword('') }}>
-              Company Portal
-            </button>
-          </>}
-        </div>
+          </> : <button className="apx-portal-link" onClick={() => { setPage('auth'); setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal</button>}
+        </nav>
       </header>
     )
   }
@@ -2845,12 +2911,7 @@ function App() {
       <style>{css}</style>
       <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
       {Header()}
-      <div className="apx-festival-banner" role="status">
-        {festivalTheme.icons.map((icon, index) => <span key={index}>{icon}</span>)}
-        <span>{festivalTheme.title}</span>
-        <span>{festivalTheme.message}</span>
-      </div>
-      {festivalTheme.key === 'christmas' && <div className="apx-christmas-snow" aria-hidden="true" />}
+
       {siteSearchTerm && (
         <section className="apx-main apx-search-results" aria-live="polite">
           <h2>Search Results</h2>
@@ -2873,75 +2934,111 @@ function App() {
 
       <main className="apx-main">
         {page === 'home' && <>
-          <section className="apx-hero">
-            <div className="apx-weather">
-              <span className="apx-sun">{festivalTheme.icons[0]}</span>
-              <span className="apx-cloud">{festivalTheme.icons[1] || '✨'}</span>
-              <span>{festivalTheme.message}</span>
-            </div>
-            <p className="apx-hero-tag">APX WORKS | CAREERS, TRAINING & HIRING PLATFORM</p>
-            <h1>Build Skills. Grow Careers.</h1>
-            {festivalTheme.key === 'christmas' && <div className="apx-newyear-countdown" aria-label="Countdown to New Year 2027">
-              <p>COUNTDOWN TO 2027</p>
-              <div className="apx-countdown-units">{getNewYearCountdown(countdownNow).map(unit => <div className="apx-countdown-unit" key={unit.label}><strong>{String(unit.value).padStart(2, '0')}</strong><span>{unit.label}</span></div>)}</div>
-            </div>}
-            <p>
-              APX WORKS brings together IT and Non-IT training, college internships,
-              workshops, recruitment and company empanelment through APX JOBS.
-            </p>
-            <div className="apx-hero-actions">
-              <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Send Enquiry</button>
-              <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
-              <button className="apx-btn" onClick={() => setPage('apx-careers')}>APX WORKS Careers</button>
-            </div>
-          </section>
-
-          <section className="apx-section">
-            <h2>Our Business Services</h2>
-            <div className="apx-grid">
-              <div className="apx-card"><h3>Training Programs</h3><p>IT and Non-IT skill development programs.</p><button className="apx-btn" onClick={() => setPage('courses')}>View Courses</button></div>
-              <div className="apx-card"><h3>College Internships</h3><p>Internship opportunities and practical exposure for students.</p><button className="apx-btn" onClick={() => setPage('college')}>Explore Internships</button></div>
-              <div className="apx-card"><h3>College Workshops</h3><p>Technology workshops, career guidance and interview preparation.</p><button className="apx-btn" onClick={() => setPage('college')}>Explore Workshops</button></div>
-              <div className="apx-card"><h3>Job Placements</h3><p>Candidate preparation, recruitment coordination and placement assistance.</p><button className="apx-btn" onClick={() => setPage('services')}>Learn More</button></div>
-              <div className="apx-card"><h3>Company Empanelment</h3><p>Partner with APX WORKS for hiring and recruitment services.</p><button className="apx-btn" onClick={() => setPage('company-empanelment')}>Partner With Us</button></div>
-              <div className="apx-card"><h3>Custom Website Development</h3><p>We create business and professional websites based on your requirements. Pricing is shared after reviewing project scope and features.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'Custom Website Development' }); setPage('enquiry') }}>Request a Quote</button></div>
-            </div>
-          </section>
-
-          <section className="apx-section"><h2>Training & Career Programs</h2>{CourseCards()}<button className="apx-btn" onClick={() => setPage('courses')}>View All Courses</button></section>
-          <section className="apx-section"><h2>College Internships & Workshops</h2>{CollegeCards()}</section>
-          <section className="apx-section"><h2>Recruitment & Corporate Services</h2>{HiringCards()}</section>
-
-          <section className="apx-section apx-card">
-            <h2>About APX WORKS</h2>
-            <p>APX WORKS supports students, job seekers, colleges and companies through skill development, internships, workshops and recruitment services. APX JOBS is the online careers and hiring platform of APX WORKS.</p>
-          </section>
-          <section className="apx-section">
-            <h2>Our Successful Placements</h2>
-            <p className="apx-muted">Celebrating career milestones achieved with APX WORKS.</p>
-            <div className="apx-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <div>
-                  <span className="apx-pill apx-success-placement">Successful Placement</span>
-                  <h3 style={{ margin: '12px 0 4px' }}>Tech Mahindra</h3>
-                  <p className="apx-muted" style={{ margin: 0 }}>International Voice Process</p>
-                  <p className="apx-muted" style={{ margin: '6px 0 0' }}>Selected on 23 December 2026</p>
-                </div>
-                <div className="apx-price">₹3 LPA</div>
-              </div>
-              <div className="apx-grid" style={{ marginTop: 18 }}>
-                {['Parsad', 'Sri Lekha', 'Swati', 'Pranitha', 'Sagarika'].map(name => (
-                  <div className="apx-card" key={name} style={{ marginBottom: 0, textAlign: 'center' }}>
-                    <h3 style={{ margin: 0 }}>{name}</h3>
-                  </div>
-                ))}
+          <section className="apx-home-hero">
+            <div className="apx-home-hero-copy">
+              <p className="apx-hero-tag">CAREERS · TRAINING · RECRUITMENT · TECHNOLOGY</p>
+              <h1>Building Skills.<br />Connecting Careers.</h1>
+              <p>APX WORKS helps people grow through practical training, career opportunities and recruitment services — while helping organisations find the right talent.</p>
+              <div className="apx-hero-actions">
+                <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
+                <button className="apx-btn2" onClick={() => setPage('jobs')}>Find Opportunities</button>
               </div>
             </div>
+            <div className="apx-home-hero-art" aria-hidden="true">
+              <div className="apx-home-orbit apx-home-orbit-one"></div>
+              <div className="apx-home-orbit apx-home-orbit-two"></div>
+              <div className="apx-home-monogram">A</div>
+              <span className="apx-home-dot apx-home-dot-one"></span>
+              <span className="apx-home-dot apx-home-dot-two"></span>
+            </div>
+          </section>
+
+          <section className="apx-home-intro">
+            <p className="apx-home-eyebrow">WELCOME TO APX WORKS</p>
+            <h2>One partner for learning, hiring and growth.</h2>
+            <p>From job-ready training and college programs to recruitment and digital solutions, we bring the right people and opportunities together.</p>
+          </section>
+
+          <section className="apx-home-services">
+            <div className="apx-home-section-heading">
+              <p className="apx-home-eyebrow">WHAT WE DO</p>
+              <h2>Solutions that move you forward</h2>
+            </div>
+            <div className="apx-home-service-grid">
+              <article className="apx-home-service">
+                <span className="apx-home-service-number">01</span>
+                <h3>Training & Development</h3>
+                <p>Practical IT and Non-IT programs designed to build confidence and workplace-ready skills.</p>
+                <button onClick={() => setPage('training')}>Explore Training <span>→</span></button>
+              </article>
+              <article className="apx-home-service">
+                <span className="apx-home-service-number">02</span>
+                <h3>Recruitment & Careers</h3>
+                <p>Career opportunities for candidates and hiring support for growing organisations.</p>
+                <button onClick={() => setPage('jobs')}>Explore Careers <span>→</span></button>
+              </article>
+              <article className="apx-home-service">
+                <span className="apx-home-service-number">03</span>
+                <h3>College Programs</h3>
+                <p>Internships, workshops, AI sessions and career-readiness programs for colleges.</p>
+                <button onClick={() => setPage('college')}>View College Programs <span>→</span></button>
+              </article>
+              <article className="apx-home-service">
+                <span className="apx-home-service-number">04</span>
+                <h3>Business & Digital Services</h3>
+                <p>Recruitment partnerships and custom website development shaped around business needs.</p>
+                <button onClick={() => setPage('services')}>Discover Services <span>→</span></button>
+              </article>
+            </div>
+          </section>
+
+          <section className="apx-home-about">
+            <div>
+              <p className="apx-home-eyebrow">WHY APX WORKS</p>
+              <h2>Focused on people.<br />Driven by possibilities.</h2>
+            </div>
+            <div>
+              <p>We support students, job seekers, colleges and companies with clear pathways to learn, connect and progress.</p>
+              <ul>
+                <li>Practical, career-focused learning</li>
+                <li>IT and Non-IT recruitment support</li>
+                <li>College workshops and internship programs</li>
+                <li>Business solutions built around your requirements</li>
+              </ul>
+            </div>
+          </section>
+
+          <section className="apx-home-contact">
+            <div>
+              <p className="apx-home-eyebrow">LET'S WORK TOGETHER</p>
+              <h2>Have a goal in mind?</h2>
+              <p>Tell us what you are looking for. Our team will help you find the right next step.</p>
+            </div>
+            <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Get in Touch <span>→</span></button>
           </section>
         </>}
 
-
-        {page === 'courses' && <section className="apx-section"><h2>APX WORKS Training Programs</h2><p>IT and Non-IT skill development programs.</p>{CourseCards()}</section>}
+        {page === 'training' && <section className="apx-section apx-training-page">
+          <div className="apx-page-intro">
+            <p className="apx-home-eyebrow">LEARN WITH APX WORKS</p>
+            <h1>Training Programs</h1>
+            <p>Explore professional IT and Non-IT training, college internships and practical workshops.</p>
+          </div>
+          <h2>Professional Courses</h2>
+          <p className="apx-muted">Structured programs for students, freshers and working professionals.</p>
+          {CourseCards()}
+          <h2 style={{ marginTop: 42 }}>College Internships & Workshops</h2>
+          <p className="apx-muted">Hands-on learning, technology exposure and career-readiness programs for campus groups.</p>
+          {CollegeCards()}
+        </section>}
+        {page === 'courses' && <section className="apx-section apx-courses-page">
+          <div className="apx-page-intro">
+            <p className="apx-home-eyebrow">FIND YOUR NEXT SKILL</p>
+            <h1>Explore All Courses</h1>
+            <p>Choose a course to view details and send an enquiry to APX WORKS.</p>
+          </div>
+          {CourseCards()}
+        </section>}
         {page === 'jobs' && JobList()}
 
         {page === 'apx-careers' && (
