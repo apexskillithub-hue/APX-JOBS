@@ -446,6 +446,64 @@ a{color:#1a73e8}
 @media(max-width:380px){
   .apx-admin-dashboard{grid-template-columns:1fr}
 }
+/* Consistent click-to-open / click-to-close cards for every admin section */
+.apx-admin-dashboard details.apx-card,
+.apx-admin-dashboard details.apx-training-module{
+  box-sizing:border-box;
+  border:1px solid #dfe3eb;
+  border-radius:16px;
+  background:var(--apx-card-bg, #fff);
+  box-shadow:0 4px 14px rgba(32,45,70,.07);
+  overflow:hidden;
+  transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease;
+}
+.apx-admin-dashboard details.apx-card:hover,
+.apx-admin-dashboard details.apx-training-module:hover{
+  border-color:#9bbcf0;
+  box-shadow:0 8px 20px rgba(32,45,70,.11);
+}
+.apx-admin-dashboard details.apx-card>summary,
+.apx-admin-dashboard details.apx-training-module>summary{
+  cursor:pointer;
+  user-select:none;
+  position:relative;
+  padding-right:42px!important;
+}
+.apx-admin-dashboard details.apx-card>summary::-webkit-details-marker,
+.apx-admin-dashboard details.apx-training-module>summary::-webkit-details-marker{
+  display:none;
+}
+.apx-admin-dashboard details.apx-card>summary::after,
+.apx-admin-dashboard details.apx-training-module>summary::after{
+  content:"+";
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  width:26px;
+  height:26px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#edf3ff;
+  color:#174ea6;
+  font-size:20px;
+  font-weight:700;
+}
+.apx-admin-dashboard details.apx-card[open]>summary::after,
+.apx-admin-dashboard details.apx-training-module[open]>summary::after{
+  content:"−";
+}
+.apx-admin-dashboard details.apx-card[open],
+.apx-admin-dashboard details.apx-training-module[open]{
+  grid-column:1/-1;
+}
+@media(prefers-color-scheme:dark){
+  .apx-admin-dashboard details.apx-card,
+  .apx-admin-dashboard details.apx-training-module{background:#171b24;border-color:#394252}
+  .apx-admin-dashboard details.apx-card>summary::after,
+  .apx-admin-dashboard details.apx-training-module>summary::after{background:#26354d;color:#c8dcff}
+}
 /* Keep each training fee value directly beneath its own heading on narrow screens. */
 .apx-training-fee-table{min-width:780px;table-layout:auto}
 .apx-training-fee-table th,.apx-training-fee-table td{white-space:nowrap;vertical-align:middle}
