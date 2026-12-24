@@ -600,6 +600,70 @@ html,body,#root{min-height:100%;background:#f7faf8}
  .apx-home-contact{margin:0 12px 30px;align-items:flex-start;flex-direction:column}
  .apx-page-intro{padding:32px 16px}
 }
+
+/* Christmas and New Year seasonal experience */
+.apx-festive-banner{
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:0;padding:22px 18px 20px;text-align:center;color:#fff;
+  background:linear-gradient(112deg,#073b2a 0%,#0b563b 42%,#761f32 100%);
+  border-bottom:3px solid #d9b45b;
+}
+.apx-festive-banner:before{
+  content:"✦  ❄  ✧  ❄  ✦  ❄  ✧  ❄  ✦";
+  position:absolute;inset:8px 0 auto;white-space:nowrap;
+  color:rgba(255,255,255,.34);font-size:18px;letter-spacing:clamp(8px,4vw,42px);
+  animation:apx-festive-glimmer 5s ease-in-out infinite;
+}
+.apx-festive-banner:after{
+  content:"";position:absolute;inset:auto -10% -70px;height:110px;
+  background:radial-gradient(ellipse,rgba(255,255,255,.16),transparent 68%);
+  pointer-events:none;
+}
+.apx-festive-inner{position:relative;z-index:1;max-width:1000px;margin:auto}
+.apx-festive-icons{font-size:25px;letter-spacing:12px;margin-bottom:5px}
+.apx-festive-banner h2{font-size:clamp(22px,4vw,34px);margin:5px 0;color:#fff;letter-spacing:.2px}
+.apx-festive-banner p{margin:6px 0;color:#fff;font-size:14px}
+.apx-festive-countdown{display:flex;justify-content:center;gap:9px;margin:14px auto 0;flex-wrap:wrap}
+.apx-festive-countdown span{
+  min-width:65px;padding:8px 11px;border:1px solid rgba(255,230,160,.55);
+  border-radius:12px;background:rgba(0,0,0,.2);color:#fff;font-size:11px;
+  text-transform:uppercase;letter-spacing:.8px
+}
+.apx-festive-countdown b{display:block;font-size:22px;color:#ffe5a1;line-height:1.25}
+@keyframes apx-festive-glimmer{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(3px)}}
+.apx-app[data-festival="christmas"] .apx-clean-nav,
+.apx-app[data-festival="new-year"] .apx-clean-nav{
+  background:rgba(7,55,39,.97);border-bottom:1px solid #b99a52
+}
+.apx-app[data-festival="christmas"] .apx-clean-links button,
+.apx-app[data-festival="new-year"] .apx-clean-links button{
+  color:#fff;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.25)
+}
+.apx-app[data-festival="christmas"] .apx-logo,
+.apx-app[data-festival="new-year"] .apx-logo{
+  background:linear-gradient(90deg,#fff1bf,#fff,#e8c66e);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.apx-app[data-festival="christmas"] .apx-home-hero,
+.apx-app[data-festival="new-year"] .apx-home-hero{
+  background:linear-gradient(125deg,#e7f3e9 0%,#fff5e7 52%,#f8e8eb 100%);
+  border:1px solid #e5d3a0
+}
+.apx-app[data-festival="christmas"] .apx-footer,
+.apx-app[data-festival="new-year"] .apx-footer{
+  background:linear-gradient(110deg,#073b2a,#541c2b);color:#fff;
+  border-top:3px solid #d9b45b
+}
+.apx-app[data-festival="christmas"] .apx-footer p,
+.apx-app[data-festival="new-year"] .apx-footer p,
+.apx-app[data-festival="christmas"] .apx-footer strong,
+.apx-app[data-festival="new-year"] .apx-footer strong{color:#fff}
+@media(max-width:600px){
+  .apx-festive-banner{padding:19px 12px}
+  .apx-festive-icons{font-size:21px;letter-spacing:7px}
+  .apx-festive-countdown span{min-width:58px;padding:7px}
+  .apx-festive-countdown b{font-size:19px}
+}
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -2911,6 +2975,20 @@ function App() {
       <style>{css}</style>
       <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
       {Header()}
+      {(festivalTheme.key === 'christmas' || festivalTheme.key === 'new-year') && (
+        <section className="apx-festive-banner" aria-label="Christmas and New Year celebration">
+          <div className="apx-festive-inner">
+            <div className="apx-festive-icons" aria-hidden="true">🎄 ✨ 🎁 🎆</div>
+            <h2>{festivalTheme.key === 'christmas' ? 'Merry Christmas & Happy New Year!' : 'Happy New Year!'}</h2>
+            <p>{festivalTheme.key === 'christmas' ? 'Warm wishes from APX WORKS • New hopes • New goals • New opportunities' : festivalTheme.message}</p>
+            {festivalTheme.key === 'christmas' && (
+              <div className="apx-festive-countdown" aria-label="New Year countdown">
+                {getNewYearCountdown(countdownNow).map(item => <span key={item.label}><b>{String(item.value).padStart(2, '0')}</b>{item.label}</span>)}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {siteSearchTerm && (
         <section className="apx-main apx-search-results" aria-live="polite">
