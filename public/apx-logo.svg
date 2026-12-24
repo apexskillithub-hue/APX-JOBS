@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" aria-labelledby="title desc">
 <title id="title">APX WORK'S</title><desc id="desc">APX WORK'S corporate logo with team symbol and the tagline Let's Work Together.</desc>
 <defs>
  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16b8ff"/><stop offset=".48" stop-color="#0878ed"/><stop offset="1" stop-color="#0739b9"/></linearGradient>
@@ -21,9 +21,5 @@
 </g>
 <path d="M80 340Q280 190 490 252Q650 295 810 110Q750 265 600 322" fill="none" stroke="url(#swoosh)" stroke-width="18" stroke-linecap="round"/>
 <path d="M82 342Q275 205 476 260" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>
-<g font-family="Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" text-anchor="middle" paint-order="stroke">
- <text x="450" y="420" font-size="75" letter-spacing="2" fill="url(#navy)" stroke="#fff" stroke-width="5">WORK'S</text>
- <text x="450" y="468" font-size="28" letter-spacing="8" fill="url(#navy)" stroke="#fff" stroke-width="3">LET'S WORK TOGETHER</text>
-</g>
-<path d="M50 400h120M730 400h120" stroke="url(#blue)" stroke-width="9" stroke-linecap="round"/>
+
 </svg>
