@@ -2274,18 +2274,19 @@ function App() {
     const payload = {
       category: trainingBatchForm.category,
       batch_name: trainingBatchForm.batch_name.trim(),
+      student_name: trainingBatchForm.student_name.trim(),
       company_name: trainingBatchForm.company_name.trim(),
       package_lpa: Number(trainingBatchForm.package_lpa),
       reference_name: trainingBatchForm.reference_name.trim() || null,
       interview_count: Number(trainingBatchForm.interview_count || 0),
       created_by: session.user.id
     }
-    if (!payload.batch_name || !payload.company_name || !Number.isFinite(payload.package_lpa) || payload.package_lpa < 0) {
-      return notice('Batch name, company name and valid package are required.', true)
+    if (!payload.batch_name || !payload.student_name || !payload.company_name || !Number.isFinite(payload.package_lpa) || payload.package_lpa < 0) {
+      return notice('Batch name, student name, company name and valid package are required.', true)
     }
     const { error } = await supabase.from('apx_training_batches').insert(payload)
-    if (error) return notice(error.code === '23505' ? 'This batch already has a placement record in this category.' : error.message, true)
-    setTrainingBatchForm({ category: 'IT', batch_name: '', company_name: '', package_lpa: '', reference_name: '', interview_count: '0' })
+    if (error) return notice(error.code === '23505' ? 'This student already has a placement record in this batch.' : error.message, true)
+    setTrainingBatchForm({ category: 'IT', batch_name: '', student_name: '', company_name: '', package_lpa: '', reference_name: '', interview_count: '0' })
     notice('Batch placement details saved.')
     await loadAdmin({ silent: true })
   }
@@ -3334,6 +3335,7 @@ function App() {
                   </select>
                 </label>
                 <Field label="Batch Name / Number" value={trainingBatchForm.batch_name} onChange={v => setTrainingBatchForm(p => ({ ...p, batch_name: v }))} required />
+                <Field label="Student Name" value={trainingBatchForm.student_name} onChange={v => setTrainingBatchForm(p => ({ ...p, student_name: v }))} required />
                 <Field label="Placed Company Name" value={trainingBatchForm.company_name} onChange={v => setTrainingBatchForm(p => ({ ...p, company_name: v }))} required />
                 <Field label="Package (LPA)" type="number" value={trainingBatchForm.package_lpa} onChange={v => setTrainingBatchForm(p => ({ ...p, package_lpa: v }))} required />
                 <Field label="Reference Name" value={trainingBatchForm.reference_name} onChange={v => setTrainingBatchForm(p => ({ ...p, reference_name: v }))} />
@@ -3343,11 +3345,10 @@ function App() {
             </form>
             <div className="apx-tablewrap" style={{ marginTop: 14 }}>
               <table className="apx-table">
-                <thead><tr><th>S.No.</th><th>Category</th><th>Batch</th><th>Company</th><th>Package (LPA)</th><th>Reference Name</th><th>Interviews</th><th>Students in Batch</th><th>Action</th></tr></thead>
-                <tbody>{trainingBatches.map((batch, index) => {
-                  const linkedStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === batch.category && (student.batch_name || '').trim().toLowerCase() === batch.batch_name.trim().toLowerCase()).length
-                  return <tr key={batch.id}><td>{index + 1}</td><td>{batch.category}</td><td>{batch.batch_name}</td><td>{batch.company_name}</td><td>₹{Number(batch.package_lpa).toFixed(2)} LPA</td><td>{batch.reference_name || "—"}</td><td>{Number(batch.interview_count || 0)}</td><td>{linkedStudents}</td><td><button className="apx-btn2" type="button" onClick={() => deleteTrainingBatch(batch.id)}>Delete</button></td></tr>
-                })}</tbody>
+                <thead><tr><th>S.No.</th><th>Category</th><th>Batch</th><th>Student Name</th><th>Company</th><th>Package (LPA)</th><th>Reference Name</th><th>Interviews</th><th>Action</th></tr></thead>
+                <tbody>{trainingBatches.map((batch, index) => (
+                  <tr key={batch.id}><td>{index + 1}</td><td>{batch.category}</td><td>{batch.batch_name}</td><td>{batch.student_name || "—"}</td><td>{batch.company_name}</td><td>₹{Number(batch.package_lpa).toFixed(2)} LPA</td><td>{batch.reference_name || "—"}</td><td>{Number(batch.interview_count || 0)}</td><td><button className="apx-btn2" type="button" onClick={() => deleteTrainingBatch(batch.id)}>Delete</button></td></tr>
+                ))}</tbody>
               </table>
               {!trainingBatches.length && <p className="apx-muted">No batch placement records added yet.</p>}
             </div>
