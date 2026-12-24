@@ -1467,6 +1467,25 @@ html,body,#root{min-height:100%;background:#f7faf8}
 }
 
 
+/* Hero eyebrow contrast: keep Careers / Training / Recruitment readable on navy */
+#root .apx-app .apx-home-hero .apx-hero-tag{
+  display:inline-flex!important;
+  align-items:center!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  padding:9px 13px!important;
+  border:1px solid rgba(220,235,255,.38)!important;
+  border-radius:4px!important;
+  background:rgba(255,255,255,.12)!important;
+  color:#f4f8ff!important;
+  -webkit-text-fill-color:#f4f8ff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  font-size:12px!important;
+  font-weight:850!important;
+  letter-spacing:1.8px!important;
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -4006,22 +4025,3 @@ function App() {
 }
 
 export default App
-
-/* Hero eyebrow contrast: keep Careers / Training / Recruitment readable on navy */
-#root .apx-app .apx-home-hero .apx-hero-tag{
-  display:inline-flex!important;
-  align-items:center!important;
-  width:fit-content!important;
-  max-width:100%!important;
-  padding:9px 13px!important;
-  border:1px solid rgba(220,235,255,.38)!important;
-  border-radius:4px!important;
-  background:rgba(255,255,255,.12)!important;
-  color:#f4f8ff!important;
-  -webkit-text-fill-color:#f4f8ff!important;
-  opacity:1!important;
-  text-shadow:none!important;
-  font-size:12px!important;
-  font-weight:850!important;
-  letter-spacing:1.8px!important;
-}
