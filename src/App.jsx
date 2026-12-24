@@ -3525,7 +3525,9 @@ function App() {
               {!trainingBatches.length && <div className="apx-card apx-empty">No batch placement records added yet.</div>}
             </div>
           </details>
-          <form onSubmit={addTrainingStudent}>
+          <details className="apx-card apx-training-module" style={{ marginTop: 0 }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👤 Add Student Form — Click to Open</summary>
+            <form onSubmit={addTrainingStudent}>
             <div className="apx-grid">
               <Field label="Student Full Name" value={trainingStudentForm.full_name} onChange={v => setTrainingStudentForm(p => ({ ...p, full_name: v }))} required />
               <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
@@ -3553,7 +3555,8 @@ function App() {
               <Field label="Notes (optional)" value={trainingStudentForm.notes} onChange={v => setTrainingStudentForm(p => ({ ...p, notes: v }))} />
             </div>
             <button className="apx-btn" type="submit">Add Training Student</button>
-          </form>
+            </form>
+          </details>
           <details className="apx-card" style={{ marginTop: 20, border: '1px solid #3b82f6' }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎥 Demo Sessions ({demoSessions.length}) — Click to Open</summary>
             <p className="apx-muted">Attended: {demoSessions.filter(item => item.attendance_status === 'Attended').length} · Absent: {demoSessions.filter(item => item.attendance_status === 'Absent').length} · Pending: {demoSessions.filter(item => item.attendance_status === 'Pending').length}</p>
