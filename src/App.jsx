@@ -1753,7 +1753,7 @@ function Field({ label, value, onChange, type = 'text', required = false, placeh
 }
 
 function App() {
-  const [page, setPage] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/thank-you' ? 'thank-you' : 'home')
+  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : 'home' })
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
   const [themeMode, setThemeMode] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -1974,7 +1974,7 @@ function App() {
     window.history.pushState(
       { ...(window.history.state || {}), apxJobsPage: page },
       '',
-      page === 'thank-you' ? '/thank-you' : (window.location.pathname.replace(/\/+$/, '') === '/thank-you' ? '/' : window.location.href)
+      page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : (['/thank-you', '/enquiry'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
     )
   }, [page])
 
