@@ -3464,8 +3464,23 @@ function App() {
   }
 
   function AdminDashboard() {
+    const dashboardCardsRef = useRef(null)
+    useEffect(() => {
+      const root = dashboardCardsRef.current
+      if (!root) return
+      const cards = Array.from(root.querySelectorAll('details'))
+      let saved = []
+      try { saved = JSON.parse(localStorage.getItem('apx-admin-open-cards-v1') || '[]') } catch {}
+      cards.forEach((card, index) => { card.open = saved.includes(index) })
+      const persist = () => {
+        const opened = cards.map((card, index) => card.open ? index : null).filter(index => index !== null)
+        try { localStorage.setItem('apx-admin-open-cards-v1', JSON.stringify(opened)) } catch {}
+      }
+      cards.forEach(card => card.addEventListener('toggle', persist))
+      return () => cards.forEach(card => card.removeEventListener('toggle', persist))
+    }, [])
     return (
-      <section className="apx-section apx-admin-dashboard">
+      <section ref={dashboardCardsRef} className="apx-section apx-admin-dashboard">
         <h2>APX JOBS — Super Admin Dashboard</h2>
         <p className="apx-muted">Admin: {session?.user?.email}</p>
         {Notice()}
@@ -3669,7 +3684,7 @@ function App() {
               <tbody>{demoSessions.map(item => <tr key={item.id}><td>{item.full_name}</td><td>{item.mobile}</td><td>{item.course_name}</td><td>{item.reference_source || '—'}</td><td>{item.demo_date}</td><td>{item.attendance_status}</td><td>{item.status}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_demo_sessions', item.id, `Demo: ${item.full_name}`)}>Delete</button></td></tr>)}</tbody>
             </table></div>
           </details>
-          <details className="apx-card" open style={{ marginBottom: 18 }}>
+          <details className="apx-card" style={{ marginBottom: 18 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 Batch Placement Management ({trainingBatches.length})</summary>
             <p className="apx-muted">Add placement company and annual package for each IT or Non-IT batch. Existing student records remain unchanged.</p>
             <form onSubmit={addTrainingBatch}>
@@ -3712,7 +3727,7 @@ function App() {
             </div>
           </details>
         </div>
-        <details className="apx-card" open>
+        <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💼 Job Approval Management — Pending ({allJobs.filter(j => j.status === 'pending').length})</summary>
           <div className="apx-tablewrap"><table className="apx-table">
             <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
