@@ -1603,6 +1603,8 @@ function App() {
     full_name: '', mobile: '', email: '', program_name: '', qualification: ''
   })
   const [trainingStudents, setTrainingStudents] = useState([])
+  const [trainingBatches, setTrainingBatches] = useState([])
+  const [trainingBatchForm, setTrainingBatchForm] = useState({ category: 'IT', batch_name: '', company_name: '', package_lpa: '' })
   const [editingTrainingStudent, setEditingTrainingStudent] = useState(null)
   const [trainingStudentReturnCategory, setTrainingStudentReturnCategory] = useState('')
   const [selectedTrainingFolder, setSelectedTrainingFolder] = useState('')
@@ -2124,6 +2126,7 @@ function App() {
         supabase.from('candidate_profiles').select('*').order('created_at', { ascending: false }),
         supabase.from('job_applications').select('*').order('created_at', { ascending: false }),
         supabase.from('training_students').select('*').order('created_at', { ascending: false }),
+        supabase.from('apx_training_batches').select('*').order('created_at', { ascending: false }),
         supabase.from('training_payments').select('*').order('payment_date', { ascending: false }),
         supabase.from('training_attendance').select('*').order('attendance_date', { ascending: false }),
         supabase.from('apx_finance_expenses').select('*').order('expense_date', { ascending: false }),
@@ -2136,7 +2139,7 @@ function App() {
         supabase.from('apx_internal_vacancies').select('*').order('created_at', { ascending: false }),
         supabase.from('apx_company_empanelments').select('*').order('submitted_at', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingBatchData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -2155,6 +2158,7 @@ function App() {
       setAdminCandidates(candidateData.data || [])
       setAdminApplications(applicationData.data || [])
       setTrainingStudents(trainingStudentData.data || [])
+      setTrainingBatches(trainingBatchData.data || [])
       setTrainingPayments(trainingPaymentData.data || [])
       setTrainingAttendance(trainingAttendanceData.data || [])
       setFinanceExpenses(financeExpenseData.data || [])
@@ -2263,6 +2267,33 @@ function App() {
     notice('Training student added successfully.', false, false)
     if (role === 'staff') await loadStaffData()
     else await loadAdmin({ silent: true })
+  }
+
+  async function addTrainingBatch(e) {
+    e.preventDefault()
+    const payload = {
+      category: trainingBatchForm.category,
+      batch_name: trainingBatchForm.batch_name.trim(),
+      company_name: trainingBatchForm.company_name.trim(),
+      package_lpa: Number(trainingBatchForm.package_lpa),
+      created_by: session.user.id
+    }
+    if (!payload.batch_name || !payload.company_name || !Number.isFinite(payload.package_lpa) || payload.package_lpa < 0) {
+      return notice('Batch name, company name and valid package are required.', true)
+    }
+    const { error } = await supabase.from('apx_training_batches').insert(payload)
+    if (error) return notice(error.code === '23505' ? 'This batch already has a placement record in this category.' : error.message, true)
+    setTrainingBatchForm({ category: 'IT', batch_name: '', company_name: '', package_lpa: '' })
+    notice('Batch placement details saved.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function deleteTrainingBatch(id) {
+    if (!window.confirm('Delete this batch placement record? Student records will not be deleted.')) return
+    const { error } = await supabase.from('apx_training_batches').delete().eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Batch placement record deleted.')
+    await loadAdmin({ silent: true })
   }
 
   function startEditTrainingStudent(student) {
@@ -3290,6 +3321,33 @@ function App() {
         <div className="apx-card">
           <h3>APX WORKS — Training Management</h3>
           <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
+          <details className="apx-card" open style={{ marginBottom: 18 }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 Batch Placement Management ({trainingBatches.length})</summary>
+            <p className="apx-muted">Add placement company and annual package for each IT or Non-IT batch. Existing student records remain unchanged.</p>
+            <form onSubmit={addTrainingBatch}>
+              <div className="apx-grid">
+                <label className="apx-label">Batch Category
+                  <select className="apx-input" value={trainingBatchForm.category} onChange={e => setTrainingBatchForm(p => ({ ...p, category: e.target.value }))}>
+                    <option value="IT">IT</option><option value="Non-IT">Non-IT</option>
+                  </select>
+                </label>
+                <Field label="Batch Name / Number" value={trainingBatchForm.batch_name} onChange={v => setTrainingBatchForm(p => ({ ...p, batch_name: v }))} required />
+                <Field label="Placed Company Name" value={trainingBatchForm.company_name} onChange={v => setTrainingBatchForm(p => ({ ...p, company_name: v }))} required />
+                <Field label="Package (LPA)" type="number" value={trainingBatchForm.package_lpa} onChange={v => setTrainingBatchForm(p => ({ ...p, package_lpa: v }))} required />
+              </div>
+              <button className="apx-btn" type="submit">Save Batch Placement</button>
+            </form>
+            <div className="apx-tablewrap" style={{ marginTop: 14 }}>
+              <table className="apx-table">
+                <thead><tr><th>S.No.</th><th>Category</th><th>Batch</th><th>Company</th><th>Package (LPA)</th><th>Students in Batch</th><th>Action</th></tr></thead>
+                <tbody>{trainingBatches.map((batch, index) => {
+                  const linkedStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === batch.category && (student.batch_name || '').trim().toLowerCase() === batch.batch_name.trim().toLowerCase()).length
+                  return <tr key={batch.id}><td>{index + 1}</td><td>{batch.category}</td><td>{batch.batch_name}</td><td>{batch.company_name}</td><td>₹{Number(batch.package_lpa).toFixed(2)} LPA</td><td>{linkedStudents}</td><td><button className="apx-btn2" type="button" onClick={() => deleteTrainingBatch(batch.id)}>Delete</button></td></tr>
+                })}</tbody>
+              </table>
+              {!trainingBatches.length && <p className="apx-muted">No batch placement records added yet.</p>}
+            </div>
+          </details>
           <form onSubmit={addTrainingStudent}>
             <div className="apx-grid">
               <Field label="Student Full Name" value={trainingStudentForm.full_name} onChange={v => setTrainingStudentForm(p => ({ ...p, full_name: v }))} required />
