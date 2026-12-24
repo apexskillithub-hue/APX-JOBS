@@ -1,25 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" aria-labelledby="title desc">
-<title id="title">APX WORK'S</title><desc id="desc">APX WORK'S corporate logo with team symbol and the tagline Let's Work Together.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">APX</title><desc id="desc">Original APX silver lettermark with a red forward swoosh.</desc>
 <defs>
- <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16b8ff"/><stop offset=".48" stop-color="#0878ed"/><stop offset="1" stop-color="#0739b9"/></linearGradient>
- <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#092b61"/><stop offset="1" stop-color="#031633"/></linearGradient>
- <linearGradient id="swoosh" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#0739b9"/><stop offset=".55" stop-color="#08aaff"/><stop offset="1" stop-color="#0878ed"/></linearGradient>
- <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#aeb4bf"/><stop offset="1" stop-color="#f7f7f7"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7777"/><stop offset=".45" stop-color="#f00018"/><stop offset="1" stop-color="#79000b"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
 </defs>
-<g filter="url(#shadow)" stroke="#fff" stroke-width="4" stroke-linejoin="round">
- <g fill="url(#navy)">
-  <circle cx="450" cy="60" r="38"/><circle cx="326" cy="105" r="28"/><circle cx="574" cy="105" r="28"/>
-  <path d="M385 155c0-42 29-70 65-70s65 28 65 70v16H385z"/>
-  <path d="M270 173v-15c0-34 22-55 54-55 14 0 26 5 35 14-14 16-21 35-21 58v5z"/>
-  <path d="M630 173v-15c0-34-22-55-54-55-14 0-26 5-35 14 14 16 21 35 21 58v5z"/>
- </g>
- <path d="M430 91h40l-13 22 13 45h-40l13-45z" fill="#fff" stroke="none"/>
- <path d="M245 204Q450 143 655 204" fill="none" stroke="url(#navy)" stroke-width="13"/>
-</g>
-<g font-family="Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" text-anchor="middle" paint-order="stroke">
- <text x="450" y="360" font-size="248" letter-spacing="-18" fill="url(#navy)" stroke="#fff" stroke-width="7">APX</text>
-</g>
-<path d="M80 340Q280 190 490 252Q650 295 810 110Q750 265 600 322" fill="none" stroke="url(#swoosh)" stroke-width="18" stroke-linecap="round"/>
-<path d="M82 342Q275 205 476 260" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>
-
+<path d="M92 424 229 75Q237 55 256 55t27 20l137 349h-91L256 184 183 424Z" fill="#000" opacity=".38" filter="url(#shadow)"/>
+<path d="M92 424 229 75Q237 55 256 55t27 20l137 349h-91L256 184 183 424Z" fill="url(#silver)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+<path d="M183 424 210 355h94l27 69h-89l-12-31-15 31Z" fill="#15171c"/>
+<path d="M36 405Q147 292 276 246Q375 210 478 171Q440 233 355 277Q232 341 36 405Z" fill="url(#red)" stroke="#ff3b49" stroke-width="4" stroke-linejoin="round"/>
+<path d="M42 399Q175 293 315 246" fill="none" stroke="#ffb2b7" stroke-width="5" opacity=".75"/>
 </svg>
