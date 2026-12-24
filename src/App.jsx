@@ -1320,6 +1320,48 @@ html,body,#root{min-height:100%;background:#f7faf8}
 }
 
 
+/* High-contrast contact CTA: separate foreground from background */
+.apx-app .apx-home-contact{
+  background:#edf2f8!important;
+  border-top:1px solid #d7e0eb!important;
+  border-bottom:1px solid #d7e0eb!important;
+}
+.apx-app .apx-home-contact .apx-home-eyebrow{
+  color:#145bb4!important;
+  -webkit-text-fill-color:#145bb4!important;
+  opacity:1!important;
+}
+.apx-app .apx-home-contact h2{
+  color:#101820!important;
+  -webkit-text-fill-color:#101820!important;
+  opacity:1!important;
+}
+.apx-app .apx-home-contact p:not(.apx-home-eyebrow){
+  color:#435164!important;
+  -webkit-text-fill-color:#435164!important;
+  opacity:1!important;
+}
+.apx-app .apx-home-contact .apx-btn{
+  background:#145fc2!important;color:#fff!important;
+  border:1px solid #145fc2!important;
+}
+.apx-app .apx-home-contact .apx-btn:hover{
+  background:#0b438d!important;border-color:#0b438d!important;
+}
+.apx-app[data-theme="dark"] .apx-home-contact{
+  background:#edf2f8!important;
+}
+.apx-app[data-theme="dark"] .apx-home-contact .apx-home-eyebrow{
+  color:#145bb4!important;-webkit-text-fill-color:#145bb4!important;
+}
+.apx-app[data-theme="dark"] .apx-home-contact h2{
+  color:#101820!important;-webkit-text-fill-color:#101820!important;
+}
+.apx-app[data-theme="dark"] .apx-home-contact p:not(.apx-home-eyebrow){
+  color:#435164!important;-webkit-text-fill-color:#435164!important;
+}
+
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
