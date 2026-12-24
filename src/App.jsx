@@ -757,6 +757,127 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app[data-theme="light"] .apx-home-hero p{color:#17212b}
 .apx-app button:focus-visible,.apx-app a:focus-visible,.apx-app input:focus-visible,.apx-app select:focus-visible,.apx-app textarea:focus-visible{outline:3px solid #f4b942;outline-offset:2px}
 
+/* APX Christmas: snow-white and ice-blue palette only — no green */
+.apx-app[data-festival="christmas"]{
+  --fest-primary:#17466d;--fest-secondary:#397eae;--fest-accent:#b9d9ef;
+  --fest-bg:#edf6fc;--fest-ink:#17344c;--fest-card:#ffffff;
+  background:#edf6fc!important;color:#17344c!important
+}
+.apx-app[data-festival="christmas"] .apx-nav,
+.apx-app[data-festival="christmas"] .apx-clean-nav{
+  background:rgba(247,252,255,.97)!important;border-bottom:1px solid #b9d9ef!important
+}
+.apx-app[data-festival="christmas"] .apx-nav button,
+.apx-app[data-festival="christmas"] .apx-clean-links button{
+  color:#17466d!important;background:#fff!important;border:1px solid #c8deed!important
+}
+.apx-app[data-festival="christmas"] .apx-logo{
+  background:linear-gradient(90deg,#17466d,#4d94c5,#9bbfd8);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.apx-app[data-festival="christmas"] .apx-main{background:#edf6fc!important;color:#17344c!important}
+.apx-app[data-festival="christmas"] .apx-section h2,
+.apx-app[data-festival="christmas"] .apx-home-intro h2,
+.apx-app[data-festival="christmas"] .apx-home-section-heading h2,
+.apx-app[data-festival="christmas"] .apx-home-about h2,
+.apx-app[data-festival="christmas"] .apx-home-contact h2{color:#173f5c!important}
+.apx-app[data-festival="christmas"] .apx-card,
+.apx-app[data-festival="christmas"] .apx-home-service{
+  background:linear-gradient(145deg,#fff,#f1f8fd)!important;color:#17344c!important;
+  border:1px solid #c8deed!important;box-shadow:0 10px 28px rgba(36,91,128,.09)!important
+}
+.apx-app[data-festival="christmas"] .apx-card p,
+.apx-app[data-festival="christmas"] .apx-card .apx-muted,
+.apx-app[data-festival="christmas"] .apx-muted,
+.apx-app[data-festival="christmas"] .apx-home-intro>p:last-child,
+.apx-app[data-festival="christmas"] .apx-home-service p{color:#526d82!important}
+.apx-app[data-festival="christmas"] .apx-home-hero{
+  background:linear-gradient(135deg,#fff 0%,#edf7fd 58%,#dceefa 100%)!important;
+  border:1px solid #c5deef!important
+}
+.apx-app[data-festival="christmas"] .apx-home-hero h1,
+.apx-app[data-festival="christmas"] .apx-home-hero .apx-hero-tag,
+.apx-app[data-festival="christmas"] .apx-home-eyebrow{color:#245b80!important}
+.apx-app[data-festival="christmas"] .apx-home-hero-copy>p:not(.apx-hero-tag){color:#526d82!important}
+.apx-app[data-festival="christmas"] .apx-home-monogram{
+  background:linear-gradient(145deg,#397eae,#173f68)!important;
+  box-shadow:0 24px 65px rgba(32,91,132,.2)!important
+}
+.apx-app[data-festival="christmas"] .apx-home-orbit{border-color:rgba(57,126,174,.22)!important}
+.apx-app[data-festival="christmas"] .apx-home-dot-two{background:#8ab9d8!important}
+.apx-app[data-festival="christmas"] .apx-btn,
+.apx-app[data-festival="christmas"] .apx-home-hero .apx-btn{
+  background:#286b9d!important;color:#fff!important;border:1px solid #286b9d!important
+}
+.apx-app[data-festival="christmas"] .apx-btn2,
+.apx-app[data-festival="christmas"] .apx-home-hero .apx-btn2{
+  background:#fff!important;color:#245b80!important;border:1px solid #b9d5e8!important
+}
+.apx-app[data-festival="christmas"] .apx-festive-banner{
+  background:linear-gradient(110deg,#fafdff 0%,#dceefa 48%,#f8fcff 100%)!important;
+  color:#173f5c!important;border-bottom:2px solid #b9d9ef!important
+}
+.apx-app[data-festival="christmas"] .apx-festive-banner h2,
+.apx-app[data-festival="christmas"] .apx-festive-banner p{color:#173f5c!important}
+.apx-app[data-festival="christmas"] .apx-festive-banner:before{color:rgba(67,132,177,.24)!important}
+.apx-app[data-festival="christmas"] .apx-festive-countdown span{
+  background:rgba(255,255,255,.8)!important;color:#245b80!important;border-color:#b9d9ef!important
+}
+.apx-app[data-festival="christmas"] .apx-festive-countdown b{color:#17466d!important}
+.apx-app[data-festival="christmas"] .apx-hero{
+  min-height:0!important;padding:44px 30px 0!important;display:flex;flex-direction:column;align-items:center;
+  background-color:#eaf5fc!important;
+  background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.98) 0 2px,transparent 3px),
+    radial-gradient(circle at 82% 26%,rgba(255,255,255,.9) 0 2px,transparent 3px),
+    linear-gradient(145deg,#173f68 0%,#286b9d 52%,#dceefa 100%)!important;
+  background-size:90px 90px,130px 130px,cover!important;background-position:0 0,35px 45px,center!important;
+  border:1px solid #b9d9ef!important;overflow:hidden
+}
+.apx-app[data-festival="christmas"] .apx-hero h1{color:#fff!important;text-shadow:0 2px 12px rgba(10,40,68,.55)!important}
+.apx-app[data-festival="christmas"] .apx-hero p{color:#f4faff!important;text-shadow:0 1px 8px rgba(10,40,68,.6)!important}
+.apx-app[data-festival="christmas"] .apx-hero-tag{color:#dff2ff!important}
+.apx-app[data-festival="christmas"] .apx-weather{display:none!important}
+.apx-app[data-festival="christmas"] .apx-footer{
+  background:linear-gradient(110deg,#173f68,#285f88)!important;color:#fff!important;border-top:2px solid #b9d9ef!important
+}
+.apx-app[data-festival="christmas"] .apx-footer p,
+.apx-app[data-festival="christmas"] .apx-footer strong{color:#fff!important}
+.apx-app[data-festival="christmas"] .apx-christmas-snow{opacity:.72}
+.apx-app[data-festival="christmas"] .apx-christmas-snow:before,
+.apx-app[data-festival="christmas"] .apx-christmas-snow:after{color:rgba(255,255,255,.82)!important}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-main{background:#edf6fc!important;color:#17344c!important}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-card{background:linear-gradient(145deg,#fff,#f1f8fd)!important;color:#17344c!important}
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-card p,
+.apx-app[data-festival="christmas"][data-theme="light"] .apx-muted{color:#526d82!important}
+.apx-app[data-festival="christmas"][data-theme="dark"] .apx-main{background:#10283d!important;color:#edf7ff!important}
+.apx-app[data-festival="christmas"][data-theme="dark"] .apx-card{background:linear-gradient(145deg,#183c59,#102b43)!important;color:#f0f8ff!important}
+.apx-app[data-festival="christmas"][data-theme="dark"] .apx-card p,
+.apx-app[data-festival="christmas"][data-theme="dark"] .apx-muted{color:#c3d9e9!important}
+.apx-app[data-festival="christmas"][data-theme="dark"] .apx-nav{background:rgba(15,39,60,.98)!important}
+.apx-app[data-festival="christmas"][data-theme="dark"] .apx-nav button{background:#eaf5fc!important;color:#17466d!important}
+.apx-app[data-festival="christmas"] .apx-christmas-snow{
+  pointer-events:none;position:fixed;inset:0;z-index:30;overflow:hidden
+}
+.apx-app[data-festival="christmas"] .apx-christmas-snow:before,
+.apx-app[data-festival="christmas"] .apx-christmas-snow:after{
+  content:"❄     ❅       ·      ❄        ❅      ·       ❄";
+  position:absolute;top:-35px;left:0;width:100%;white-space:nowrap;
+  color:rgba(255,255,255,.82);font-size:18px;letter-spacing:clamp(10px,3vw,28px);
+  text-shadow:0 1px 5px rgba(62,125,170,.25);animation:apx-christmas-fall 19s linear infinite
+}
+.apx-app[data-festival="christmas"] .apx-christmas-snow:after{
+  left:32%;font-size:13px;animation-duration:27s;animation-delay:-11s;opacity:.7
+}
+@media(prefers-reduced-motion:reduce){
+  .apx-app[data-festival="christmas"] .apx-christmas-snow:before,
+  .apx-app[data-festival="christmas"] .apx-christmas-snow:after{animation:none!important}
+}
+@media(max-width:650px){
+  .apx-app[data-festival="christmas"] .apx-hero{padding:34px 17px 0!important}
+  .apx-app[data-festival="christmas"] .apx-hero h1{font-size:31px!important}
+}
+
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -3067,6 +3188,7 @@ function App() {
     <>
       <style>{css}</style>
       <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
+      {festivalTheme.key === "christmas" && <div className="apx-christmas-snow" aria-hidden="true" />}
       {Header()}
       {(festivalTheme.key === 'christmas' || festivalTheme.key === 'new-year') && (
         <section className="apx-festive-banner" aria-label="Christmas and New Year celebration">
