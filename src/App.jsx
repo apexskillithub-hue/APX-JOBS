@@ -1362,6 +1362,44 @@ html,body,#root{min-height:100%;background:#f7faf8}
 }
 
 
+/* Final mobile contrast override: keep CTA and footer readable in every theme */
+#root .apx-app section.apx-home-contact{
+  background-color:#edf2f8!important;
+  background-image:none!important;
+  border:1px solid #d5dfeb!important;
+  color:#172536!important;
+}
+#root .apx-app section.apx-home-contact .apx-home-eyebrow{
+  color:#145bb4!important;-webkit-text-fill-color:#145bb4!important;
+}
+#root .apx-app section.apx-home-contact h2{
+  color:#101820!important;-webkit-text-fill-color:#101820!important;
+  text-shadow:none!important;
+}
+#root .apx-app section.apx-home-contact p{
+  color:#435164!important;-webkit-text-fill-color:#435164!important;
+  text-shadow:none!important;
+}
+#root .apx-app section.apx-home-contact button.apx-btn{
+  background:#145fc2!important;background-image:none!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  border:1px solid #145fc2!important;
+}
+#root .apx-app footer.apx-footer{
+  background:#f1f4f8!important;background-image:none!important;
+  color:#263548!important;border-top:1px solid #d5dfeb!important;
+}
+#root .apx-app footer.apx-footer .apx-footer-works,
+#root .apx-app footer.apx-footer .apx-footer-jobs,
+#root .apx-app footer.apx-footer .apx-footer-divider{
+  color:#101820!important;-webkit-text-fill-color:#101820!important;
+  background:none!important;
+}
+#root .apx-app footer.apx-footer p{
+  color:#435164!important;-webkit-text-fill-color:#435164!important;
+}
+
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
