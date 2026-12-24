@@ -1400,6 +1400,60 @@ html,body,#root{min-height:100%;background:#f7faf8}
 }
 
 
+/* Dark-mode-only contrast corrections for brand, about and contact sections */
+#root .apx-app[data-theme="dark"] .apx-clean-nav{
+  background:#10243a!important;color:#edf4ff!important;
+  border-bottom:1px solid #29435e!important;
+}
+#root .apx-app[data-theme="dark"] .apx-clean-brand{
+  color:#101820!important;background:transparent!important;
+}
+#root .apx-app[data-theme="dark"] .apx-clean-brand .apx-logo{
+  color:#101820!important;-webkit-text-fill-color:#101820!important;
+  background:#f3f7fc!important;background-image:none!important;
+  border-radius:0 28px 28px 0!important;padding:5px 10px!important;
+  text-shadow:none!important;opacity:1!important;
+}
+#root .apx-app[data-theme="dark"] .apx-home-about{
+  background:#1b2c41!important;border:1px solid #344b66!important;
+  color:#edf4ff!important;
+}
+#root .apx-app[data-theme="dark"] .apx-home-about h2,
+#root .apx-app[data-theme="dark"] .apx-home-about>div:last-child p,
+#root .apx-app[data-theme="dark"] .apx-home-about li{
+  color:#edf4ff!important;-webkit-text-fill-color:#edf4ff!important;
+  opacity:1!important;text-shadow:none!important;
+}
+#root .apx-app[data-theme="dark"] section.apx-home-contact{
+  background:#172b42!important;background-image:none!important;
+  border:1px solid #3a5673!important;color:#f4f8ff!important;
+}
+#root .apx-app[data-theme="dark"] section.apx-home-contact .apx-home-eyebrow{
+  color:#9fc8ff!important;-webkit-text-fill-color:#9fc8ff!important;
+}
+#root .apx-app[data-theme="dark"] section.apx-home-contact h2{
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  text-shadow:none!important;opacity:1!important;
+}
+#root .apx-app[data-theme="dark"] section.apx-home-contact p{
+  color:#e0eaf6!important;-webkit-text-fill-color:#e0eaf6!important;
+  text-shadow:none!important;opacity:1!important;
+}
+#root .apx-app[data-theme="dark"] section.apx-home-contact button.apx-btn{
+  background:#f5f8fc!important;color:#10243a!important;
+  -webkit-text-fill-color:#10243a!important;border:1px solid #f5f8fc!important;
+}
+#root .apx-app[data-theme="dark"] footer.apx-footer{
+  background:#0d1b2b!important;background-image:none!important;
+  color:#eaf1fb!important;border-top:1px solid #35506c!important;
+}
+#root .apx-app[data-theme="dark"] footer.apx-footer .apx-footer-works,
+#root .apx-app[data-theme="dark"] footer.apx-footer .apx-footer-jobs,
+#root .apx-app[data-theme="dark"] footer.apx-footer p{
+  color:#f4f8ff!important;-webkit-text-fill-color:#f4f8ff!important;
+}
+
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
