@@ -3113,27 +3113,10 @@ function App() {
         )}
       </main>
 
-      <footer className="apx-footer" style={{ padding: '48px 6% 22px', textAlign: 'left' }}>
+      <footer className="apx-footer">
         <div className="apx-footer-brands"><strong className="apx-footer-works">APX WORKS</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(175px,1fr))', gap: 30, maxWidth: 1200, margin: '32px auto' }}>
-          <div><h3 style={{ color: '#fff', marginBottom: 14 }}>Company</h3>
-            {[['Home','home'],['About','home'],['Services','services'],['Contact','enquiry']].map(([label,target]) => <button key={label} type="button" onClick={() => { setPage(target); window.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ display: 'block', background: 'none', border: 0, color: '#e5e7eb', padding: '7px 0', textAlign: 'left' }}>{label}</button>)}
-          </div>
-          <div><h3 style={{ color: '#fff', marginBottom: 14 }}>IT &amp; Tech</h3>
-            {['Software Developers','Network Engineers','Cybersecurity Specialists','Database Administrators','Project Managers'].map(label => <button key={label} type="button" onClick={() => { setPage('services'); window.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ display: 'block', background: 'none', border: 0, color: '#e5e7eb', padding: '7px 0', textAlign: 'left' }}>{label}</button>)}
-          </div>
-          <div><h3 style={{ color: '#fff', marginBottom: 14 }}>Non-IT</h3>
-            {['Banking & Financial Services','Insurance','Manufacturing','Healthcare & Pharmacy','Hospitality'].map(label => <button key={label} type="button" onClick={() => { setPage('services'); window.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ display: 'block', background: 'none', border: 0, color: '#e5e7eb', padding: '7px 0', textAlign: 'left' }}>{label}</button>)}
-          </div>
-          <div><h3 style={{ color: '#fff', marginBottom: 14 }}>Training &amp; Hiring</h3>
-            {[['Corporate Training','services'],['Freshers Certification','training'],['India Hiring','jobs'],['Global Hiring','jobs']].map(([label,target]) => <button key={label} type="button" onClick={() => { setPage(target); window.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ display: 'block', background: 'none', border: 0, color: '#e5e7eb', padding: '7px 0', textAlign: 'left' }}>{label}</button>)}
-          </div>
-        </div>
-        <div style={{ borderTop: '1px solid rgba(255,255,255,.2)', paddingTop: 18, textAlign: 'center' }}>
-          <strong style={{ color: '#fff' }}>APX WORKS</strong>
-          <p style={{ margin: '8px 0', color: '#e5e7eb' }}>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
-          <p style={{ margin: 0, color: '#cbd5e1' }}>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
-        </div>
+        <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
+        <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
       </footer>
       </div>
     </>
