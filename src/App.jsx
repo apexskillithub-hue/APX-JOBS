@@ -738,7 +738,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 /* Clean corporate landing page and simple navigation */
 .apx-app .apx-clean-nav{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:15px clamp(18px,5vw,76px);background:#fff!important;border:0!important;border-bottom:1px solid #e8ece9!important;box-shadow:0 4px 20px rgba(20,45,35,.04)}
 .apx-clean-brand{display:flex;align-items:center;gap:11px;border:0!important;background:transparent!important;padding:0!important;color:#123d2c!important}
-.apx-clean-brand .apx-brand-mark{width:43px;height:43px}
+.apx-clean-brand .apx-brand-mark{width:170px;height:auto;max-height:86px;object-fit:contain;display:block}
 .apx-clean-brand .apx-logo{font-size:23px!important;letter-spacing:-.8px!important;color:#123d2c!important;-webkit-text-fill-color:#123d2c!important}
 .apx-clean-links{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
 .apx-app .apx-clean-links button{margin:0;padding:10px 14px;border:0!important;border-radius:8px;background:transparent!important;color:#34463d!important;font-size:14px;font-weight:650}
@@ -786,6 +786,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app .apx-courses-page .apx-section h2,.apx-training-page>h2{color:#173f2e!important}
 @media(max-width:900px){.apx-home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apx-home-hero{grid-template-columns:1fr .7fr}.apx-home-monogram{width:150px;height:150px;font-size:118px}}
 @media(max-width:650px){
+ .apx-app .apx-clean-brand .apx-brand-mark{width:138px;max-height:70px}
  .apx-app .apx-clean-nav{padding:12px 14px;gap:10px}
  .apx-clean-brand .apx-brand-mark{width:35px;height:35px}
  .apx-clean-brand .apx-logo{font-size:19px!important}
@@ -1255,7 +1256,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-app[data-theme="dark"] .apx-section h2{color:#f1f5fb!important}
 .apx-app[data-theme="dark"] .apx-card p,.apx-app[data-theme="dark"] .apx-muted{color:#c0ccdb!important}
 .apx-app[data-theme="dark"] .apx-clean-nav{background:rgba(10,16,25,.97)!important;border-color:#26364b!important}
-.apx-app[data-theme="dark"] .apx-clean-brand .apx-logo{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.apx-app[data-theme="dark"] .apx-clean-brand .apx-brand-mark{filter:none}
 .apx-app[data-theme="dark"] .apx-clean-links button{color:#e7eef8!important}
 .apx-app[data-theme="dark"] .apx-clean-links button:hover{background:#1a2a40!important;color:#9fc4ff!important}
 .apx-app[data-theme="dark"] .apx-page-intro{background:linear-gradient(120deg,#050a10,#172b43)!important}
@@ -2445,7 +2446,7 @@ function App() {
     if (!w) return notice('Allow pop-ups to print or save the payslip as PDF.', true)
     const safe = value => String(value ?? '—').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))
     const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    w.document.write(`<!doctype html><html><head><title>APX WORKS Payslip</title><style>body{font:14px Arial,sans-serif;color:#172033;padding:36px}.head{text-align:center;border-bottom:2px solid #243b64;padding-bottom:16px}.head h1{margin:0;color:#243b64}.muted{color:#64748b}.row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #e2e8f0}.total{font-size:18px;font-weight:bold;background:#f1f5f9}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}.meta div{padding:10px;background:#f8fafc}@media print{button{display:none}}</style></head><body><div class="head"><h1>APX WORKS</h1><p>Salary Payslip</p><b>${safe(p.salary_month?.slice(0,7))}</b></div><div class="meta"><div><b>Employee</b><br>${safe(p.employee_name)}</div><div><b>Employee ID</b><br>${safe(p.employee_code)}</div><div><b>Designation / Department</b><br>${safe(p.designation)} / ${safe(p.department)}</div><div><b>Email</b><br>${safe(p.employee_email)}</div><div><b>Pay Period</b><br>${safe(p.pay_period_start)} to ${safe(p.pay_period_end)}</div><div><b>Paid / Working Days</b><br>${safe(p.paid_days)} / ${safe(p.working_days)}</div></div><h3>Earnings & Deductions</h3><div class="row"><span>Basic Salary</span><b>${money(p.basic_salary)}</b></div><div class="row"><span>Allowances</span><b>${money(p.allowances)}</b></div><div class="row"><span>Gross Salary</span><b>${money(p.gross_salary)}</b></div><div class="row"><span>Deductions</span><b>− ${money(p.deductions)}</b></div><div class="row total"><span>Net Salary</span><b>${money(p.net_salary)}</b></div><p class="muted">Notes: ${safe(p.notes)}</p><p class="muted" style="margin-top:50px">Computer-generated payslip · APX WORKS</p><button onclick="window.print()">Print / Save as PDF</button></body></html>`)
+    w.document.write(`<!doctype html><html><head><title>APX WORKS Payslip</title><style>body{font:14px Arial,sans-serif;color:#172033;padding:36px}.head{text-align:center;border-bottom:2px solid #243b64;padding-bottom:16px}.head h1{margin:0;color:#243b64}.muted{color:#64748b}.row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #e2e8f0}.total{font-size:18px;font-weight:bold;background:#f1f5f9}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}.meta div{padding:10px;background:#f8fafc}@media print{button{display:none}}</style></head><body><div class="head"><img src="${window.location.origin}/apx-logo.svg" alt="APX WORKS" style="width:220px;max-width:70%;height:auto;display:block;margin:0 auto 8px"><p>Salary Payslip</p><b>${safe(p.salary_month?.slice(0,7))}</b></div><div class="meta"><div><b>Employee</b><br>${safe(p.employee_name)}</div><div><b>Employee ID</b><br>${safe(p.employee_code)}</div><div><b>Designation / Department</b><br>${safe(p.designation)} / ${safe(p.department)}</div><div><b>Email</b><br>${safe(p.employee_email)}</div><div><b>Pay Period</b><br>${safe(p.pay_period_start)} to ${safe(p.pay_period_end)}</div><div><b>Paid / Working Days</b><br>${safe(p.paid_days)} / ${safe(p.working_days)}</div></div><h3>Earnings & Deductions</h3><div class="row"><span>Basic Salary</span><b>${money(p.basic_salary)}</b></div><div class="row"><span>Allowances</span><b>${money(p.allowances)}</b></div><div class="row"><span>Gross Salary</span><b>${money(p.gross_salary)}</b></div><div class="row"><span>Deductions</span><b>− ${money(p.deductions)}</b></div><div class="row total"><span>Net Salary</span><b>${money(p.net_salary)}</b></div><p class="muted">Notes: ${safe(p.notes)}</p><p class="muted" style="margin-top:50px">Computer-generated payslip · APX WORKS</p><button onclick="window.print()">Print / Save as PDF</button></body></html>`)
     w.document.close()
     w.focus()
   }
@@ -3150,8 +3151,7 @@ function App() {
     return (
       <header className="apx-nav apx-clean-nav">
         <button className="apx-clean-brand" type="button" onClick={() => setPage('home')} aria-label="APX WORKS Home">
-          <img className="apx-brand-mark" src="/apx-logo.svg" alt="APX symbol" />
-          <span className="apx-logo">APX WORKS</span>
+          <img className="apx-brand-mark" src="/apx-logo.svg" alt="APX WORK'S — LET'S WORK TOGETHER" />
         </button>
         <nav className="apx-clean-links" aria-label="Main navigation">
           <button onClick={() => setPage('home')}>Home</button>
