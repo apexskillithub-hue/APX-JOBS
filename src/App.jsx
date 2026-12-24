@@ -1795,6 +1795,8 @@ function App() {
   const [trainingStudents, setTrainingStudents] = useState([])
   const [staffEmployees, setStaffEmployees] = useState([])
   const [staffEmployeeForm, setStaffEmployeeForm] = useState({ employee_code: '', full_name: '', mobile: '', email: '', designation: '', department: '', joining_date: new Date().toISOString().slice(0,10), duty_start_time: '09:00', duty_end_time: '18:00', hours_per_day: '8', monthly_salary: '', total_hours_month: '0', salary_month: new Date().toISOString().slice(0,7)+'-01', salary_paid_date: '', salary_status: 'Pending', employment_status: 'Active', notes: '' })
+  const [staffPayslips, setStaffPayslips] = useState([])
+  const [payslipForm, setPayslipForm] = useState({ employee_id: '', salary_month: new Date().toISOString().slice(0,7)+'-01', pay_period_start: '', pay_period_end: '', working_days: '0', paid_days: '0', basic_salary: '', allowances: '0', deductions: '0', notes: '' })
 
   const [trainingBatches, setTrainingBatches] = useState([])
   const [trainingBatchForm, setTrainingBatchForm] = useState({ category: 'IT', batch_name: '', student_name: '', experience: '', company_name: '', package_lpa: '', reference_name: '', interview_count: '0' })
@@ -2331,9 +2333,10 @@ function App() {
         supabase.from('apx_training_activity').select('*').order('changed_at', { ascending: false }).limit(40),
         supabase.from('apx_internal_vacancies').select('*').order('created_at', { ascending: false }),
         supabase.from('apx_company_empanelments').select('*').order('submitted_at', { ascending: false }),
-        supabase.from('apx_staff_employees').select('*').order('created_at', { ascending: false })
+        supabase.from('apx_staff_employees').select('*').order('created_at', { ascending: false }),
+        supabase.from('apx_staff_payslips').select('*').order('salary_month', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingBatchData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData, staffEmployeeData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingBatchData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData, staffEmployeeData, staffPayslipData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -2365,6 +2368,7 @@ function App() {
       setInternalVacancies(vacancyData.data || [])
       setCompanyEmpanelments(empanelmentData.data || [])
       setStaffEmployees(staffEmployeeData.data || [])
+      setStaffPayslips(staffPayslipData.data || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
@@ -2407,6 +2411,43 @@ function App() {
     if (error) return notice(error.message, true)
     notice('Employee details updated.')
     await loadAdmin({ silent: true })
+  }
+
+  async function createStaffPayslip(e) {
+    e.preventDefault()
+    const employee = staffEmployees.find(x => x.id === payslipForm.employee_id)
+    if (!employee) return notice('Select an employee first.', true)
+    const basic = Number(payslipForm.basic_salary || 0)
+    const allowances = Number(payslipForm.allowances || 0)
+    const deductions = Number(payslipForm.deductions || 0)
+    if (!payslipForm.salary_month || basic < 0 || allowances < 0 || deductions < 0 || deductions > basic + allowances) {
+      return notice('Check salary month and salary amounts. Deductions cannot exceed gross salary.', true)
+    }
+    const gross = basic + allowances
+    const payload = {
+      employee_id: employee.id, employee_name: employee.full_name,
+      employee_code: employee.employee_code || null, employee_email: employee.email || null,
+      designation: employee.designation || null, department: employee.department || null,
+      salary_month: payslipForm.salary_month, pay_period_start: payslipForm.pay_period_start || null,
+      pay_period_end: payslipForm.pay_period_end || null,
+      working_days: Number(payslipForm.working_days || 0), paid_days: Number(payslipForm.paid_days || 0),
+      basic_salary: basic, allowances, deductions, gross_salary: gross, net_salary: gross - deductions,
+      notes: payslipForm.notes || null, status: 'Draft', created_by: session.user.id, updated_at: new Date().toISOString()
+    }
+    const { error } = await supabase.from('apx_staff_payslips').upsert(payload, { onConflict: 'employee_id,salary_month' })
+    if (error) return notice(error.message, true)
+    notice('Payslip created and saved.')
+    await loadAdmin({ silent: true })
+  }
+
+  function printStaffPayslip(p) {
+    const w = window.open('', '_blank', 'width=850,height=900')
+    if (!w) return notice('Allow pop-ups to print or save the payslip as PDF.', true)
+    const safe = value => String(value ?? '—').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))
+    const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    w.document.write(`<!doctype html><html><head><title>APX WORKS Payslip</title><style>body{font:14px Arial,sans-serif;color:#172033;padding:36px}.head{text-align:center;border-bottom:2px solid #243b64;padding-bottom:16px}.head h1{margin:0;color:#243b64}.muted{color:#64748b}.row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #e2e8f0}.total{font-size:18px;font-weight:bold;background:#f1f5f9}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}.meta div{padding:10px;background:#f8fafc}@media print{button{display:none}}</style></head><body><div class="head"><h1>APX WORKS</h1><p>Salary Payslip</p><b>${safe(p.salary_month?.slice(0,7))}</b></div><div class="meta"><div><b>Employee</b><br>${safe(p.employee_name)}</div><div><b>Employee ID</b><br>${safe(p.employee_code)}</div><div><b>Designation / Department</b><br>${safe(p.designation)} / ${safe(p.department)}</div><div><b>Email</b><br>${safe(p.employee_email)}</div><div><b>Pay Period</b><br>${safe(p.pay_period_start)} to ${safe(p.pay_period_end)}</div><div><b>Paid / Working Days</b><br>${safe(p.paid_days)} / ${safe(p.working_days)}</div></div><h3>Earnings & Deductions</h3><div class="row"><span>Basic Salary</span><b>${money(p.basic_salary)}</b></div><div class="row"><span>Allowances</span><b>${money(p.allowances)}</b></div><div class="row"><span>Gross Salary</span><b>${money(p.gross_salary)}</b></div><div class="row"><span>Deductions</span><b>− ${money(p.deductions)}</b></div><div class="row total"><span>Net Salary</span><b>${money(p.net_salary)}</b></div><p class="muted">Notes: ${safe(p.notes)}</p><p class="muted" style="margin-top:50px">Computer-generated payslip · APX WORKS</p><button onclick="window.print()">Print / Save as PDF</button></body></html>`)
+    w.document.close()
+    w.focus()
   }
 
   async function loadInternalVacancies(adminView = false) {
@@ -3587,6 +3628,32 @@ function App() {
                 </div>
                 <button className="apx-btn" type="submit">Add Employee</button>
               </form>
+              <div className="apx-card" style={{marginTop:22}}>
+                <h3>🧾 Payslip Management</h3>
+                <p className="apx-muted">Create a monthly payslip, save it, and print or save it as PDF. Salary amounts are entered manually by the admin.</p>
+                <form onSubmit={createStaffPayslip}>
+                  <div className="apx-grid">
+                    <label className="apx-label">Employee<select className="apx-input" value={payslipForm.employee_id} onChange={e=>setPayslipForm(p=>({...p,employee_id:e.target.value}))} required><option value="">Select employee</option>{staffEmployees.map(emp=><option key={emp.id} value={emp.id}>{emp.full_name}{emp.employee_code?' · '+emp.employee_code:''}</option>)}</select></label>
+                    <Field label="Salary Month" type="month" value={payslipForm.salary_month.slice(0,7)} onChange={v=>setPayslipForm(p=>({...p,salary_month:v+'-01'}))} required/>
+                    <Field label="Period From" type="date" value={payslipForm.pay_period_start} onChange={v=>setPayslipForm(p=>({...p,pay_period_start:v}))}/>
+                    <Field label="Period To" type="date" value={payslipForm.pay_period_end} onChange={v=>setPayslipForm(p=>({...p,pay_period_end:v}))}/>
+                    <Field label="Working Days" type="number" value={payslipForm.working_days} onChange={v=>setPayslipForm(p=>({...p,working_days:v}))}/>
+                    <Field label="Paid Days" type="number" value={payslipForm.paid_days} onChange={v=>setPayslipForm(p=>({...p,paid_days:v}))}/>
+                    <Field label="Basic Salary (₹)" type="number" value={payslipForm.basic_salary} onChange={v=>setPayslipForm(p=>({...p,basic_salary:v}))} required/>
+                    <Field label="Allowances (₹)" type="number" value={payslipForm.allowances} onChange={v=>setPayslipForm(p=>({...p,allowances:v}))}/>
+                    <Field label="Deductions (₹)" type="number" value={payslipForm.deductions} onChange={v=>setPayslipForm(p=>({...p,deductions:v}))}/>
+                    <Field label="Notes" value={payslipForm.notes} onChange={v=>setPayslipForm(p=>({...p,notes:v}))}/>
+                  </div>
+                  <p><b>Gross:</b> ₹{(Number(payslipForm.basic_salary||0)+Number(payslipForm.allowances||0)).toLocaleString('en-IN')} &nbsp; <b>Net:</b> ₹{(Number(payslipForm.basic_salary||0)+Number(payslipForm.allowances||0)-Number(payslipForm.deductions||0)).toLocaleString('en-IN')}</p>
+                  <button className="apx-btn" type="submit">Create / Update Payslip</button>
+                </form>
+                <h4>Saved Payslips ({staffPayslips.length})</h4>
+                <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Employee</th><th>Month</th><th>Gross</th><th>Deductions</th><th>Net Salary</th><th>Actions</th></tr></thead><tbody>
+                  {staffPayslips.map(p=><tr key={p.id}><td>{p.employee_name}<br/><small>{p.employee_email||'No email on file'}</small></td><td>{p.salary_month?.slice(0,7)}</td><td>₹{Number(p.gross_salary||0).toLocaleString('en-IN')}</td><td>₹{Number(p.deductions||0).toLocaleString('en-IN')}</td><td><b>₹{Number(p.net_salary||0).toLocaleString('en-IN')}</b></td><td><button type="button" className="apx-btn2" onClick={()=>printStaffPayslip(p)}>Print / Save PDF</button> <button type="button" className="apx-btn2" onClick={()=>notice('Email delivery will be enabled after you configure the sender account.',true)}>Share by Email</button></td></tr>)}
+                  {!staffPayslips.length&&<tr><td colSpan="6">No payslips created yet.</td></tr>}
+                </tbody></table></div>
+                <p className="apx-muted">Email delivery button is ready in the interface; actual sending will be connected after the sender email account is configured.</p>
+              </div>
               <h3>Employee Records &amp; Monthly Payroll</h3>
               <div className="apx-tablewrap"><table className="apx-table">
                 <thead><tr><th>Employee</th><th>Designation / Department</th><th>Duty Time</th><th>Hours / Day</th><th>Month Total Hours</th><th>Monthly Salary</th><th>Salary Month</th><th>Paid Date</th><th>Salary Status</th><th>Employment</th><th>Update</th></tr></thead>
