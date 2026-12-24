@@ -346,6 +346,62 @@ a{color:#1a73e8}
 .apx-admin-dashboard .apx-tablewrap{margin-top:8px}
 .apx-admin-dashboard .apx-card{width:100%;max-width:100%}
 .apx-admin-dashboard form .apx-grid>*{min-width:0}
+
+/* Admin dashboard module tiles */
+.apx-admin-dashboard{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));
+  align-items:start;
+  gap:16px;
+}
+.apx-admin-dashboard>h2,
+.apx-admin-dashboard>p,
+.apx-admin-dashboard>.apx-grid,
+.apx-admin-dashboard>.apx-card{
+  grid-column:1/-1;
+}
+.apx-admin-dashboard>details.apx-card{
+  grid-column:auto;
+  min-width:0;
+  min-height:148px;
+  margin:0;
+  border:1px solid #dfe3eb;
+  border-radius:18px;
+  box-shadow:0 4px 16px rgba(32,45,70,.07);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.apx-admin-dashboard>details.apx-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 10px 24px rgba(32,45,70,.12);
+  border-color:#9bbcf0;
+}
+.apx-admin-dashboard>details.apx-card>summary{
+  min-height:104px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  line-height:1.45;
+  list-style-position:inside;
+  padding:16px;
+  border-radius:14px;
+}
+.apx-admin-dashboard>details.apx-card[open]{
+  grid-column:1/-1;
+  min-height:0;
+}
+.apx-admin-dashboard>details.apx-card[open]>summary{
+  min-height:0;
+  border-bottom:1px solid #e8eaed;
+  margin-bottom:14px;
+}
+@media(max-width:640px){
+  .apx-admin-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .apx-admin-dashboard>details.apx-card{min-height:128px;padding:12px}
+  .apx-admin-dashboard>details.apx-card>summary{min-height:100px;padding:10px;font-size:15px!important}
+}
+@media(max-width:380px){
+  .apx-admin-dashboard{grid-template-columns:1fr}
+}
 /* Keep each training fee value directly beneath its own heading on narrow screens. */
 .apx-training-fee-table{min-width:780px;table-layout:auto}
 .apx-training-fee-table th,.apx-training-fee-table td{white-space:nowrap;vertical-align:middle}
