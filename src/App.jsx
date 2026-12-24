@@ -367,6 +367,9 @@ a{color:#1a73e8}
 .apx-admin-dashboard .apx-tablewrap{margin-top:8px}
 .apx-admin-dashboard .apx-card{width:100%;max-width:100%}
 .apx-admin-dashboard form .apx-grid>*{min-width:0}
+.apx-finance-protected{-webkit-user-select:none;user-select:none}
+.apx-finance-protected input,.apx-finance-protected textarea{user-select:text;-webkit-user-select:text}
+@media print{.apx-finance-protected{display:none!important}}
 
 /* Admin dashboard module tiles */
 .apx-admin-dashboard{
@@ -4031,7 +4034,15 @@ function App() {
         </details>
           </div>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category apx-finance-protected"
+          onContextMenu={event => event.preventDefault()}
+          onCopy={event => event.preventDefault()}
+          onCut={event => event.preventDefault()}
+          onDragStart={event => event.preventDefault()}
+          onKeyDown={event => {
+            const key = String(event.key || '').toLowerCase()
+            if ((event.ctrlKey || event.metaKey) && ['p', 's', 'c', 'x'].includes(key)) event.preventDefault()
+          }}>
           <h3>💰 Financial Information</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
