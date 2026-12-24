@@ -371,7 +371,8 @@ a{color:#1a73e8}
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
   gap:14px;align-items:start;min-width:0;
 }
-.apx-admin-module-grid>details.apx-card{scroll-margin-top:110px;}
+/* Keep expanded card headings below the sticky navigation bar. */
+.apx-admin-module-grid>details.apx-card{scroll-margin-top:190px;}
 .apx-admin-module-grid>details.apx-card{
   min-width:0;min-height:132px;margin:0;border:1px solid #dfe3eb;border-radius:16px;
   box-shadow:0 4px 14px rgba(32,45,70,.07);padding:12px;
