@@ -3514,7 +3514,7 @@ function App() {
             </div>
             <button className="apx-btn" type="submit">Add Training Student</button>
             </form>
-          </details
+          </details>
           <details className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👨‍🎓 Student Records ({trainingStudents.length} Total Students)</summary>
           {['IT', 'Non-IT', 'HR'].map(category => {
@@ -3581,7 +3581,7 @@ function App() {
               </div>}
             </div>
           })}
-          </details
+          </details>
           <details className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💳 Record Course Fee Instalment</summary>
           <form onSubmit={addTrainingPayment}>
@@ -3603,7 +3603,7 @@ function App() {
             </div>
             <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Payment</button>
           </form>
-          </details
+          </details>
           <details className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗓️ Training Attendance</summary>
           <form onSubmit={addTrainingAttendance}>
@@ -3623,7 +3623,7 @@ function App() {
             </div>
             <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Attendance</button>
           </form>
-          </details
+          </details>
           <details className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📋 Recent Attendance ({trainingAttendance.length})</summary>
           <div className="apx-tablewrap">
@@ -3635,7 +3635,7 @@ function App() {
               })}</tbody>
             </table>
           </div>
-          </details
+          </details>
           <details className="apx-card" style={{ marginTop: 20, border: '1px solid #3b82f6' }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎥 Demo Sessions ({demoSessions.length}) — Click to Open</summary>
             <p className="apx-muted">Attended: {demoSessions.filter(item => item.attendance_status === 'Attended').length} · Absent: {demoSessions.filter(item => item.attendance_status === 'Absent').length} · Pending: {demoSessions.filter(item => item.attendance_status === 'Pending').length}</p>
@@ -3668,7 +3668,7 @@ function App() {
               <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Date</th><th>Attendance</th><th>Status</th><th>Action</th></tr></thead>
               <tbody>{demoSessions.map(item => <tr key={item.id}><td>{item.full_name}</td><td>{item.mobile}</td><td>{item.course_name}</td><td>{item.reference_source || '—'}</td><td>{item.demo_date}</td><td>{item.attendance_status}</td><td>{item.status}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_demo_sessions', item.id, `Demo: ${item.full_name}`)}>Delete</button></td></tr>)}</tbody>
             </table></div>
-          </details
+          </details>
           <details className="apx-card" open style={{ marginBottom: 18 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 Batch Placement Management ({trainingBatches.length})</summary>
             <p className="apx-muted">Add placement company and annual package for each IT or Non-IT batch. Existing student records remain unchanged.</p>
@@ -3718,21 +3718,21 @@ function App() {
             <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{renderJobRows(allJobs.filter(j => j.status === 'pending'))}</tbody>
           </table></div>
-        </details
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>✅ Approved Jobs ({allJobs.filter(j => j.status === 'active').length})</summary>
           <div className="apx-tablewrap"><table className="apx-table">
             <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{renderJobRows(allJobs.filter(j => j.status === 'active'))}</tbody>
           </table></div>
-        </details
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🔒 Closed Jobs ({allJobs.filter(j => j.status === 'closed').length})</summary>
           <div className="apx-tablewrap"><table className="apx-table">
             <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{renderJobRows(allJobs.filter(j => j.status === 'closed'))}</tbody>
           </table></div>
-        </details
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🏢 Registered Companies — Click to Open</summary>
           <div className="apx-tablewrap">
@@ -3745,7 +3745,7 @@ function App() {
               </tbody>
             </table>
           </div>
-        </details
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📩 Course, Internship, Workshop & Business Enquiries — Click to Open</summary>
           <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
@@ -3766,7 +3766,7 @@ function App() {
               </tbody>
             </table>
           </div>
-        </details
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 College Workshops Management ({colleges.length} Colleges · {collegeWorkshops.length} Programs · {workshopRegistrations.length} Students) — Click to Open</summary>
           <p className="apx-muted">College partnerships, workshop schedules, participant registrations, attendance, payments and certificates. Admin-only records.</p>
@@ -3893,7 +3893,7 @@ function App() {
               </tr>
             })}</tbody>
           </table></div>
-        </details
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💰 APX WORKS — Finance Dashboard · Click to Open</summary>
           <p className="apx-muted">Student fee collection, outstanding balances, monthly revenue and business expenses. Re-enter the finance password after every page refresh.</p>
@@ -4025,7 +4025,7 @@ function App() {
               <p className="apx-muted">Paid students are those whose recorded payments meet or exceed their course fee. Students with any remaining balance are counted as pending. Monthly figures use payment and expense dates.</p>
             </>
           })()}
-        </details
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🧑‍💼 APX WORKS Internal Careers ({internalVacancies.length}) — Click to Open</summary>
           <p className="apx-muted">Create and manage vacancies shown only on the APX WORKS internal careers page.</p>
@@ -4046,7 +4046,7 @@ function App() {
             {internalVacancies.map(item => <tr key={item.id}><td>{item.title}</td><td>{item.department || '—'}</td><td>{item.location || '—'}</td><td><select className="apx-input" style={{ margin: 0 }} value={item.status} onChange={e => updateInternalVacancy(item.id, e.target.value)}>{['Draft','Open','Closed'].map(v => <option key={v}>{v}</option>)}</select></td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_internal_vacancies', item.id, `APX Vacancy: ${item.title}`)}>Delete</button></td></tr>)}
             {!internalVacancies.length && <tr><td colSpan="5">No APX WORKS vacancies added yet.</td></tr>}
           </tbody></table></div>
-        </details
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🤝 Company Empanelment Requests ({companyEmpanelments.length}) — Click to Open</summary>
           <p className="apx-muted">Review company partner requests and update their approval status.</p>
@@ -4054,7 +4054,7 @@ function App() {
             {companyEmpanelments.map(item => <tr key={item.id}><td>{item.company_name}<div className="apx-muted">{item.website || ''}</div></td><td>{item.contact_person}</td><td>{item.official_email}</td><td>{item.mobile}</td><td>{item.industry || '—'}<div className="apx-muted">{item.hiring_needs || ''}</div></td><td><select className="apx-input" style={{ minWidth: 130, margin: 0 }} value={item.status} onChange={e => updateCompanyEmpanelment(item.id, e.target.value)}>{['Submitted','Under Review','Approved','Rejected'].map(v => <option key={v}>{v}</option>)}</select></td></tr>)}
             {!companyEmpanelments.length && <tr><td colSpan="6">No company empanelment requests yet.</td></tr>}
           </tbody></table></div>
-        </details
+        </details>
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗑️ Recycle Bin ({recycleBin.length}) — Click to Open</summary>
           <p className="apx-muted">Deleted records stay here until restored or permanently deleted.</p>
