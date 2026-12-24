@@ -2010,6 +2010,51 @@ function App() {
     }
   }, [])
 
+  // Automatically sign out the Super Admin after 60 seconds without activity.
+  // This only runs inside the admin dashboard; public pages and other roles are unaffected.
+  useEffect(() => {
+    if (!session?.user || role !== 'admin' || page !== 'admin') return
+
+    let timer
+    let lastActivity = Date.now()
+    let signingOut = false
+
+    const signOutForInactivity = async () => {
+      if (signingOut) return
+      signingOut = true
+      await supabase.auth.signOut()
+      setSession(null)
+      setRole('')
+      setPage('home')
+      notice('Security logout: Admin session ended after 1 minute of inactivity.')
+    }
+
+    const resetIdleTimer = () => {
+      lastActivity = Date.now()
+      window.clearTimeout(timer)
+      timer = window.setTimeout(signOutForInactivity, 60 * 1000)
+    }
+
+    const checkIdleTime = () => {
+      if (Date.now() - lastActivity >= 60 * 1000) {
+        signOutForInactivity()
+      } else {
+        resetIdleTimer()
+      }
+    }
+
+    const activityEvents = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart', 'wheel']
+    activityEvents.forEach(eventName => window.addEventListener(eventName, resetIdleTimer, { passive: true }))
+    document.addEventListener('visibilitychange', checkIdleTime)
+    resetIdleTimer()
+
+    return () => {
+      window.clearTimeout(timer)
+      activityEvents.forEach(eventName => window.removeEventListener(eventName, resetIdleTimer))
+      document.removeEventListener('visibilitychange', checkIdleTime)
+    }
+  }, [session?.user?.id, role, page])
+
   useEffect(() => {
     loadJobs()
   }, [])
