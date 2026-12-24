@@ -3483,48 +3483,6 @@ function App() {
         <div className="apx-card apx-training-management">
           <h3>APX WORKS — Training Management</h3>
           <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
-          <details className="apx-card" open style={{ marginBottom: 18 }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 Batch Placement Management ({trainingBatches.length})</summary>
-            <p className="apx-muted">Add placement company and annual package for each IT or Non-IT batch. Existing student records remain unchanged.</p>
-            <form onSubmit={addTrainingBatch}>
-              <div className="apx-grid">
-                <label className="apx-label">Batch Category
-                  <select className="apx-input" value={trainingBatchForm.category} onChange={e => setTrainingBatchForm(p => ({ ...p, category: e.target.value }))}>
-                    <option value="IT">IT</option><option value="Non-IT">Non-IT</option>
-                  </select>
-                </label>
-                <Field label="Batch Name / Number" value={trainingBatchForm.batch_name} onChange={v => setTrainingBatchForm(p => ({ ...p, batch_name: v }))} required />
-                <Field label="Student Name" value={trainingBatchForm.student_name} onChange={v => setTrainingBatchForm(p => ({ ...p, student_name: v }))} required />
-                <Field label="Experience" value={trainingBatchForm.experience} onChange={v => setTrainingBatchForm(p => ({ ...p, experience: v }))} placeholder="e.g. Fresher / 2 Years" />
-                <Field label="Placed Company Name" value={trainingBatchForm.company_name} onChange={v => setTrainingBatchForm(p => ({ ...p, company_name: v }))} required />
-                <Field label="Package (LPA)" type="number" value={trainingBatchForm.package_lpa} onChange={v => setTrainingBatchForm(p => ({ ...p, package_lpa: v }))} required />
-                <Field label="Reference Name" value={trainingBatchForm.reference_name} onChange={v => setTrainingBatchForm(p => ({ ...p, reference_name: v }))} />
-                <Field label="Number of Interviews" type="number" value={trainingBatchForm.interview_count} onChange={v => setTrainingBatchForm(p => ({ ...p, interview_count: v }))} required />
-              </div>
-              <button className="apx-btn" type="submit">Save Batch Placement</button>
-            </form>
-            <div className="apx-grid apx-placement-card-grid" style={{ marginTop: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
-              {trainingBatches.map((batch, index) => (
-                <article className="apx-card apx-placement-record-card" key={batch.id} style={{ marginBottom: 0, borderTop: '4px solid #1a73e8' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                    <span className="apx-pill">S.No. {index + 1}</span>
-                    <span className="apx-pill">{batch.category}</span>
-                  </div>
-                  <h3 style={{ marginBottom: 6 }}>{batch.student_name || 'Student name not added'}</h3>
-                  <p className="apx-muted" style={{ marginTop: 0 }}>{batch.batch_name}</p>
-                  <div className="apx-grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-                    <div><span className="apx-muted">Experience</span><div><b>{batch.experience || '—'}</b></div></div>
-                    <div><span className="apx-muted">Company</span><div><b>{batch.company_name}</b></div></div>
-                    <div><span className="apx-muted">Package</span><div><b>₹{Number(batch.package_lpa).toFixed(2)} LPA</b></div></div>
-                    <div><span className="apx-muted">Reference</span><div><b>{batch.reference_name || '—'}</b></div></div>
-                    <div><span className="apx-muted">Interviews</span><div><b>{Number(batch.interview_count || 0)}</b></div></div>
-                  </div>
-                  <button className="apx-btn2" type="button" style={{ marginTop: 14 }} onClick={() => deleteTrainingBatch(batch.id)}>Delete Record</button>
-                </article>
-              ))}
-              {!trainingBatches.length && <div className="apx-card apx-empty">No batch placement records added yet.</div>}
-            </div>
-          </details>
           <details className="apx-card apx-training-module" style={{ marginTop: 0 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👤 Add Student Form — Click to Open</summary>
             <form onSubmit={addTrainingStudent}>
@@ -3556,40 +3514,7 @@ function App() {
             </div>
             <button className="apx-btn" type="submit">Add Training Student</button>
             </form>
-          </details>
-          <details className="apx-card" style={{ marginTop: 20, border: '1px solid #3b82f6' }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎥 Demo Sessions ({demoSessions.length}) — Click to Open</summary>
-            <p className="apx-muted">Attended: {demoSessions.filter(item => item.attendance_status === 'Attended').length} · Absent: {demoSessions.filter(item => item.attendance_status === 'Absent').length} · Pending: {demoSessions.filter(item => item.attendance_status === 'Pending').length}</p>
-            <form onSubmit={addDemoSession}>
-              <div className="apx-grid">
-                <Field label="Student Name" value={demoSessionForm.full_name} onChange={v => setDemoSessionForm(p => ({ ...p, full_name: v }))} required />
-                <Field label="Mobile Number" value={demoSessionForm.mobile} onChange={v => setDemoSessionForm(p => ({ ...p, mobile: v }))} required />
-                <Field label="Email (optional)" type="email" value={demoSessionForm.email} onChange={v => setDemoSessionForm(p => ({ ...p, email: v }))} />
-                <label className="apx-label">Course
-                  <select className="apx-input" value={demoSessionForm.course_name} onChange={e => setDemoSessionForm(p => ({ ...p, course_name: e.target.value }))}>
-                    <option>Java + AI</option><option>Non-IT Training</option><option>HR Training</option>
-                  </select>
-                </label>
-                <Field label="Reference" value={demoSessionForm.reference_source} onChange={v => setDemoSessionForm(p => ({ ...p, reference_source: v }))} />
-                <Field label="Demo Date" type="date" value={demoSessionForm.demo_date} onChange={v => setDemoSessionForm(p => ({ ...p, demo_date: v }))} required />
-                <label className="apx-label">Attendance
-                  <select className="apx-input" value={demoSessionForm.attendance_status} onChange={e => setDemoSessionForm(p => ({ ...p, attendance_status: e.target.value }))}>
-                    <option>Pending</option><option>Attended</option><option>Absent</option>
-                  </select>
-                </label>
-                <label className="apx-label">Demo Status
-                  <select className="apx-input" value={demoSessionForm.status} onChange={e => setDemoSessionForm(p => ({ ...p, status: e.target.value }))}>
-                    <option>Interested</option><option>Joined</option><option>Not Interested</option><option>Follow Up</option>
-                  </select>
-                </label>
-              </div>
-              <button className="apx-btn" type="submit">Save Demo Session</button>
-            </form>
-            <div className="apx-tablewrap" style={{ marginTop: 14 }}><table className="apx-table">
-              <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Date</th><th>Attendance</th><th>Status</th><th>Action</th></tr></thead>
-              <tbody>{demoSessions.map(item => <tr key={item.id}><td>{item.full_name}</td><td>{item.mobile}</td><td>{item.course_name}</td><td>{item.reference_source || '—'}</td><td>{item.demo_date}</td><td>{item.attendance_status}</td><td>{item.status}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_demo_sessions', item.id, `Demo: ${item.full_name}`)}>Delete</button></td></tr>)}</tbody>
-            </table></div>
-          </details>
+          </details
           <details className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👨‍🎓 Student Records ({trainingStudents.length} Total Students)</summary>
           {['IT', 'Non-IT', 'HR'].map(category => {
@@ -3656,7 +3581,7 @@ function App() {
               </div>}
             </div>
           })}
-          </details>
+          </details
           <details className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💳 Record Course Fee Instalment</summary>
           <form onSubmit={addTrainingPayment}>
@@ -3678,7 +3603,7 @@ function App() {
             </div>
             <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Payment</button>
           </form>
-          </details>
+          </details
           <details className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗓️ Training Attendance</summary>
           <form onSubmit={addTrainingAttendance}>
@@ -3698,7 +3623,7 @@ function App() {
             </div>
             <button className="apx-btn" type="submit" disabled={!trainingStudents.length}>Save Attendance</button>
           </form>
-          </details>
+          </details
           <details className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📋 Recent Attendance ({trainingAttendance.length})</summary>
           <div className="apx-tablewrap">
@@ -3710,8 +3635,138 @@ function App() {
               })}</tbody>
             </table>
           </div>
+          </details
+          <details className="apx-card" style={{ marginTop: 20, border: '1px solid #3b82f6' }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎥 Demo Sessions ({demoSessions.length}) — Click to Open</summary>
+            <p className="apx-muted">Attended: {demoSessions.filter(item => item.attendance_status === 'Attended').length} · Absent: {demoSessions.filter(item => item.attendance_status === 'Absent').length} · Pending: {demoSessions.filter(item => item.attendance_status === 'Pending').length}</p>
+            <form onSubmit={addDemoSession}>
+              <div className="apx-grid">
+                <Field label="Student Name" value={demoSessionForm.full_name} onChange={v => setDemoSessionForm(p => ({ ...p, full_name: v }))} required />
+                <Field label="Mobile Number" value={demoSessionForm.mobile} onChange={v => setDemoSessionForm(p => ({ ...p, mobile: v }))} required />
+                <Field label="Email (optional)" type="email" value={demoSessionForm.email} onChange={v => setDemoSessionForm(p => ({ ...p, email: v }))} />
+                <label className="apx-label">Course
+                  <select className="apx-input" value={demoSessionForm.course_name} onChange={e => setDemoSessionForm(p => ({ ...p, course_name: e.target.value }))}>
+                    <option>Java + AI</option><option>Non-IT Training</option><option>HR Training</option>
+                  </select>
+                </label>
+                <Field label="Reference" value={demoSessionForm.reference_source} onChange={v => setDemoSessionForm(p => ({ ...p, reference_source: v }))} />
+                <Field label="Demo Date" type="date" value={demoSessionForm.demo_date} onChange={v => setDemoSessionForm(p => ({ ...p, demo_date: v }))} required />
+                <label className="apx-label">Attendance
+                  <select className="apx-input" value={demoSessionForm.attendance_status} onChange={e => setDemoSessionForm(p => ({ ...p, attendance_status: e.target.value }))}>
+                    <option>Pending</option><option>Attended</option><option>Absent</option>
+                  </select>
+                </label>
+                <label className="apx-label">Demo Status
+                  <select className="apx-input" value={demoSessionForm.status} onChange={e => setDemoSessionForm(p => ({ ...p, status: e.target.value }))}>
+                    <option>Interested</option><option>Joined</option><option>Not Interested</option><option>Follow Up</option>
+                  </select>
+                </label>
+              </div>
+              <button className="apx-btn" type="submit">Save Demo Session</button>
+            </form>
+            <div className="apx-tablewrap" style={{ marginTop: 14 }}><table className="apx-table">
+              <thead><tr><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Date</th><th>Attendance</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>{demoSessions.map(item => <tr key={item.id}><td>{item.full_name}</td><td>{item.mobile}</td><td>{item.course_name}</td><td>{item.reference_source || '—'}</td><td>{item.demo_date}</td><td>{item.attendance_status}</td><td>{item.status}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_demo_sessions', item.id, `Demo: ${item.full_name}`)}>Delete</button></td></tr>)}</tbody>
+            </table></div>
+          </details
+          <details className="apx-card" open style={{ marginBottom: 18 }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 Batch Placement Management ({trainingBatches.length})</summary>
+            <p className="apx-muted">Add placement company and annual package for each IT or Non-IT batch. Existing student records remain unchanged.</p>
+            <form onSubmit={addTrainingBatch}>
+              <div className="apx-grid">
+                <label className="apx-label">Batch Category
+                  <select className="apx-input" value={trainingBatchForm.category} onChange={e => setTrainingBatchForm(p => ({ ...p, category: e.target.value }))}>
+                    <option value="IT">IT</option><option value="Non-IT">Non-IT</option>
+                  </select>
+                </label>
+                <Field label="Batch Name / Number" value={trainingBatchForm.batch_name} onChange={v => setTrainingBatchForm(p => ({ ...p, batch_name: v }))} required />
+                <Field label="Student Name" value={trainingBatchForm.student_name} onChange={v => setTrainingBatchForm(p => ({ ...p, student_name: v }))} required />
+                <Field label="Experience" value={trainingBatchForm.experience} onChange={v => setTrainingBatchForm(p => ({ ...p, experience: v }))} placeholder="e.g. Fresher / 2 Years" />
+                <Field label="Placed Company Name" value={trainingBatchForm.company_name} onChange={v => setTrainingBatchForm(p => ({ ...p, company_name: v }))} required />
+                <Field label="Package (LPA)" type="number" value={trainingBatchForm.package_lpa} onChange={v => setTrainingBatchForm(p => ({ ...p, package_lpa: v }))} required />
+                <Field label="Reference Name" value={trainingBatchForm.reference_name} onChange={v => setTrainingBatchForm(p => ({ ...p, reference_name: v }))} />
+                <Field label="Number of Interviews" type="number" value={trainingBatchForm.interview_count} onChange={v => setTrainingBatchForm(p => ({ ...p, interview_count: v }))} required />
+              </div>
+              <button className="apx-btn" type="submit">Save Batch Placement</button>
+            </form>
+            <div className="apx-grid apx-placement-card-grid" style={{ marginTop: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+              {trainingBatches.map((batch, index) => (
+                <article className="apx-card apx-placement-record-card" key={batch.id} style={{ marginBottom: 0, borderTop: '4px solid #1a73e8' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                    <span className="apx-pill">S.No. {index + 1}</span>
+                    <span className="apx-pill">{batch.category}</span>
+                  </div>
+                  <h3 style={{ marginBottom: 6 }}>{batch.student_name || 'Student name not added'}</h3>
+                  <p className="apx-muted" style={{ marginTop: 0 }}>{batch.batch_name}</p>
+                  <div className="apx-grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                    <div><span className="apx-muted">Experience</span><div><b>{batch.experience || '—'}</b></div></div>
+                    <div><span className="apx-muted">Company</span><div><b>{batch.company_name}</b></div></div>
+                    <div><span className="apx-muted">Package</span><div><b>₹{Number(batch.package_lpa).toFixed(2)} LPA</b></div></div>
+                    <div><span className="apx-muted">Reference</span><div><b>{batch.reference_name || '—'}</b></div></div>
+                    <div><span className="apx-muted">Interviews</span><div><b>{Number(batch.interview_count || 0)}</b></div></div>
+                  </div>
+                  <button className="apx-btn2" type="button" style={{ marginTop: 14 }} onClick={() => deleteTrainingBatch(batch.id)}>Delete Record</button>
+                </article>
+              ))}
+              {!trainingBatches.length && <div className="apx-card apx-empty">No batch placement records added yet.</div>}
+            </div>
           </details>
         </div>
+        <details className="apx-card" open>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💼 Job Approval Management — Pending ({allJobs.filter(j => j.status === 'pending').length})</summary>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{renderJobRows(allJobs.filter(j => j.status === 'pending'))}</tbody>
+          </table></div>
+        </details
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>✅ Approved Jobs ({allJobs.filter(j => j.status === 'active').length})</summary>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{renderJobRows(allJobs.filter(j => j.status === 'active'))}</tbody>
+          </table></div>
+        </details
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🔒 Closed Jobs ({allJobs.filter(j => j.status === 'closed').length})</summary>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{renderJobRows(allJobs.filter(j => j.status === 'closed'))}</tbody>
+          </table></div>
+        </details
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🏢 Registered Companies — Click to Open</summary>
+          <div className="apx-tablewrap">
+            <table className="apx-table">
+              <thead><tr><th>Company</th><th>Contact Person</th><th>Email</th><th>Mobile</th><th>Location</th><th>Action</th></tr></thead>
+              <tbody>
+                {companies.map(c => (
+                  <tr key={c.user_id}><td>{c.company_name}</td><td>{c.contact_person}</td><td>{c.official_email}</td><td>{c.mobile}</td><td>{c.location}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('company_profiles', c.user_id, `Company: ${c.company_name}`, [], 'user_id')}>Delete</button></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📩 Course, Internship, Workshop & Business Enquiries — Click to Open</summary>
+          <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
+          <button className="apx-btn2" onClick={loadAdmin} disabled={adminLoading} aria-live="polite">
+            {adminLoading ? 'Refreshing…' : 'Refresh Dashboard'}
+          </button>
+          {adminLoading && <p className="apx-muted" role="status">Latest dashboard data load avuthondi…</p>}
+          <div className="apx-tablewrap">
+            <table className="apx-table">
+              <thead><tr>{['Name', 'Mobile', 'Email', 'Enquiry', 'Qualification', 'Status', 'Update / Delete'].map(x => <th key={x}>{x}</th>)}</tr></thead>
+              <tbody>
+                {enquiries.map(e => (
+                  <tr key={e.id}>
+                    <td>{e.full_name}</td><td>{e.mobile}</td><td>{e.email}</td><td>{e.program_name}</td><td>{e.qualification}</td><td>{e.status}</td>
+                    <td><select value={e.status} onChange={ev => updateEnquiry(e.id, ev.target.value)}><option>New</option><option>Contacted</option><option>Joined</option></select><button className="apx-btn2" style={{ background: '#b3261e', color: '#fff' }} onClick={() => deleteEnquiry(e.id, e.full_name)}>Delete</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🎓 College Workshops Management ({colleges.length} Colleges · {collegeWorkshops.length} Programs · {workshopRegistrations.length} Students) — Click to Open</summary>
           <p className="apx-muted">College partnerships, workshop schedules, participant registrations, attendance, payments and certificates. Admin-only records.</p>
@@ -3838,7 +3893,7 @@ function App() {
               </tr>
             })}</tbody>
           </table></div>
-        </details>
+        </details
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💰 APX WORKS — Finance Dashboard · Click to Open</summary>
           <p className="apx-muted">Student fee collection, outstanding balances, monthly revenue and business expenses. Re-enter the finance password after every page refresh.</p>
@@ -3970,70 +4025,7 @@ function App() {
               <p className="apx-muted">Paid students are those whose recorded payments meet or exceed their course fee. Students with any remaining balance are counted as pending. Monthly figures use payment and expense dates.</p>
             </>
           })()}
-        </details>
-        <details className="apx-card">
-          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📩 Course, Internship, Workshop & Business Enquiries — Click to Open</summary>
-          <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
-          <button className="apx-btn2" onClick={loadAdmin} disabled={adminLoading} aria-live="polite">
-            {adminLoading ? 'Refreshing…' : 'Refresh Dashboard'}
-          </button>
-          {adminLoading && <p className="apx-muted" role="status">Latest dashboard data load avuthondi…</p>}
-          <div className="apx-tablewrap">
-            <table className="apx-table">
-              <thead><tr>{['Name', 'Mobile', 'Email', 'Enquiry', 'Qualification', 'Status', 'Update / Delete'].map(x => <th key={x}>{x}</th>)}</tr></thead>
-              <tbody>
-                {enquiries.map(e => (
-                  <tr key={e.id}>
-                    <td>{e.full_name}</td><td>{e.mobile}</td><td>{e.email}</td><td>{e.program_name}</td><td>{e.qualification}</td><td>{e.status}</td>
-                    <td><select value={e.status} onChange={ev => updateEnquiry(e.id, ev.target.value)}><option>New</option><option>Contacted</option><option>Joined</option></select><button className="apx-btn2" style={{ background: '#b3261e', color: '#fff' }} onClick={() => deleteEnquiry(e.id, e.full_name)}>Delete</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
-        <details className="apx-card" open>
-          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💼 Job Approval Management — Pending ({allJobs.filter(j => j.status === 'pending').length})</summary>
-          <div className="apx-tablewrap"><table className="apx-table">
-            <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody>{renderJobRows(allJobs.filter(j => j.status === 'pending'))}</tbody>
-          </table></div>
-        </details>
-        <details className="apx-card">
-          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>✅ Approved Jobs ({allJobs.filter(j => j.status === 'active').length})</summary>
-          <div className="apx-tablewrap"><table className="apx-table">
-            <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody>{renderJobRows(allJobs.filter(j => j.status === 'active'))}</tbody>
-          </table></div>
-        </details>
-        <details className="apx-card">
-          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🔒 Closed Jobs ({allJobs.filter(j => j.status === 'closed').length})</summary>
-          <div className="apx-tablewrap"><table className="apx-table">
-            <thead><tr><th>Job</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody>{renderJobRows(allJobs.filter(j => j.status === 'closed'))}</tbody>
-          </table></div>
-        </details>
-        <details className="apx-card">
-          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗑️ Recycle Bin ({recycleBin.length}) — Click to Open</summary>
-          <p className="apx-muted">Deleted records stay here until restored or permanently deleted.</p>
-          <div className="apx-tablewrap"><table className="apx-table">
-            <thead><tr><th>Record</th><th>Original Module</th><th>Deleted On</th><th>Actions</th></tr></thead>
-            <tbody>{recycleBin.map(item => <tr key={item.id}><td>{item.display_label || item.source_record_id}</td><td>{item.source_table}</td><td>{new Date(item.deleted_at).toLocaleString('en-IN')}</td><td><button className="apx-btn2" type="button" onClick={() => restoreRecycleRecord(item)}>Restore</button><button className="apx-btn2" type="button" onClick={() => permanentlyDeleteRecycleRecord(item)}>Permanently Delete</button></td></tr>)}</tbody>
-          </table></div>
-        </details>
-        <details className="apx-card">
-          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🏢 Registered Companies — Click to Open</summary>
-          <div className="apx-tablewrap">
-            <table className="apx-table">
-              <thead><tr><th>Company</th><th>Contact Person</th><th>Email</th><th>Mobile</th><th>Location</th><th>Action</th></tr></thead>
-              <tbody>
-                {companies.map(c => (
-                  <tr key={c.user_id}><td>{c.company_name}</td><td>{c.contact_person}</td><td>{c.official_email}</td><td>{c.mobile}</td><td>{c.location}</td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('company_profiles', c.user_id, `Company: ${c.company_name}`, [], 'user_id')}>Delete</button></td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
+        </details
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🧑‍💼 APX WORKS Internal Careers ({internalVacancies.length}) — Click to Open</summary>
           <p className="apx-muted">Create and manage vacancies shown only on the APX WORKS internal careers page.</p>
@@ -4054,7 +4046,7 @@ function App() {
             {internalVacancies.map(item => <tr key={item.id}><td>{item.title}</td><td>{item.department || '—'}</td><td>{item.location || '—'}</td><td><select className="apx-input" style={{ margin: 0 }} value={item.status} onChange={e => updateInternalVacancy(item.id, e.target.value)}>{['Draft','Open','Closed'].map(v => <option key={v}>{v}</option>)}</select></td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_internal_vacancies', item.id, `APX Vacancy: ${item.title}`)}>Delete</button></td></tr>)}
             {!internalVacancies.length && <tr><td colSpan="5">No APX WORKS vacancies added yet.</td></tr>}
           </tbody></table></div>
-        </details>
+        </details
         <details className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🤝 Company Empanelment Requests ({companyEmpanelments.length}) — Click to Open</summary>
           <p className="apx-muted">Review company partner requests and update their approval status.</p>
@@ -4062,6 +4054,14 @@ function App() {
             {companyEmpanelments.map(item => <tr key={item.id}><td>{item.company_name}<div className="apx-muted">{item.website || ''}</div></td><td>{item.contact_person}</td><td>{item.official_email}</td><td>{item.mobile}</td><td>{item.industry || '—'}<div className="apx-muted">{item.hiring_needs || ''}</div></td><td><select className="apx-input" style={{ minWidth: 130, margin: 0 }} value={item.status} onChange={e => updateCompanyEmpanelment(item.id, e.target.value)}>{['Submitted','Under Review','Approved','Rejected'].map(v => <option key={v}>{v}</option>)}</select></td></tr>)}
             {!companyEmpanelments.length && <tr><td colSpan="6">No company empanelment requests yet.</td></tr>}
           </tbody></table></div>
+        </details
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🗑️ Recycle Bin ({recycleBin.length}) — Click to Open</summary>
+          <p className="apx-muted">Deleted records stay here until restored or permanently deleted.</p>
+          <div className="apx-tablewrap"><table className="apx-table">
+            <thead><tr><th>Record</th><th>Original Module</th><th>Deleted On</th><th>Actions</th></tr></thead>
+            <tbody>{recycleBin.map(item => <tr key={item.id}><td>{item.display_label || item.source_record_id}</td><td>{item.source_table}</td><td>{new Date(item.deleted_at).toLocaleString('en-IN')}</td><td><button className="apx-btn2" type="button" onClick={() => restoreRecycleRecord(item)}>Restore</button><button className="apx-btn2" type="button" onClick={() => permanentlyDeleteRecycleRecord(item)}>Permanently Delete</button></td></tr>)}</tbody>
+          </table></div>
         </details>
       </section>
     )
