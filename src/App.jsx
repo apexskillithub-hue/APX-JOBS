@@ -205,6 +205,27 @@ const companyOpenings = [
     ]
   },
   {
+    id: 'hr-recruiter-intern-apx',
+    category: 'Non-IT',
+    company: 'We Are Hiring',
+    title: 'HR Recruiter Intern',
+    experience: 'Freshers Eligible',
+    location: 'Permanent Work From Home',
+    salary: '₹10,000/month during training; ₹15,000/month after successful evaluation',
+    skills: 'Good communication, basic MS Excel and Word, computer and email skills, candidate coordination and follow-up',
+    eligibility: 'Any Graduate / Postgraduate. Freshers can apply. Own laptop is mandatory.',
+    process: 'HR Interview → 3 Months Training → Performance Evaluation',
+    employmentType: 'Permanent opportunity after successful training and performance evaluation',
+    workSchedule: '9:30 AM – 6:30 PM',
+    trainingDuration: '3 Months',
+    responsibilities: [
+      'Source and screen candidate resumes.',
+      'Contact candidates and explain job opportunities.',
+      'Schedule interviews and follow up with candidates.',
+      'Maintain candidate records and recruitment updates.'
+    ]
+  },
+  {
     id: 'nonit-associate-customer-support-voice',
     category: 'Non-IT',
     employmentType: 'Permanent',
@@ -2938,9 +2959,11 @@ function App() {
   async function applyJob(jobId) {
     const selectedJob = jobs.find(j => j.id === jobId)
     setEnquiryForm({
-      ...enquiryForm,
+      full_name: '', mobile: '', email: '', qualification: '',
       program_name: selectedJob ? `Job Interest: ${selectedJob.title}` : 'Job Enquiry'
     })
+    setMessage('')
+    setIsError(false)
     setPage('enquiry')
   }
 
@@ -3255,6 +3278,7 @@ function App() {
             <p><b>Eligibility:</b> {j.eligibility}</p>
             <p><b>Employment Type:</b> {j.employmentType || 'As per hiring requirement'}</p>
             <p><b>Work Schedule:</b> {j.workSchedule || 'As per hiring requirement'}</p>
+            {j.trainingDuration && <p><b>Training Duration:</b> {j.trainingDuration}</p>}
             {j.shiftDetails && <p><b>Shift / Login Details:</b> {j.shiftDetails}</p>}
             {j.loginDetails && <p><b>Login & Production:</b> {j.loginDetails}</p>}
             {j.cab && <p><b>Cab Facility:</b> {j.cab}</p>}
@@ -3263,7 +3287,9 @@ function App() {
             {j.languageSalary?.length > 0 && <div><b>Language-wise Salary:</b><div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Language</th><th>Monthly Amount</th></tr></thead><tbody>{j.languageSalary.map(([language, amount]) => <tr key={language}><td>{language}</td><td>{amount}</td></tr>)}</tbody></table></div></div>}
             <p><b>Selection Process:</b> {j.process}</p>
             <button className="apx-btn" onClick={() => {
-              setEnquiryForm({ ...enquiryForm, program_name: `Job Interest: ${j.title}` })
+              setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${j.title}`, qualification: '' })
+              setMessage('')
+              setIsError(false)
               setPage('enquiry')
             }}>Apply / Enquire</button>
           </div>
@@ -3276,7 +3302,12 @@ function App() {
               <b>{j.company_name}</b>
               <p className="apx-muted">{j.location || 'Location not specified'} · {j.job_type} · {j.salary || 'Salary not specified'}</p>
               <p>{j.description}</p>
-              <button className="apx-btn" onClick={() => applyJob(j.id)}>Apply Now</button>
+              <button className="apx-btn" onClick={() => {
+                setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${j.title}`, qualification: '' })
+                setMessage('')
+                setIsError(false)
+                setPage('enquiry')
+              }}>Apply Now</button>
               <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
             </div>
           ))}
