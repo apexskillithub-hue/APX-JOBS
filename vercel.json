@@ -3,6 +3,10 @@
     {
       "source": "/thank-you",
       "destination": "/"
+    },
+    {
+      "source": "/enquiry",
+      "destination": "/"
     }
   ]
 }
