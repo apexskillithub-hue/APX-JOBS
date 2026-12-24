@@ -3503,14 +3503,26 @@ function App() {
               </div>
               <button className="apx-btn" type="submit">Save Batch Placement</button>
             </form>
-            <div className="apx-tablewrap" style={{ marginTop: 14 }}>
-              <table className="apx-table">
-                <thead><tr><th>S.No.</th><th>Category</th><th>Batch</th><th>Student Name</th><th>Experience</th><th>Company</th><th>Package (LPA)</th><th>Reference Name</th><th>Interviews</th><th>Action</th></tr></thead>
-                <tbody>{trainingBatches.map((batch, index) => (
-                  <tr key={batch.id}><td>{index + 1}</td><td>{batch.category}</td><td>{batch.batch_name}</td><td>{batch.student_name || "—"}</td><td>{batch.experience || "—"}</td><td>{batch.company_name}</td><td>₹{Number(batch.package_lpa).toFixed(2)} LPA</td><td>{batch.reference_name || "—"}</td><td>{Number(batch.interview_count || 0)}</td><td><button className="apx-btn2" type="button" onClick={() => deleteTrainingBatch(batch.id)}>Delete</button></td></tr>
-                ))}</tbody>
-              </table>
-              {!trainingBatches.length && <p className="apx-muted">No batch placement records added yet.</p>}
+            <div className="apx-grid apx-placement-card-grid" style={{ marginTop: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+              {trainingBatches.map((batch, index) => (
+                <article className="apx-card apx-placement-record-card" key={batch.id} style={{ marginBottom: 0, borderTop: '4px solid #1a73e8' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                    <span className="apx-pill">S.No. {index + 1}</span>
+                    <span className="apx-pill">{batch.category}</span>
+                  </div>
+                  <h3 style={{ marginBottom: 6 }}>{batch.student_name || 'Student name not added'}</h3>
+                  <p className="apx-muted" style={{ marginTop: 0 }}>{batch.batch_name}</p>
+                  <div className="apx-grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                    <div><span className="apx-muted">Experience</span><div><b>{batch.experience || '—'}</b></div></div>
+                    <div><span className="apx-muted">Company</span><div><b>{batch.company_name}</b></div></div>
+                    <div><span className="apx-muted">Package</span><div><b>₹{Number(batch.package_lpa).toFixed(2)} LPA</b></div></div>
+                    <div><span className="apx-muted">Reference</span><div><b>{batch.reference_name || '—'}</b></div></div>
+                    <div><span className="apx-muted">Interviews</span><div><b>{Number(batch.interview_count || 0)}</b></div></div>
+                  </div>
+                  <button className="apx-btn2" type="button" style={{ marginTop: 14 }} onClick={() => deleteTrainingBatch(batch.id)}>Delete Record</button>
+                </article>
+              ))}
+              {!trainingBatches.length && <div className="apx-card apx-empty">No batch placement records added yet.</div>}
             </div>
           </details>
           <form onSubmit={addTrainingStudent}>
