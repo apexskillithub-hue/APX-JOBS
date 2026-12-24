@@ -85,6 +85,19 @@ const collegeServices = [
 
 const companyOpenings = [
   {
+    id: 'associate-system-engineer-2026',
+    category: 'IT',
+    company: 'We Are Hiring',
+    title: 'Associate System Engineer',
+    experience: 'Freshers (0–1 Years)',
+    location: 'Bangalore, Karnataka',
+    salary: 'Not disclosed',
+    skills: 'Software Engineering, AI, Cognitive Process Automation, Watsonx',
+    eligibility: '2026 pass-outs with a Bachelor’s Degree from all branches except Civil and Mechanical Engineering.',
+    process: 'As per company hiring process',
+    workSchedule: 'Hybrid'
+  },
+  {
     id: 'manual-playwright',
     company: 'We Are Hiring',
     title: 'Manual Testing + Automation with Playwright',
