@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   help: { color: '#718096', textAlign: 'center', lineHeight: 19, marginTop: 16, fontSize: 11 },
   error: { color: '#B91C1C', marginVertical: 9, lineHeight: 19, fontSize: 12 },
   loginFooter: { color: '#718096', textAlign: 'center', fontSize: 9, fontWeight: '800', letterSpacing: 1.5, marginTop: 23 },
-  header: { backgroundColor: '#0B1424', paddingHorizontal: 19, paddingTop: 13, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { backgroundColor: '#0B1424', paddingHorizontal: 19, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 13 : 13, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   headerLogo: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#1B3558', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#385A85' },
   headerLogoText: { color: '#FFFFFF', fontSize: 19, fontWeight: '900' },
