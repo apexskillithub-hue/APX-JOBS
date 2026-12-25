@@ -20,10 +20,6 @@ const supabase = supabaseUrl && supabaseKey
 
 const NAV = [
   { key: 'overview', label: 'Home', icon: '⌂' },
-  { key: 'jobs', label: 'Jobs', icon: '▤' },
-  { key: 'applications', label: 'Applications', icon: '▣' },
-  { key: 'course_enquiries', label: 'Enquiries', icon: '✉' },
-  { key: 'training_students', label: 'Training', icon: '▧' },
   { key: 'finance', label: 'Finance', icon: '₹' },
   { key: 'teams', label: 'Teams', icon: '▶' }
 ];
@@ -403,13 +399,27 @@ export default function App() {
           <>
             <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Business overview</Text><Text style={styles.sectionHint}>Live counts</Text></View>
             <View style={styles.statGrid}>
-              {STAT_ITEMS.map(item => (
-                <View key={item.key} style={styles.statCard}>
-                  <View style={[styles.statIcon, { backgroundColor: item.tone }]}><Text style={styles.statIconText}>{item.icon}</Text></View>
-                  <Text style={styles.statValue}>{stats[item.key] ?? (loadingData ? '…' : '—')}</Text>
-                  <Text style={styles.statLabel}>{item.label}</Text>
-                </View>
-              ))}
+              {STAT_ITEMS.map(item => {
+                const target = {
+                  jobs: 'jobs',
+                  job_applications: 'applications',
+                  course_enquiries: 'course_enquiries',
+                  training_students: 'training_students'
+                }[item.key];
+                const Card = (
+                  <View style={styles.statCard}>
+                    <View style={[styles.statIcon, { backgroundColor: item.tone }]}><Text style={styles.statIconText}>{item.icon}</Text></View>
+                    <Text style={styles.statValue}>{stats[item.key] ?? (loadingData ? '…' : '—')}</Text>
+                    <Text style={styles.statLabel}>{item.label}</Text>
+                    {!!target && <Text style={styles.statOpenHint}>Tap to open  →</Text>}
+                  </View>
+                );
+                return target ? (
+                  <Pressable key={item.key} onPress={() => setTab(target)} accessibilityRole="button" accessibilityLabel={`Open ${item.label}`}>
+                    {Card}
+                  </Pressable>
+                ) : <View key={item.key}>{Card}</View>;
+              })}
             </View>
             <View style={styles.infoCard}>
               <View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View>
@@ -598,6 +608,7 @@ const styles = StyleSheet.create({
   statIconText: { color: '#34445C', fontSize: 16, fontWeight: '800' },
   statValue: { color: '#142238', fontSize: 25, fontWeight: '900', letterSpacing: -0.5 },
   statLabel: { color: '#718096', fontSize: 10, fontWeight: '700', marginTop: 4 },
+  statOpenHint: { color: '#2459C5', fontSize: 9, fontWeight: '800', marginTop: 8 },
   infoCard: { marginTop: 17, backgroundColor: '#EDF4FF', borderRadius: 15, padding: 14, flexDirection: 'row', alignItems: 'center' },
   infoIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: '#D6E6FF', alignItems: 'center', justifyContent: 'center', marginRight: 11 },
   infoIconText: { color: '#2459C5', fontSize: 15, fontWeight: '900' },
