@@ -43,3 +43,5 @@ jobs:
 
       - name: Build Android preview APK
         run: eas build --platform android --profile preview --non-interactive
+
+# Trigger build after prebuild fix.
