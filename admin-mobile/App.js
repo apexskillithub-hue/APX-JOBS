@@ -1,7 +1,7 @@
 import 'react-native-url-polyfill/auto';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Animated, AppState, FlatList, KeyboardAvoidingView, Modal,
+  ActivityIndicator, Alert, Animated, AppState, BackHandler, FlatList, KeyboardAvoidingView, Modal,
   Platform, Pressable, RefreshControl, SafeAreaView, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, View
 } from 'react-native';
@@ -31,12 +31,12 @@ const TABLES = {
 };
 
 const STAT_ITEMS = [
-  { key: 'candidate_profiles', label: 'Candidates', icon: '♙', tone: '#EAF2FF' },
-  { key: 'company_profiles', label: 'Companies', icon: '▦', tone: '#EAF8F1' },
-  { key: 'jobs', label: 'Active jobs', icon: '▤', tone: '#FFF4E5' },
-  { key: 'job_applications', label: 'Applications', icon: '▣', tone: '#F3EDFF' },
-  { key: 'course_enquiries', label: 'Course enquiries', icon: '✉', tone: '#E8F7FA' },
-  { key: 'training_students', label: 'Training students', icon: '▧', tone: '#FCEEF3' }
+  { key: 'candidate_profiles', label: 'Candidates', icon: 'C', tone: '#EAF2FF' },
+  { key: 'company_profiles', label: 'Companies', icon: 'Co', tone: '#EAF8F1' },
+  { key: 'jobs', label: 'Active jobs', icon: 'J', tone: '#FFF4E5' },
+  { key: 'job_applications', label: 'Applications', icon: 'A', tone: '#F3EDFF' },
+  { key: 'course_enquiries', label: 'Course enquiries', icon: 'E', tone: '#E8F7FA' },
+  { key: 'training_students', label: 'Training students', icon: 'T', tone: '#FCEEF3' }
 ];
 
 function pretty(value) {
@@ -244,6 +244,18 @@ export default function App() {
     else loadTable(tab);
   }, [tab, roleOk, loadOverview, loadTable, loadFinance]);
 
+  // Android system Back should return from a detail tab to Home instead of closing APX Admin.
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !session || !roleOk || !appUnlocked) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (profileOpen) { setProfileOpen(false); return true; }
+      if (financeModal) { setFinanceModal(''); return true; }
+      if (tab !== 'overview') { setTab('overview'); return true; }
+      return false;
+    });
+    return () => subscription.remove();
+  }, [session, roleOk, appUnlocked, profileOpen, financeModal, tab]);
+
   async function signIn() {
     if (!supabase) return;
     if (!email.trim() || !password) { Alert.alert('Login required', 'Enter your admin email and password.'); return; }
@@ -414,10 +426,10 @@ export default function App() {
                   </View>
                 );
                 return target ? (
-                  <Pressable key={item.key} onPress={() => setTab(target)} accessibilityRole="button" accessibilityLabel={`Open ${item.label}`}>
+                  <Pressable key={item.key} style={styles.statCardSlot} onPress={() => setTab(target)} accessibilityRole="button" accessibilityLabel={`Open ${item.label}`}>
                     {Card}
                   </Pressable>
-                ) : <View key={item.key}>{Card}</View>;
+                ) : <View key={item.key} style={styles.statCardSlot}>{Card}</View>;
               })}
             </View>
             <View style={styles.infoCard}>
@@ -599,8 +611,9 @@ const styles = StyleSheet.create({
   sectionHeadingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   sectionTitle: { color: '#182438', fontSize: 15, fontWeight: '900' },
   sectionHint: { color: '#8A97A8', fontSize: 10, fontWeight: '700' },
-  statGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 },
-  statCard: { width: '48.3%', minHeight: 126, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#E8EDF4', shadowColor: '#172B4D', shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+  statGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'stretch', rowGap: 11 },
+  statCardSlot: { width: '48.3%', minWidth: 0 },
+  statCard: { width: '100%', minHeight: 126, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#E8EDF4', shadowColor: '#172B4D', shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
   statIcon: { width: 31, height: 31, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 11 },
   statIconText: { color: '#34445C', fontSize: 16, fontWeight: '800' },
   statValue: { color: '#142238', fontSize: 25, fontWeight: '900', letterSpacing: -0.5 },
