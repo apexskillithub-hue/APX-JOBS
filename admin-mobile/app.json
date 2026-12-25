@@ -2,13 +2,13 @@
   "expo": {
     "name": "APX WORK'S Admin",
     "slug": "apx-works-admin",
-    "version": "2.0.1",
+    "version": "2.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.apxworks.admin",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#FFFFFF"
@@ -16,7 +16,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.apxworks.admin",
-      "buildNumber": "3"
+      "buildNumber": "4"
     },
     "owner": "apx-works",
     "extra": {
