@@ -47,19 +47,19 @@ const STAT_ITEMS = [
 
 function classifyCourseRecord(item) {
   const explicit = [item.category, item.course_category, item.program_category, item.batch_category].filter(Boolean).join(' ');
-  if (/non[\\s-]?it/i.test(explicit)) return 'Non-IT';
-  if (/(^|\\b)it(\\b|$)/i.test(explicit)) return 'IT';
+  if (/non[\s-]?it/i.test(explicit)) return 'Non-IT';
+  if (/(^|\b)it(\b|$)/i.test(explicit)) return 'IT';
   const course = [item.course_name, item.program_name, item.batch_name, item.title].filter(Boolean).join(' ');
   if (/java|python|full.?stack|software|testing|data|cloud|cyber|ai|machine learning|programming|web development/i.test(course)) return 'IT';
-  if (/hr|human resources|recruit|non[\\s-]?it|business administration|digital marketing|finance|accounting/i.test(course)) return 'Non-IT';
+  if (/hr|human resources|recruit|non[\s-]?it|business administration|digital marketing|finance|accounting/i.test(course)) return 'Non-IT';
   return 'Other';
 }
 
-function classifyJobRecord(item) {
+function matchesJobFilter(item, filter) {
   const text = [item.experience, item.experience_level, item.experience_required, item.eligibility, item.title].filter(Boolean).join(' ');
-  if (/fresh(er|ers)?|0\\s*[-–to]+\\s*1\\s*years?|entry.level|no experience|202[5-9]\\s*pass.?outs?/i.test(text)) return 'Freshers';
-  if (/experienced|[2-9]\\+?\\s*years?|\\d+\\s*[-–to]+\\s*\\d+\\s*years?|minimum\\s+\\d+\\s*years?/i.test(text)) return 'Experienced';
-  return 'Other';
+  const isFresher = /fresh(er|ers)?|0\s*[-–to]+\s*1\s*years?|entry.level|no experience|202[5-9]\s*pass.?outs?/i.test(text);
+  const isExperienced = /experienced|[2-9]\+?\s*years?|\d+\s*[-–to]+\s*\d+\s*years?|minimum\s+\d+\s*years?/i.test(text);
+  return filter === 'Freshers' ? isFresher : filter === 'Experienced' ? isExperienced : true;
 }
 
 function pretty(value) {
@@ -99,6 +99,7 @@ export default function App() {
   const [savingPassword, setSavingPassword] = useState(false);
   const [tab, setTab] = useState('overview');
   const [listFilter, setListFilter] = useState('All');
+  useEffect(() => { setListFilter('All'); }, [tab]);
   const [stats, setStats] = useState({});
   const [rows, setRows] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
@@ -401,7 +402,7 @@ export default function App() {
   const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
   const filteredRows = rows.filter(item => {
     if (listFilter === 'All' || !listFilterOptions.length) return true;
-    if (tab === 'jobs') return classifyJobRecord(item) === listFilter;
+    if (tab === 'jobs') return matchesJobFilter(item, listFilter);
     return classifyCourseRecord(item) === listFilter;
   });
   const firstName = userName.split(' ')[0];
