@@ -544,12 +544,10 @@ export default function App() {
                 const target = {
                   jobs: 'jobs',
                   job_applications: 'applications',
-                  course_enquiries: 'course_enquiries',
                   training_students: 'training_students',
                   candidate_profiles: 'candidate_profiles',
                   company_profiles: 'company_profiles',
                   apx_colleges: 'apx_colleges',
-                  apx_staff_employees: 'apx_staff_employees'
                 }[item.key];
                 const Card = (
                   <View style={styles.statCard}>
