@@ -318,7 +318,7 @@ export default function App() {
   );
 
   const refresh = () => tab === 'overview' ? loadOverview() : tab === 'finance' ? loadFinance() : loadTable(tab);
-  const title = tab === 'overview' ? 'Overview' : TABLES[tab]?.title;
+  const title = tab === 'overview' ? 'Overview' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
   const firstName = userName.split(' ')[0];
 
   return (
