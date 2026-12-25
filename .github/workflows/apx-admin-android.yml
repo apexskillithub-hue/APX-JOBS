@@ -16,6 +16,9 @@ jobs:
     defaults:
       run:
         working-directory: admin-mobile
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://usnirjtkflbviccjujqq.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_73uASBfhnjTCyM1uN-cB9g_MxVQ2Y-u
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,7 +28,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: admin-mobile/package-lock.json
 
       - name: Set up Expo and EAS
         uses: expo/expo-github-action@v8
@@ -35,6 +37,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Create or link EAS project
+        run: eas init --account apx-works --force --non-interactive
 
       - name: Build Android preview APK
         run: eas build --platform android --profile preview --non-interactive
