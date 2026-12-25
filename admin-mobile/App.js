@@ -19,7 +19,7 @@ const supabase = supabaseUrl && supabaseKey
 
 const NAV = [
   { key: 'overview', label: 'Home', icon: '⌂' },
-  { key: 'apx_staff_employees', label: 'Staff', icon: '♙' },
+  { key: 'course_enquiries', label: 'Enquiry', icon: '✉' },
   { key: 'finance', label: 'Finance', icon: '₹' }
 ];
 
@@ -39,10 +39,8 @@ const STAT_ITEMS = [
   { key: 'company_profiles', label: 'Companies', icon: 'Co', tone: '#EAF8F1' },
   { key: 'jobs', label: 'Active jobs', icon: 'J', tone: '#FFF4E5' },
   { key: 'job_applications', label: 'Applications', icon: 'A', tone: '#F3EDFF' },
-  { key: 'course_enquiries', label: 'Course enquiries', icon: 'E', tone: '#E8F7FA' },
   { key: 'training_students', label: 'Training students', icon: 'T', tone: '#FCEEF3' },
-  { key: 'apx_colleges', label: 'Colleges', icon: 'Cl', tone: '#F1F5E9' },
-  { key: 'apx_staff_employees', label: 'Staff', icon: 'S', tone: '#FCEFE8' }
+  { key: 'apx_colleges', label: 'Colleges', icon: 'Cl', tone: '#F1F5E9' }
 ];
 
 function classifyCourseRecord(item) {
@@ -112,6 +110,7 @@ export default function App() {
   useEffect(() => { setListFilter('All'); }, [tab]);
   const [stats, setStats] = useState({});
   const [rows, setRows] = useState([]);
+  const [staffRows, setStaffRows] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
@@ -230,6 +229,13 @@ export default function App() {
     setLoadingData(false);
   }, [roleOk]);
 
+  const loadStaff = useCallback(async () => {
+    if (!supabase || !roleOk) return;
+    const { data, error: staffError } = await supabase.from('apx_staff_employees').select('*').order('created_at', { ascending: false }).limit(200);
+    if (staffError) setError(staffError.message);
+    else setStaffRows(data || []);
+  }, [roleOk]);
+
   const loadFinance = useCallback(async () => {
     if (!supabase || !roleOk) return;
     setLoadingData(true); setError('');
@@ -274,10 +280,10 @@ export default function App() {
 
   useEffect(() => {
     if (!roleOk) return;
-    if (tab === 'overview') loadOverview();
+    if (tab === 'overview') { loadOverview(); loadStaff(); }
     else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
     else loadTable(tab);
-  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance]);
+  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff]);
 
   // Keep the mobile workspace in sync with changes made in the web Admin Dashboard.
   useEffect(() => {
@@ -297,6 +303,7 @@ export default function App() {
       clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
         loadOverview();
+        loadStaff();
         if (tab === 'finance' && financeUnlocked) loadFinance();
         else if (tab !== 'overview') loadTable(tab);
       }, 250);
@@ -310,7 +317,7 @@ export default function App() {
       clearTimeout(refreshTimer);
       supabase.removeChannel(channel);
     };
-  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable]);
+  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff]);
 
   // Android system Back should return from a detail tab to Home instead of closing APX Admin.
   useEffect(() => {
@@ -358,7 +365,7 @@ export default function App() {
     const result = staffEditingId ? await supabase.from('apx_staff_employees').update(payload).eq('id', staffEditingId) : await supabase.from('apx_staff_employees').insert({ ...payload, created_by: session?.user?.id });
     setStaffSaving(false);
     if (result.error) { Alert.alert('Staff not saved', result.error.message); return; }
-    setStaffModalOpen(false); await loadTable('apx_staff_employees'); await loadOverview();
+    setStaffModalOpen(false); await loadStaff(); await loadOverview();
     Alert.alert('Saved', staffEditingId ? 'Staff details updated.' : 'Staff member added.');
   }
 
@@ -368,7 +375,7 @@ export default function App() {
       { text: 'Delete', style: 'destructive', onPress: async () => {
         const { error: deleteError } = await supabase.from('apx_staff_employees').delete().eq('id', item.id);
         if (deleteError) { Alert.alert('Delete failed', deleteError.message); return; }
-        await loadTable('apx_staff_employees'); await loadOverview();
+        await loadStaff(); await loadOverview();
       }}
     ]);
   }
@@ -489,8 +496,8 @@ export default function App() {
     </SafeAreaView>
   );
 
-  const refresh = () => tab === 'overview' ? loadOverview() : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
-  const title = tab === 'overview' ? 'Overview' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
+  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff()]) : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
+  const title = tab === 'overview' ? 'Overview' : tab === 'finance' ? 'Finance' : tab === 'course_enquiries' ? 'Enquiry' : TABLES[tab]?.title;
   const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
   const filteredRows = rows.filter(item => {
     if (listFilter === 'All' || !listFilterOptions.length) return true;
@@ -563,6 +570,19 @@ export default function App() {
               <View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View>
               <View style={styles.infoCopy}><Text style={styles.infoTitle}>Connected to APX-JOBS</Text><Text style={styles.infoText}>Dashboard counts are read live from your existing APX database.</Text></View>
             </View>
+            <View style={styles.sectionHeadingRow}>
+              <Text style={styles.sectionTitle}>Staff management</Text>
+              <Pressable onPress={() => openStaffEditor()}><Text style={styles.statOpenHint}>+ Add Staff</Text></Pressable>
+            </View>
+            {staffRows.length ? staffRows.map(item => (
+              <View key={item.id} style={styles.record}>
+                {TABLES.apx_staff_employees.fields.filter(field => item[field] !== undefined && item[field] !== null && item[field] !== '').map(field => <View key={field} style={styles.fieldRow}><Text style={styles.fieldName}>{field.replaceAll('_', ' ')}</Text><Text style={styles.fieldValue}>{pretty(item[field])}</Text></View>)}
+                <View style={styles.financeActions}>
+                  <Pressable style={styles.financeActionSecondary} onPress={() => openStaffEditor(item)}><Text style={styles.financeActionSecondaryText}>Edit</Text></Pressable>
+                  <Pressable style={styles.financeActionSecondary} onPress={() => deleteStaffEmployee(item)}><Text style={styles.financeActionSecondaryText}>Delete</Text></Pressable>
+                </View>
+              </View>
+            )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading staff…' : 'No staff records yet'}</Text></View>}
             <Text style={styles.bottomNote}>Pull down to refresh your dashboard.</Text>
           </>
         ) : tab === 'finance' ? (
@@ -605,21 +625,6 @@ export default function App() {
             <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Financial data integrity</Text><Text style={styles.financeNoticeText}>Only saved payment and expense records are counted as received or spent. Course fees and salary commitments are shown separately. No estimated income is added to cash totals.</Text></View>
           </View>
           )
-        ) : tab === 'apx_staff_employees' ? (
-          <View style={styles.financeWrap}>
-            <View style={styles.financeActions}>
-              <Pressable style={styles.financeActionPrimary} onPress={() => openStaffEditor()}><Text style={styles.financeActionPrimaryText}>+ Add Staff</Text></Pressable>
-            </View>
-            {rows.length ? rows.map(item => (
-              <View key={item.id} style={styles.record}>
-                {TABLES.apx_staff_employees.fields.filter(field => item[field] !== undefined && item[field] !== null && item[field] !== '').map(field => <View key={field} style={styles.fieldRow}><Text style={styles.fieldName}>{field.replaceAll('_', ' ')}</Text><Text style={styles.fieldValue}>{pretty(item[field])}</Text></View>)}
-                <View style={styles.financeActions}>
-                  <Pressable style={styles.financeActionSecondary} onPress={() => openStaffEditor(item)}><Text style={styles.financeActionSecondaryText}>Edit</Text></Pressable>
-                  <Pressable style={styles.financeActionSecondary} onPress={() => deleteStaffEmployee(item)}><Text style={styles.financeActionSecondaryText}>Delete</Text></Pressable>
-                </View>
-              </View>
-            )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading staff…' : 'No staff records yet'}</Text></View>}
-          </View>
         ) : (
           <>
           {listFilterOptions.length > 0 && <View style={styles.filterRow}>{listFilterOptions.map(option => <Pressable key={option} onPress={() => setListFilter(option)} style={[styles.filterChip, listFilter === option && styles.filterChipActive]}><Text style={[styles.filterChipText, listFilter === option && styles.filterChipTextActive]}>{option}</Text></Pressable>)}</View>}
