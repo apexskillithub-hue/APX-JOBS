@@ -35,10 +35,10 @@ const TABLES = {
 };
 
 const STAT_ITEMS = [
-  { key: 'candidate_profiles', label: 'Candidates', icon: 'C', tone: '#EAF2FF' },
-  { key: 'company_profiles', label: 'Companies', icon: 'Co', tone: '#EAF8F1' },
   { key: 'jobs', label: 'Active jobs', icon: 'J', tone: '#FFF4E5' },
   { key: 'job_applications', label: 'Applications', icon: 'A', tone: '#F3EDFF' },
+  { key: 'candidate_profiles', label: 'Candidates', icon: 'C', tone: '#EAF2FF' },
+  { key: 'company_profiles', label: 'Companies', icon: 'Co', tone: '#EAF8F1' },
   { key: 'training_students', label: 'Training students', icon: 'T', tone: '#FCEEF3' },
   { key: 'apx_colleges', label: 'Colleges', icon: 'Cl', tone: '#F1F5E9' }
 ];
@@ -279,6 +279,24 @@ export default function App() {
   }, [roleOk]);
 
   useEffect(() => {
+    if (!roleOk || tab !== 'finance' || financeUnlocked || financeGateMode === 'setup') return;
+    let alive = true;
+    setFinanceGateMode('checking');
+    setFinanceGateBusy(true);
+    supabase.rpc('has_apx_finance_password').then(({ data, error: statusError }) => {
+      if (!alive) return;
+      setFinanceGateBusy(false);
+      if (statusError) {
+        setFinanceGateMode('unlock');
+        Alert.alert('Finance status unavailable', statusError.message);
+        return;
+      }
+      setFinanceGateMode(data ? 'unlock' : 'setup');
+    });
+    return () => { alive = false; };
+  }, [tab, roleOk, financeUnlocked]);
+
+  useEffect(() => {
     if (!roleOk) return;
     if (tab === 'overview') { loadOverview(); loadStaff(); }
     else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
@@ -348,7 +366,7 @@ export default function App() {
     const { error: setError } = await supabase.rpc('set_apx_finance_password', { p_password: financeNewPassword });
     setFinanceGateBusy(false);
     if (setError) { Alert.alert('Password not saved', setError.message); return; }
-    setFinanceNewPassword(''); setFinanceConfirmPassword(''); setFinanceUnlocked(true);
+    setFinanceNewPassword(''); setFinanceConfirmPassword(''); setFinanceGateMode('unlock'); setFinanceUnlocked(true);
     Alert.alert('Finance secured', 'Your separate Finance password has been saved.');
   }
 
@@ -589,11 +607,12 @@ export default function App() {
               <View style={styles.financeListCard}>
                 <Text style={styles.financeListTitle}>🔒 Finance password</Text>
                 <Text style={styles.financeHint}>Finance has a separate password from your Admin login.</Text>
-                {financeGateMode === 'unlock' ? (
+                {financeGateMode === 'checking' ? (
+                  <View style={{ paddingVertical: 18, alignItems: 'center' }}><ActivityIndicator color="#2459C5" /><Text style={styles.financeHint}>Checking saved Finance password…</Text></View>
+                ) : financeGateMode === 'unlock' ? (
                   <>
                     <TextInput style={styles.inputLight} value={financeGatePassword} onChangeText={setFinanceGatePassword} placeholder="Enter Finance password" secureTextEntry autoCapitalize="none" />
                     <Pressable style={[styles.primaryButton, financeGateBusy && styles.disabled]} onPress={unlockFinance} disabled={financeGateBusy}><Text style={styles.primaryText}>{financeGateBusy ? 'Checking…' : 'Unlock Finance'}</Text></Pressable>
-                    <Pressable style={styles.financeActionSecondary} onPress={() => setFinanceGateMode('setup')}><Text style={styles.financeActionSecondaryText}>Set / reset Finance password</Text></Pressable>
                   </>
                 ) : (
                   <>
@@ -618,6 +637,7 @@ export default function App() {
               <Pressable style={styles.financeActionPrimary} onPress={() => { setFinanceModal('payment'); setSelectedStudent(null); }}><Text style={styles.financeActionPrimaryText}>+ Record payment</Text></Pressable>
               <Pressable style={styles.financeActionSecondary} onPress={() => setFinanceModal('expense')}><Text style={styles.financeActionSecondaryText}>+ Add expense</Text></Pressable>
             </View>
+            <Pressable style={styles.financeActionSecondary} onPress={() => { setFinanceNewPassword(''); setFinanceConfirmPassword(''); setFinanceGateMode('setup'); setFinanceUnlocked(false); }}><Text style={styles.financeActionSecondaryText}>Change Finance password</Text></Pressable>
             <View style={styles.financeListCard}><Text style={styles.financeListTitle}>Recent training payments</Text>{recentPayments.length ? recentPayments.map(p => <View key={p.id} style={styles.financeListRow}><View style={{flex:1}}><Text style={styles.financeListMain}>₹{Number(p.amount || 0).toLocaleString('en-IN')}</Text><Text style={styles.financeListSub}>{p.payment_date} · {p.payment_method || 'UPI'} · Instalment {p.installment_no || '—'}</Text></View></View>) : <Text style={styles.financeListEmpty}>No payment entries recorded yet.</Text>}</View>
             <View style={styles.financeListCard}><Text style={styles.financeListTitle}>Recent expenses</Text>{recentExpenses.length ? recentExpenses.map(e => <View key={e.id} style={styles.financeListRow}><View style={{flex:1}}><Text style={styles.financeListMain}>{e.category} · ₹{Number(e.amount || 0).toLocaleString('en-IN')}</Text><Text style={styles.financeListSub}>{e.expense_date} · {e.description || 'No description'}</Text></View></View>) : <Text style={styles.financeListEmpty}>No expense entries recorded yet.</Text>}</View>
             <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Financial data integrity</Text><Text style={styles.financeNoticeText}>Only saved payment and expense records are counted as received or spent. Course fees and salary commitments are shown separately. No estimated income is added to cash totals.</Text></View>
