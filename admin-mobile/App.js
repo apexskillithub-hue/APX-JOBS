@@ -65,6 +65,18 @@ export default function App() {
   const authPrompting = useRef(false);
   const lastAppState = useRef(AppState.currentState);
   const [finance, setFinance] = useState({ enrolledFees: 0, received: 0, expenses: 0, outstanding: 0, monthlySalary: 0, students: 0 });
+  const [financeModal, setFinanceModal] = useState('');
+  const [financeStudents, setFinanceStudents] = useState([]);
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [financeAmount, setFinanceAmount] = useState('');
+  const [financeCategory, setFinanceCategory] = useState('');
+  const [financeDescription, setFinanceDescription] = useState('');
+  const [financeReference, setFinanceReference] = useState('');
+  const [financeSaving, setFinanceSaving] = useState(false);
+  const [recentPayments, setRecentPayments] = useState([]);
+  const [recentExpenses, setRecentExpenses] = useState([]);
+  const [passwordDraft, setPasswordDraft] = useState('');
+  const [savingPassword, setSavingPassword] = useState(false);
   const [tab, setTab] = useState('overview');
   const [stats, setStats] = useState({});
   const [rows, setRows] = useState([]);
@@ -189,16 +201,21 @@ export default function App() {
   const loadFinance = useCallback(async () => {
     if (!supabase || !roleOk) return;
     setLoadingData(true); setError('');
-    const [studentsRes, trainingPaymentsRes, companyPaymentsRes, expensesRes, staffRes] = await Promise.all([
-      supabase.from('training_students').select('id,course_fee'),
+    const [studentsRes, trainingPaymentsRes, companyPaymentsRes, expensesRes, staffRes, recentPaymentsRes, recentExpensesRes] = await Promise.all([
+      supabase.from('training_students').select('id,full_name,course_name,course_fee').order('full_name'),
       supabase.from('training_payments').select('student_id,amount'),
       supabase.from('payment_records').select('amount_inr,status').eq('status','successful'),
       supabase.from('apx_finance_expenses').select('amount'),
-      supabase.from('apx_staff_employees').select('monthly_salary').eq('employment_status','Active')
+      supabase.from('apx_staff_employees').select('monthly_salary').eq('employment_status','Active'),
+      supabase.from('training_payments').select('id,student_id,amount,payment_date,payment_method,installment_no').order('payment_date',{ascending:false}).limit(5),
+      supabase.from('apx_finance_expenses').select('id,category,description,amount,expense_date').order('expense_date',{ascending:false}).limit(5)
     ]);
     const firstError = [studentsRes, trainingPaymentsRes, companyPaymentsRes, expensesRes, staffRes].find(x => x.error);
     if (firstError) setError(firstError.error.message);
     const students = studentsRes.data || [];
+    setFinanceStudents(students);
+    setRecentPayments(recentPaymentsRes.data || []);
+    setRecentExpenses(recentExpensesRes.data || []);
     const trainingPayments = trainingPaymentsRes.data || [];
     const paidByStudent = {};
     trainingPayments.forEach(p => { paidByStudent[p.student_id] = (paidByStudent[p.student_id] || 0) + Number(p.amount || 0); });
@@ -243,6 +260,35 @@ export default function App() {
       setPassword('');
     }
     setBusy(false);
+  }
+
+  async function savePassword() {
+    if (passwordDraft.length < 8) { Alert.alert('Password too short', 'Use at least 8 characters.'); return; }
+    setSavingPassword(true);
+    const { error: passwordError } = await supabase.auth.updateUser({ password: passwordDraft });
+    setSavingPassword(false);
+    if (passwordError) Alert.alert('Password not changed', passwordError.message);
+    else { setPasswordDraft(''); Alert.alert('Password updated', 'Your APX Admin password has been changed.'); }
+  }
+
+  async function saveFinanceRecord() {
+    const amount = Number(financeAmount);
+    if (!Number.isFinite(amount) || amount <= 0) { Alert.alert('Invalid amount', 'Enter an amount greater than zero.'); return; }
+    if (financeModal === 'payment' && !selectedStudent) { Alert.alert('Select student', 'Choose the student for this payment.'); return; }
+    if (financeModal === 'expense' && !financeCategory.trim()) { Alert.alert('Category required', 'Enter an expense category.'); return; }
+    setFinanceSaving(true);
+    const userId = session?.user?.id;
+    let result;
+    if (financeModal === 'payment') {
+      result = await supabase.from('training_payments').insert({ student_id: selectedStudent.id, amount, payment_method: 'UPI', reference_no: financeReference.trim() || null, recorded_by: userId });
+    } else {
+      result = await supabase.from('apx_finance_expenses').insert({ category: financeCategory.trim(), description: financeDescription.trim() || null, amount, created_by: userId });
+    }
+    setFinanceSaving(false);
+    if (result.error) { Alert.alert('Could not save record', result.error.message); return; }
+    setFinanceModal(''); setFinanceAmount(''); setFinanceCategory(''); setFinanceDescription(''); setFinanceReference(''); setSelectedStudent(null);
+    await loadFinance();
+    Alert.alert('Saved', financeModal === 'payment' ? 'Training payment recorded.' : 'Expense recorded.');
   }
 
   async function saveProfile() {
@@ -378,6 +424,12 @@ export default function App() {
               <View style={styles.financeCard}><Text style={styles.financeLabel}>Recorded expenses</Text><Text style={styles.financeValue}>₹{finance.expenses.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>Expenses entered in APX Finance</Text></View>
               <View style={styles.financeCard}><Text style={styles.financeLabel}>Monthly salary commitment</Text><Text style={styles.financeValue}>₹{finance.monthlySalary.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>Active staff monthly salary total; not treated as paid expense</Text></View>
             </View>
+            <View style={styles.financeActions}>
+              <Pressable style={styles.financeActionPrimary} onPress={() => { setFinanceModal('payment'); setSelectedStudent(null); }}><Text style={styles.financeActionPrimaryText}>+ Record payment</Text></Pressable>
+              <Pressable style={styles.financeActionSecondary} onPress={() => setFinanceModal('expense')}><Text style={styles.financeActionSecondaryText}>+ Add expense</Text></Pressable>
+            </View>
+            <View style={styles.financeListCard}><Text style={styles.financeListTitle}>Recent training payments</Text>{recentPayments.length ? recentPayments.map(p => <View key={p.id} style={styles.financeListRow}><View style={{flex:1}}><Text style={styles.financeListMain}>₹{Number(p.amount || 0).toLocaleString('en-IN')}</Text><Text style={styles.financeListSub}>{p.payment_date} · {p.payment_method || 'UPI'} · Instalment {p.installment_no || '—'}</Text></View></View>) : <Text style={styles.financeListEmpty}>No payment entries recorded yet.</Text>}</View>
+            <View style={styles.financeListCard}><Text style={styles.financeListTitle}>Recent expenses</Text>{recentExpenses.length ? recentExpenses.map(e => <View key={e.id} style={styles.financeListRow}><View style={{flex:1}}><Text style={styles.financeListMain}>{e.category} · ₹{Number(e.amount || 0).toLocaleString('en-IN')}</Text><Text style={styles.financeListSub}>{e.expense_date} · {e.description || 'No description'}</Text></View></View>) : <Text style={styles.financeListEmpty}>No expense entries recorded yet.</Text>}</View>
             <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Financial data integrity</Text><Text style={styles.financeNoticeText}>Only saved payment and expense records are counted as received or spent. Course fees and salary commitments are shown separately. No estimated income is added to cash totals.</Text></View>
           </View>
         ) : (
@@ -412,12 +464,35 @@ export default function App() {
             <Text style={styles.profileEmail}>{userEmail}</Text>
             <Text style={styles.inputLabel}>DISPLAY NAME</Text>
             <TextInput style={styles.inputLight} value={nameDraft} onChangeText={setNameDraft} placeholder="Your name" placeholderTextColor="#94A3B8" />
+            <Text style={styles.inputLabel}>NEW PASSWORD (OPTIONAL)</Text>
+            <TextInput style={styles.inputLight} value={passwordDraft} onChangeText={setPasswordDraft} placeholder="At least 8 characters" placeholderTextColor="#94A3B8" secureTextEntry autoCapitalize="none" />
+            <Pressable style={[styles.financeActionSecondary, savingPassword && styles.disabled]} onPress={savePassword} disabled={savingPassword}><Text style={styles.financeActionSecondaryText}>{savingPassword ? 'Updating…' : 'Change password'}</Text></Pressable>
             <Pressable style={[styles.primaryButton, savingProfile && styles.disabled]} onPress={saveProfile} disabled={savingProfile}>
               {savingProfile ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Save profile</Text>}
             </Pressable>
             <Pressable style={styles.signOutButton} onPress={() => { setProfileOpen(false); signOut(); }}><Text style={styles.signOutText}>Sign out of APX Admin</Text></Pressable>
           </View>
         </View>
+      </Modal>
+
+      <Modal visible={!!financeModal} transparent animationType="slide" onRequestClose={() => setFinanceModal('')}>
+        <View style={styles.modalBackdrop}><View style={styles.profilePanel}>
+          <View style={styles.modalTopRow}><Text style={styles.profileTitle}>{financeModal === 'payment' ? 'Record training payment' : 'Add business expense'}</Text><Pressable onPress={() => setFinanceModal('')} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
+          {financeModal === 'payment' ? <>
+            <Text style={styles.inputLabel}>SELECT STUDENT</Text>
+            <ScrollView style={{maxHeight:150, marginBottom:12}}>{financeStudents.map(st => <Pressable key={st.id} onPress={() => setSelectedStudent(st)} style={[styles.studentChoice, selectedStudent?.id === st.id && styles.studentChoiceActive]}><Text style={styles.studentChoiceName}>{st.full_name}</Text><Text style={styles.studentChoiceSub}>{st.course_name} · Fee ₹{Number(st.course_fee || 0).toLocaleString('en-IN')}</Text></Pressable>)}</ScrollView>
+            {!!selectedStudent && <Text style={styles.selectedStudentText}>Selected: {selectedStudent.full_name}</Text>}
+            <Text style={styles.inputLabel}>PAYMENT AMOUNT (INR)</Text>
+            <TextInput style={styles.inputLight} value={financeAmount} onChangeText={setFinanceAmount} placeholder="e.g. 4999" keyboardType="decimal-pad" />
+            <Text style={styles.inputLabel}>UPI / TRANSACTION REFERENCE (OPTIONAL)</Text>
+            <TextInput style={styles.inputLight} value={financeReference} onChangeText={setFinanceReference} placeholder="Transaction reference" />
+          </> : <>
+            <Text style={styles.inputLabel}>EXPENSE CATEGORY</Text><TextInput style={styles.inputLight} value={financeCategory} onChangeText={setFinanceCategory} placeholder="Salary, rent, marketing…" />
+            <Text style={styles.inputLabel}>DESCRIPTION (OPTIONAL)</Text><TextInput style={styles.inputLight} value={financeDescription} onChangeText={setFinanceDescription} placeholder="What was this expense for?" />
+            <Text style={styles.inputLabel}>AMOUNT (INR)</Text><TextInput style={styles.inputLight} value={financeAmount} onChangeText={setFinanceAmount} placeholder="e.g. 2500" keyboardType="decimal-pad" />
+          </>}
+          <Pressable style={[styles.primaryButton, financeSaving && styles.disabled]} onPress={saveFinanceRecord} disabled={financeSaving}>{financeSaving ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Save record</Text>}</Pressable>
+        </View></View>
       </Modal>
     </SafeAreaView>
   );
@@ -433,6 +508,22 @@ const styles = StyleSheet.create({
   lockMessage: { color: '#B7C6D9', textAlign: 'center', fontSize: 13, lineHeight: 20, marginTop: 12, marginBottom: 24 },
   lockSignOut: { padding: 16, marginTop: 10 }, lockSignOutText: { color: '#AFC2DC', fontWeight: '700' },
   financeWrap: { gap: 13 },
+  financeActions: { flexDirection: 'row', gap: 9 },
+  financeActionPrimary: { flex: 1, backgroundColor: '#2459C5', borderRadius: 12, padding: 14, alignItems: 'center' },
+  financeActionPrimaryText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
+  financeActionSecondary: { flex: 1, backgroundColor: '#EAF1FF', borderRadius: 12, padding: 14, alignItems: 'center', marginBottom: 12 },
+  financeActionSecondaryText: { color: '#2459C5', fontSize: 11, fontWeight: '900' },
+  financeListCard: { backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#E8EDF4', padding: 14 },
+  financeListTitle: { color: '#17263B', fontSize: 13, fontWeight: '900', marginBottom: 7 },
+  financeListRow: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F0F3F7' },
+  financeListMain: { color: '#26364C', fontSize: 11, fontWeight: '800' },
+  financeListSub: { color: '#8995A6', fontSize: 9, marginTop: 3 },
+  financeListEmpty: { color: '#8995A6', fontSize: 10, paddingVertical: 9 },
+  studentChoice: { borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10, padding: 10, marginBottom: 6 },
+  studentChoiceActive: { borderColor: '#2459C5', backgroundColor: '#EEF4FF' },
+  studentChoiceName: { color: '#1E293B', fontSize: 11, fontWeight: '800' },
+  studentChoiceSub: { color: '#718096', fontSize: 9, marginTop: 3 },
+  selectedStudentText: { color: '#2459C5', fontSize: 10, fontWeight: '800', marginBottom: 8 },
   financeHero: { backgroundColor: '#10243E', borderRadius: 18, padding: 20 },
   financeEyebrow: { color: '#A8BEDA', fontSize: 9, fontWeight: '900', letterSpacing: 1.4 },
   financeHeroValue: { color: '#FFFFFF', fontSize: 31, fontWeight: '900', marginTop: 12 },
