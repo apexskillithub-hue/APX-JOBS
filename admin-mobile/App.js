@@ -19,7 +19,8 @@ const supabase = supabaseUrl && supabaseKey
 
 const NAV = [
   { key: 'overview', label: 'Home', icon: '⌂' },
-  { key: 'finance', label: 'Finance', icon: '₹' }
+  { key: 'finance', label: 'Finance', icon: '₹' },
+  { key: 'course_enquiries', label: 'Enquiries', icon: '✉' }
 ];
 
 const TABLES = {
