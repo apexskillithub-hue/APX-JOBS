@@ -12,6 +12,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.apxworks.admin"
-    }
+    },
+    "owner": "apx-works"
   }
 }
