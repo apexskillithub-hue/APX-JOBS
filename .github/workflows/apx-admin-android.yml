@@ -38,8 +38,8 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Create or link EAS project
-        run: eas init --account apx-works --force --non-interactive
+      - name: Generate Android native project
+        run: npx expo prebuild --platform android --clean --no-install
 
       - name: Build Android preview APK
         run: eas build --platform android --profile preview --non-interactive
