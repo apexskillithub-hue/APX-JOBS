@@ -1,14 +1,11 @@
 name: APX Admin Android APK
-
 on:
   workflow_dispatch:
   push:
-    branches:
-      - admin-mobile-app
+    branches: [admin-mobile-app]
     paths:
       - "admin-mobile/**"
       - ".github/workflows/apx-admin-android.yml"
-
 jobs:
   build-android:
     name: Build APX Admin APK
@@ -22,26 +19,24 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - name: Set up Expo and EAS
         uses: expo/expo-github-action@v8
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
-
       - name: Install dependencies
         run: npm install
-
+      - name: Render app icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 1024 -h 1024 -o assets/icon.png assets/icon.svg
       - name: Generate Android native project
         run: npx expo prebuild --platform android --clean --no-install
-
       - name: Build Android preview APK
         run: eas build --platform android --profile preview --non-interactive
-
-# Trigger build after prebuild fix.
