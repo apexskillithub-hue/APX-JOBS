@@ -1,4 +1,5 @@
 name: APX Admin Android APK
+
 on:
   workflow_dispatch:
   push:
@@ -6,6 +7,7 @@ on:
     paths:
       - "admin-mobile/**"
       - ".github/workflows/apx-admin-android.yml"
+
 jobs:
   build-android:
     name: Build APX Admin APK
@@ -19,24 +21,34 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: Set up Expo and EAS
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+          cache-dependency-path: admin-mobile/package-lock.json
+
       - name: Install dependencies
         run: npm install
+
       - name: Render app icon
         run: |
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
           rsvg-convert -w 1024 -h 1024 -o assets/icon.png assets/icon.svg
+
       - name: Generate Android native project
         run: npx expo prebuild --platform android --clean --no-install
-      - name: Build Android preview APK
-        run: eas build --platform android --profile preview --non-interactive
+
+      - name: Build installable debug APK
+        working-directory: admin-mobile/android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: APX-WORKS-Admin-V2.0-APK
+          path: admin-mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
