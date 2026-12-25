@@ -1,11 +1,12 @@
 import 'react-native-url-polyfill/auto';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Animated, FlatList, KeyboardAvoidingView, Modal,
+  ActivityIndicator, Alert, Animated, AppState, FlatList, KeyboardAvoidingView, Modal,
   Platform, Pressable, RefreshControl, SafeAreaView, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, View
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as LocalAuthentication from 'expo-local-authentication';
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -21,7 +22,8 @@ const NAV = [
   { key: 'jobs', label: 'Jobs', icon: '▤' },
   { key: 'applications', label: 'Applications', icon: '▣' },
   { key: 'course_enquiries', label: 'Enquiries', icon: '✉' },
-  { key: 'training_students', label: 'Training', icon: '▧' }
+  { key: 'training_students', label: 'Training', icon: '▧' },
+  { key: 'finance', label: 'Finance', icon: '₹' }
 ];
 
 const TABLES = {
@@ -58,6 +60,11 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [roleOk, setRoleOk] = useState(false);
+  const [appUnlocked, setAppUnlocked] = useState(false);
+  const [lockMessage, setLockMessage] = useState('Unlock APX Admin to continue.');
+  const authPrompting = useRef(false);
+  const lastAppState = useRef(AppState.currentState);
+  const [finance, setFinance] = useState({ enrolledFees: 0, received: 0, expenses: 0, outstanding: 0, monthlySalary: 0, students: 0 });
   const [tab, setTab] = useState('overview');
   const [stats, setStats] = useState({});
   const [rows, setRows] = useState([]);
@@ -122,6 +129,47 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [roleOk, session?.user?.id, welcomeOpacity, welcomeOffset]);
 
+  const unlockApp = useCallback(async () => {
+    if (!session || !roleOk || authPrompting.current) return;
+    authPrompting.current = true;
+    setLockMessage('Confirm your identity to open APX Admin.');
+    try {
+      const hardware = await LocalAuthentication.hasHardwareAsync();
+      const enrolled = await LocalAuthentication.isEnrolledAsync();
+      if (!hardware || !enrolled) {
+        setAppUnlocked(false);
+        setLockMessage('Set up Face Unlock or fingerprint in your phone settings, then try again. Device PIN fallback is available after biometric setup.');
+        return;
+      }
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: "Unlock APX WORK'S Admin",
+        cancelLabel: 'Cancel',
+        disableDeviceFallback: false,
+        biometricsSecurityLevel: 'weak'
+      });
+      if (result.success) { setAppUnlocked(true); setLockMessage(''); }
+      else { setAppUnlocked(false); setLockMessage('Authentication was not completed. Tap Try again to unlock.'); }
+    } catch (e) {
+      setAppUnlocked(false);
+      setLockMessage('Biometric authentication is unavailable. Please try again.');
+    } finally { authPrompting.current = false; }
+  }, [session, roleOk]);
+
+  useEffect(() => {
+    if (session && roleOk) unlockApp();
+    else setAppUnlocked(false);
+  }, [session?.user?.id, roleOk, unlockApp]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      const previous = lastAppState.current;
+      lastAppState.current = nextState;
+      if (previous.match(/active/) && nextState.match(/inactive|background/)) setAppUnlocked(false);
+      if (nextState === 'active' && session && roleOk) unlockApp();
+    });
+    return () => subscription.remove();
+  }, [session, roleOk, unlockApp]);
+
   const loadOverview = useCallback(async () => {
     if (!supabase || !roleOk) return;
     setLoadingData(true); setError('');
@@ -135,6 +183,32 @@ export default function App() {
       else next[resources[index]] = result.count ?? 0;
     });
     setStats(next);
+    setLoadingData(false);
+  }, [roleOk]);
+
+  const loadFinance = useCallback(async () => {
+    if (!supabase || !roleOk) return;
+    setLoadingData(true); setError('');
+    const [studentsRes, trainingPaymentsRes, companyPaymentsRes, expensesRes, staffRes] = await Promise.all([
+      supabase.from('training_students').select('id,course_fee'),
+      supabase.from('training_payments').select('student_id,amount'),
+      supabase.from('payment_records').select('amount_inr,status').eq('status','successful'),
+      supabase.from('apx_finance_expenses').select('amount'),
+      supabase.from('apx_staff_employees').select('monthly_salary').eq('employment_status','Active')
+    ]);
+    const firstError = [studentsRes, trainingPaymentsRes, companyPaymentsRes, expensesRes, staffRes].find(x => x.error);
+    if (firstError) setError(firstError.error.message);
+    const students = studentsRes.data || [];
+    const trainingPayments = trainingPaymentsRes.data || [];
+    const paidByStudent = {};
+    trainingPayments.forEach(p => { paidByStudent[p.student_id] = (paidByStudent[p.student_id] || 0) + Number(p.amount || 0); });
+    const enrolledFees = students.reduce((sum, x) => sum + Number(x.course_fee || 0), 0);
+    const trainingReceived = trainingPayments.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+    const companyReceived = (companyPaymentsRes.data || []).reduce((sum, x) => sum + Number(x.amount_inr || 0), 0);
+    const expenses = (expensesRes.data || []).reduce((sum, x) => sum + Number(x.amount || 0), 0);
+    const outstanding = students.reduce((sum, x) => sum + Math.max(0, Number(x.course_fee || 0) - (paidByStudent[x.id] || 0)), 0);
+    const monthlySalary = (staffRes.data || []).reduce((sum, x) => sum + Number(x.monthly_salary || 0), 0);
+    setFinance({ enrolledFees, received: trainingReceived + companyReceived, expenses, outstanding, monthlySalary, students: students.length });
     setLoadingData(false);
   }, [roleOk]);
 
@@ -152,8 +226,9 @@ export default function App() {
   useEffect(() => {
     if (!roleOk) return;
     if (tab === 'overview') loadOverview();
+    else if (tab === 'finance') loadFinance();
     else loadTable(tab);
-  }, [tab, roleOk, loadOverview, loadTable]);
+  }, [tab, roleOk, loadOverview, loadTable, loadFinance]);
 
   async function signIn() {
     if (!supabase) return;
@@ -230,7 +305,19 @@ export default function App() {
     </SafeAreaView>
   );
 
-  const refresh = () => tab === 'overview' ? loadOverview() : loadTable(tab);
+  if (!appUnlocked) return (
+    <SafeAreaView style={styles.lockScreen}>
+      <StatusBar barStyle="light-content" backgroundColor="#0B1424" />
+      <View style={styles.lockLogo}><Text style={styles.lockLogoText}>A</Text></View>
+      <Text style={styles.lockBrand}>APX WORK'S</Text>
+      <Text style={styles.lockTitle}>Admin workspace locked</Text>
+      <Text style={styles.lockMessage}>{lockMessage}</Text>
+      <Pressable style={styles.primaryButton} onPress={unlockApp}><Text style={styles.primaryText}>Unlock securely</Text></Pressable>
+      <Pressable style={styles.lockSignOut} onPress={signOut}><Text style={styles.lockSignOutText}>Sign out</Text></Pressable>
+    </SafeAreaView>
+  );
+
+  const refresh = () => tab === 'overview' ? loadOverview() : tab === 'finance' ? loadFinance() : loadTable(tab);
   const title = tab === 'overview' ? 'Overview' : TABLES[tab]?.title;
   const firstName = userName.split(' ')[0];
 
@@ -282,6 +369,17 @@ export default function App() {
             </View>
             <Text style={styles.bottomNote}>Pull down to refresh your dashboard.</Text>
           </>
+        ) : tab === 'finance' ? (
+          <View style={styles.financeWrap}>
+            <View style={styles.financeHero}><Text style={styles.financeEyebrow}>APX FINANCIAL SNAPSHOT</Text><Text style={styles.financeHeroValue}>₹{finance.received.toLocaleString('en-IN')}</Text><Text style={styles.financeHeroLabel}>Recorded payments received</Text></View>
+            <View style={styles.financeGrid}>
+              <View style={styles.financeCard}><Text style={styles.financeLabel}>Enrolled course fees</Text><Text style={styles.financeValue}>₹{finance.enrolledFees.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>{finance.students} enrolled students · fees billed, not cash received</Text></View>
+              <View style={styles.financeCard}><Text style={styles.financeLabel}>Outstanding course fees</Text><Text style={styles.financeValue}>₹{finance.outstanding.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>Calculated from student fees minus recorded instalments</Text></View>
+              <View style={styles.financeCard}><Text style={styles.financeLabel}>Recorded expenses</Text><Text style={styles.financeValue}>₹{finance.expenses.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>Expenses entered in APX Finance</Text></View>
+              <View style={styles.financeCard}><Text style={styles.financeLabel}>Monthly salary commitment</Text><Text style={styles.financeValue}>₹{finance.monthlySalary.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>Active staff monthly salary total; not treated as paid expense</Text></View>
+            </View>
+            <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Financial data integrity</Text><Text style={styles.financeNoticeText}>Only saved payment and expense records are counted as received or spent. Course fees and salary commitments are shown separately. No estimated income is added to cash totals.</Text></View>
+          </View>
         ) : (
           <FlatList
             scrollEnabled={false}
@@ -327,6 +425,26 @@ export default function App() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#F5F7FB' },
+  lockScreen: { flex: 1, backgroundColor: '#0B1424', alignItems: 'center', justifyContent: 'center', padding: 28 },
+  lockLogo: { width: 76, height: 76, borderRadius: 23, backgroundColor: '#1B3558', borderWidth: 1, borderColor: '#426DAA', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  lockLogoText: { color: '#FFFFFF', fontSize: 34, fontWeight: '900' },
+  lockBrand: { color: '#FFFFFF', fontSize: 23, fontWeight: '900', letterSpacing: 1.2 },
+  lockTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', marginTop: 42, textAlign: 'center' },
+  lockMessage: { color: '#B7C6D9', textAlign: 'center', fontSize: 13, lineHeight: 20, marginTop: 12, marginBottom: 24 },
+  lockSignOut: { padding: 16, marginTop: 10 }, lockSignOutText: { color: '#AFC2DC', fontWeight: '700' },
+  financeWrap: { gap: 13 },
+  financeHero: { backgroundColor: '#10243E', borderRadius: 18, padding: 20 },
+  financeEyebrow: { color: '#A8BEDA', fontSize: 9, fontWeight: '900', letterSpacing: 1.4 },
+  financeHeroValue: { color: '#FFFFFF', fontSize: 31, fontWeight: '900', marginTop: 12 },
+  financeHeroLabel: { color: '#C1D0E2', fontSize: 11, marginTop: 4 },
+  financeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
+  financeCard: { width: '48.5%', minHeight: 118, backgroundColor: '#FFFFFF', borderRadius: 15, padding: 13, borderWidth: 1, borderColor: '#E8EDF4' },
+  financeLabel: { color: '#738196', fontSize: 10, fontWeight: '800' },
+  financeValue: { color: '#17263B', fontSize: 19, fontWeight: '900', marginTop: 11 },
+  financeHint: { color: '#8A96A7', fontSize: 9, lineHeight: 14, marginTop: 6 },
+  financeNotice: { backgroundColor: '#EAF1FB', borderRadius: 14, padding: 14 },
+  financeNoticeTitle: { color: '#244675', fontSize: 12, fontWeight: '900' },
+  financeNoticeText: { color: '#587397', fontSize: 10, lineHeight: 16, marginTop: 5 },
   center: { flex: 1, backgroundColor: '#F5F7FB', alignItems: 'center', justifyContent: 'center', padding: 28 },
   loadingText: { color: '#64748B', marginTop: 14, fontSize: 13, fontWeight: '600' },
   loginScreen: { flex: 1, backgroundColor: '#0B1424' },
