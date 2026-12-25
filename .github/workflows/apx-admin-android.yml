@@ -44,12 +44,12 @@ jobs:
           rsvg-convert -w 1024 -h 1024 -o assets/icon.png assets/icon.svg
 
       - name: Build APK locally with the existing EAS signing credentials
-        run: npx --yes eas-cli build --local --platform android --profile preview --non-interactive --output ./apx-works-admin-v2.2.apk
+        run: npx --yes eas-cli build --local --platform android --profile preview --non-interactive --output ./apx-works-admin-v2.2.1.apk
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: APX-WORKS-Admin-V2.2-SIGNED-APK
+          name: APX-WORKS-Admin-V2.2.1-SIGNED-APK
           path: admin-mobile/apx-works-admin-v2.2.apk
           if-no-files-found: error
           retention-days: 14
