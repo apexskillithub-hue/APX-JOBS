@@ -208,7 +208,7 @@ export default function App() {
     const subscription = AppState.addEventListener('change', (nextState) => {
       const previous = lastAppState.current;
       lastAppState.current = nextState;
-      if (previous.match(/active/) && nextState.match(/inactive|background/)) setAppUnlocked(false);
+      if (previous.match(/active/) && nextState.match(/inactive|background/)) { setAppUnlocked(false); setFinanceUnlocked(false); }
       if (nextState === 'active' && session && roleOk) unlockApp();
     });
     return () => subscription.remove();
@@ -489,7 +489,7 @@ export default function App() {
     </SafeAreaView>
   );
 
-  const refresh = () => tab === 'overview' ? loadOverview() : tab === 'finance' ? loadFinance() : loadTable(tab);
+  const refresh = () => tab === 'overview' ? loadOverview() : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
   const title = tab === 'overview' ? 'Overview' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
   const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
   const filteredRows = rows.filter(item => {
