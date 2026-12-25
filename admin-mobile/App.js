@@ -8,7 +8,6 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { createClient } from '@supabase/supabase-js';
-import TeamsPanel from './TeamsPanel';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -20,8 +19,7 @@ const supabase = supabaseUrl && supabaseKey
 
 const NAV = [
   { key: 'overview', label: 'Home', icon: '⌂' },
-  { key: 'finance', label: 'Finance', icon: '₹' },
-  { key: 'teams', label: 'Teams', icon: '▶' }
+  { key: 'finance', label: 'Finance', icon: '₹' }
 ];
 
 const TABLES = {
@@ -361,8 +359,8 @@ export default function App() {
     </SafeAreaView>
   );
 
-  const refresh = () => tab === 'overview' ? loadOverview() : tab === 'finance' ? loadFinance() : tab === 'teams' ? Promise.resolve() : loadTable(tab);
-  const title = tab === 'overview' ? 'Overview' : tab === 'finance' ? 'Finance' : tab === 'teams' ? 'Microsoft Teams' : TABLES[tab]?.title;
+  const refresh = () => tab === 'overview' ? loadOverview() : tab === 'finance' ? loadFinance() : loadTable(tab);
+  const title = tab === 'overview' ? 'Overview' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
   const firstName = userName.split(' ')[0];
 
   return (
@@ -444,8 +442,6 @@ export default function App() {
             <View style={styles.financeListCard}><Text style={styles.financeListTitle}>Recent expenses</Text>{recentExpenses.length ? recentExpenses.map(e => <View key={e.id} style={styles.financeListRow}><View style={{flex:1}}><Text style={styles.financeListMain}>{e.category} · ₹{Number(e.amount || 0).toLocaleString('en-IN')}</Text><Text style={styles.financeListSub}>{e.expense_date} · {e.description || 'No description'}</Text></View></View>) : <Text style={styles.financeListEmpty}>No expense entries recorded yet.</Text>}</View>
             <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Financial data integrity</Text><Text style={styles.financeNoticeText}>Only saved payment and expense records are counted as received or spent. Course fees and salary commitments are shown separately. No estimated income is added to cash totals.</Text></View>
           </View>
-        ) : tab === 'teams' ? (
-          <TeamsPanel />
         ) : (
           <FlatList
             scrollEnabled={false}
