@@ -269,6 +269,39 @@ export default function App() {
     else loadTable(tab);
   }, [tab, roleOk, loadOverview, loadTable, loadFinance]);
 
+  // Keep the mobile workspace in sync with changes made in the web Admin Dashboard.
+  useEffect(() => {
+    if (!supabase || !roleOk) return;
+    const tables = [
+      'candidate_profiles', 'company_profiles', 'jobs', 'job_applications',
+      'course_enquiries', 'training_students', 'apx_training_batches',
+      'training_payments', 'training_attendance', 'apx_finance_expenses',
+      'apx_demo_sessions', 'apx_recycle_bin', 'apx_colleges',
+      'apx_college_workshops', 'apx_workshop_registrations',
+      'apx_training_activity', 'apx_internal_vacancies',
+      'apx_company_empanelments', 'apx_staff_employees',
+      'apx_staff_payslips', 'payment_records'
+    ];
+    let refreshTimer;
+    const refreshVisibleData = () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        loadOverview();
+        if (tab === 'finance') loadFinance();
+        else if (tab !== 'overview') loadTable(tab);
+      }, 250);
+    };
+    let channel = supabase.channel('apx-admin-mobile-live-sync');
+    tables.forEach(table => {
+      channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, refreshVisibleData);
+    });
+    channel.subscribe();
+    return () => {
+      clearTimeout(refreshTimer);
+      supabase.removeChannel(channel);
+    };
+  }, [roleOk, tab, loadOverview, loadFinance, loadTable]);
+
   // Android system Back should return from a detail tab to Home instead of closing APX Admin.
   useEffect(() => {
     if (Platform.OS !== 'android' || !session || !roleOk || !appUnlocked) return;
