@@ -24,10 +24,14 @@ const NAV = [
 ];
 
 const TABLES = {
-  jobs: { title: 'Jobs', table: 'jobs', fields: ['title', 'location', 'salary', 'status'] },
+  jobs: { title: 'Jobs', table: 'jobs', fields: ['title', 'experience', 'location', 'salary', 'status'] },
   applications: { title: 'Applications', table: 'job_applications', fields: ['id', 'job_id', 'candidate_user_id', 'application_status', 'created_at'] },
   course_enquiries: { title: 'Course enquiries', table: 'course_enquiries', fields: ['full_name', 'mobile', 'email', 'program_name', 'status', 'created_at'] },
-  training_students: { title: 'Training students', table: 'training_students', fields: ['full_name', 'mobile', 'course_name', 'batch_name', 'status'] }
+  training_students: { title: 'Training students', table: 'training_students', fields: ['full_name', 'mobile', 'course_name', 'batch_name', 'status'] },
+  candidate_profiles: { title: 'Candidates', table: 'candidate_profiles', fields: ['full_name', 'email', 'mobile', 'phone', 'qualification', 'experience', 'skills', 'location', 'created_at'] },
+  company_profiles: { title: 'Companies', table: 'company_profiles', fields: ['company_name', 'contact_person', 'official_email', 'email', 'mobile', 'industry', 'website', 'created_at'] },
+  apx_colleges: { title: 'Colleges', table: 'apx_colleges', fields: ['college_name', 'contact_person', 'official_email', 'mobile', 'email', 'location', 'city', 'created_at'], orderBy: 'college_name' },
+  apx_staff_employees: { title: 'Staff', table: 'apx_staff_employees', fields: ['employee_code', 'full_name', 'mobile', 'email', 'designation', 'department', 'employment_status', 'monthly_salary', 'created_at'] }
 };
 
 const STAT_ITEMS = [
@@ -36,8 +40,27 @@ const STAT_ITEMS = [
   { key: 'jobs', label: 'Active jobs', icon: 'J', tone: '#FFF4E5' },
   { key: 'job_applications', label: 'Applications', icon: 'A', tone: '#F3EDFF' },
   { key: 'course_enquiries', label: 'Course enquiries', icon: 'E', tone: '#E8F7FA' },
-  { key: 'training_students', label: 'Training students', icon: 'T', tone: '#FCEEF3' }
+  { key: 'training_students', label: 'Training students', icon: 'T', tone: '#FCEEF3' },
+  { key: 'apx_colleges', label: 'Colleges', icon: 'Cl', tone: '#F1F5E9' },
+  { key: 'apx_staff_employees', label: 'Staff', icon: 'S', tone: '#FCEFE8' }
 ];
+
+function classifyCourseRecord(item) {
+  const explicit = [item.category, item.course_category, item.program_category, item.batch_category].filter(Boolean).join(' ');
+  if (/non[\\s-]?it/i.test(explicit)) return 'Non-IT';
+  if (/(^|\\b)it(\\b|$)/i.test(explicit)) return 'IT';
+  const course = [item.course_name, item.program_name, item.batch_name, item.title].filter(Boolean).join(' ');
+  if (/java|python|full.?stack|software|testing|data|cloud|cyber|ai|machine learning|programming|web development/i.test(course)) return 'IT';
+  if (/hr|human resources|recruit|non[\\s-]?it|business administration|digital marketing|finance|accounting/i.test(course)) return 'Non-IT';
+  return 'Other';
+}
+
+function classifyJobRecord(item) {
+  const text = [item.experience, item.experience_level, item.experience_required, item.eligibility, item.title].filter(Boolean).join(' ');
+  if (/fresh(er|ers)?|0\\s*[-–to]+\\s*1\\s*years?|entry.level|no experience|202[5-9]\\s*pass.?outs?/i.test(text)) return 'Freshers';
+  if (/experienced|[2-9]\\+?\\s*years?|\\d+\\s*[-–to]+\\s*\\d+\\s*years?|minimum\\s+\\d+\\s*years?/i.test(text)) return 'Experienced';
+  return 'Other';
+}
 
 function pretty(value) {
   if (value == null || value === '') return '—';
@@ -75,6 +98,7 @@ export default function App() {
   const [passwordDraft, setPasswordDraft] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const [tab, setTab] = useState('overview');
+  const [listFilter, setListFilter] = useState('All');
   const [stats, setStats] = useState({});
   const [rows, setRows] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
@@ -182,7 +206,7 @@ export default function App() {
   const loadOverview = useCallback(async () => {
     if (!supabase || !roleOk) return;
     setLoadingData(true); setError('');
-    const resources = ['candidate_profiles', 'company_profiles', 'jobs', 'job_applications', 'course_enquiries', 'training_students'];
+    const resources = ['candidate_profiles', 'company_profiles', 'jobs', 'job_applications', 'course_enquiries', 'training_students', 'apx_colleges', 'apx_staff_employees'];
     const results = await Promise.all(resources.map((table) =>
       supabase.from(table).select('*', { count: 'exact', head: true })
     ));
@@ -231,7 +255,7 @@ export default function App() {
     setLoadingData(true); setError('');
     const config = TABLES[key];
     const { data, error: queryError } = await supabase.from(config.table)
-      .select(config.fields.join(',')).order('created_at', { ascending: false }).limit(100);
+      .select('*').order(config.orderBy || 'created_at', { ascending: false }).limit(200);
     if (queryError) { setError(queryError.message); setRows([]); }
     else setRows(data || []);
     setLoadingData(false);
@@ -374,6 +398,12 @@ export default function App() {
 
   const refresh = () => tab === 'overview' ? loadOverview() : tab === 'finance' ? loadFinance() : loadTable(tab);
   const title = tab === 'overview' ? 'Overview' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
+  const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
+  const filteredRows = rows.filter(item => {
+    if (listFilter === 'All' || !listFilterOptions.length) return true;
+    if (tab === 'jobs') return classifyJobRecord(item) === listFilter;
+    return classifyCourseRecord(item) === listFilter;
+  });
   const firstName = userName.split(' ')[0];
 
   return (
@@ -415,7 +445,11 @@ export default function App() {
                   jobs: 'jobs',
                   job_applications: 'applications',
                   course_enquiries: 'course_enquiries',
-                  training_students: 'training_students'
+                  training_students: 'training_students',
+                  candidate_profiles: 'candidate_profiles',
+                  company_profiles: 'company_profiles',
+                  apx_colleges: 'apx_colleges',
+                  apx_staff_employees: 'apx_staff_employees'
                 }[item.key];
                 const Card = (
                   <View style={styles.statCard}>
@@ -456,16 +490,19 @@ export default function App() {
             <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Financial data integrity</Text><Text style={styles.financeNoticeText}>Only saved payment and expense records are counted as received or spent. Course fees and salary commitments are shown separately. No estimated income is added to cash totals.</Text></View>
           </View>
         ) : (
+          <>
+          {listFilterOptions.length > 0 && <View style={styles.filterRow}>{listFilterOptions.map(option => <Pressable key={option} onPress={() => setListFilter(option)} style={[styles.filterChip, listFilter === option && styles.filterChipActive]}><Text style={[styles.filterChipText, listFilter === option && styles.filterChipTextActive]}>{option}</Text></Pressable>)}</View>}
           <FlatList
             scrollEnabled={false}
-            data={rows}
+            data={filteredRows}
             keyExtractor={(item, index) => String(item.id || item.user_id || index)}
             contentContainerStyle={styles.list}
             ListEmptyComponent={<View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading records…' : 'No records to show'}</Text><Text style={styles.emptyText}>{loadingData ? 'Please wait while APX loads the latest data.' : 'Records will appear here when available.'}</Text></View>}
             renderItem={({ item }) => <View style={styles.record}>
-              {TABLES[tab].fields.map(field => <View key={field} style={styles.fieldRow}><Text style={styles.fieldName}>{field.replaceAll('_', ' ')}</Text><Text style={styles.fieldValue}>{pretty(item[field])}</Text></View>)}
+              {TABLES[tab].fields.filter(field => item[field] !== undefined && item[field] !== null && item[field] !== '').map(field => <View key={field} style={styles.fieldRow}><Text style={styles.fieldName}>{field.replaceAll('_', ' ')}</Text><Text style={styles.fieldValue}>{pretty(item[field])}</Text></View>)}
             </View>}
           />
+          </>
         )}
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
@@ -634,6 +671,11 @@ const styles = StyleSheet.create({
   navIconSelected: { color: '#2459C5' },
   navText: { color: '#8995A6', fontSize: 8, fontWeight: '700' },
   navTextActive: { color: '#2459C5', fontWeight: '900' },
+  filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
+  filterChip: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DCE4EF' },
+  filterChipActive: { backgroundColor: '#2459C5', borderColor: '#2459C5' },
+  filterChipText: { color: '#526176', fontSize: 11, fontWeight: '800' },
+  filterChipTextActive: { color: '#FFFFFF' },
   list: { paddingBottom: 18 },
   emptyCard: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: '#E8EDF4' },
   emptyTitle: { color: '#1E293B', fontWeight: '900', fontSize: 14 },
