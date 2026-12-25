@@ -65,6 +65,13 @@ function pretty(value) {
   return String(value);
 }
 
+function localDateString(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function initials(name, email) {
   const source = (name || email || 'APX').trim();
   const bits = source.split(/[\s@._-]+/).filter(Boolean);
@@ -93,6 +100,8 @@ export default function App() {
   const [staffEditingId, setStaffEditingId] = useState(null);
   const [staffSaving, setStaffSaving] = useState(false);
   const [staffForm, setStaffForm] = useState({ employee_code: '', full_name: '', mobile: '', email: '', designation: '', department: '', joining_date: '', monthly_salary: '', employment_status: 'Active', notes: '' });
+  const [joiningCalendarOpen, setJoiningCalendarOpen] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date());
   const [financeModal, setFinanceModal] = useState('');
   const [financeStudents, setFinanceStudents] = useState([]);
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -100,6 +109,7 @@ export default function App() {
   const [financeCategory, setFinanceCategory] = useState('');
   const [financeDescription, setFinanceDescription] = useState('');
   const [financeReference, setFinanceReference] = useState('');
+  const [financePaymentMethod, setFinancePaymentMethod] = useState('Google Pay');
   const [financeSaving, setFinanceSaving] = useState(false);
   const [recentPayments, setRecentPayments] = useState([]);
   const [recentExpenses, setRecentExpenses] = useState([]);
@@ -376,6 +386,18 @@ export default function App() {
     setStaffModalOpen(true);
   }
 
+  function openJoiningCalendar() {
+    const selected = staffForm.joining_date ? new Date(`${staffForm.joining_date}T12:00:00`) : new Date();
+    setCalendarMonth(new Date(selected.getFullYear(), selected.getMonth(), 1));
+    setJoiningCalendarOpen(true);
+  }
+
+  function chooseJoiningDate(day) {
+    const selected = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
+    setStaffForm(current => ({ ...current, joining_date: localDateString(selected) }));
+    setJoiningCalendarOpen(false);
+  }
+
   async function saveStaffEmployee() {
     if (!staffForm.full_name.trim()) { Alert.alert('Name required', 'Enter the staff member name.'); return; }
     const payload = { employee_code: staffForm.employee_code.trim() || null, full_name: staffForm.full_name.trim(), mobile: staffForm.mobile.trim() || null, email: staffForm.email.trim().toLowerCase() || null, designation: staffForm.designation.trim() || null, department: staffForm.department.trim() || null, joining_date: staffForm.joining_date || null, monthly_salary: Number(staffForm.monthly_salary || 0), employment_status: staffForm.employment_status, notes: staffForm.notes.trim() || null, updated_at: new Date().toISOString() };
@@ -431,13 +453,13 @@ export default function App() {
     const userId = session?.user?.id;
     let result;
     if (financeModal === 'payment') {
-      result = await supabase.from('training_payments').insert({ student_id: selectedStudent.id, amount, payment_method: 'UPI', reference_no: financeReference.trim() || null, recorded_by: userId });
+      result = await supabase.from('training_payments').insert({ student_id: selectedStudent.id, amount, payment_method: financePaymentMethod, reference_no: financeReference.trim() || null, recorded_by: userId });
     } else {
       result = await supabase.from('apx_finance_expenses').insert({ category: financeCategory.trim(), description: financeDescription.trim() || null, amount, created_by: userId });
     }
     setFinanceSaving(false);
     if (result.error) { Alert.alert('Could not save record', result.error.message); return; }
-    setFinanceModal(''); setFinanceAmount(''); setFinanceCategory(''); setFinanceDescription(''); setFinanceReference(''); setSelectedStudent(null);
+    setFinanceModal(''); setFinanceAmount(''); setFinanceCategory(''); setFinanceDescription(''); setFinanceReference(''); setFinancePaymentMethod('Google Pay'); setSelectedStudent(null);
     await loadFinance();
     Alert.alert('Saved', financeModal === 'payment' ? 'Training payment recorded.' : 'Expense recorded.');
   }
@@ -640,7 +662,7 @@ export default function App() {
             <Pressable style={styles.financeActionSecondary} onPress={() => { setFinanceNewPassword(''); setFinanceConfirmPassword(''); setFinanceGateMode('setup'); setFinanceUnlocked(false); }}><Text style={styles.financeActionSecondaryText}>Change Finance password</Text></Pressable>
             <View style={styles.financeListCard}><Text style={styles.financeListTitle}>Recent training payments</Text>{recentPayments.length ? recentPayments.map(p => <View key={p.id} style={styles.financeListRow}><View style={{flex:1}}><Text style={styles.financeListMain}>₹{Number(p.amount || 0).toLocaleString('en-IN')}</Text><Text style={styles.financeListSub}>{p.payment_date} · {p.payment_method || 'UPI'} · Instalment {p.installment_no || '—'}</Text></View></View>) : <Text style={styles.financeListEmpty}>No payment entries recorded yet.</Text>}</View>
             <View style={styles.financeListCard}><Text style={styles.financeListTitle}>Recent expenses</Text>{recentExpenses.length ? recentExpenses.map(e => <View key={e.id} style={styles.financeListRow}><View style={{flex:1}}><Text style={styles.financeListMain}>{e.category} · ₹{Number(e.amount || 0).toLocaleString('en-IN')}</Text><Text style={styles.financeListSub}>{e.expense_date} · {e.description || 'No description'}</Text></View></View>) : <Text style={styles.financeListEmpty}>No expense entries recorded yet.</Text>}</View>
-            <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Financial data integrity</Text><Text style={styles.financeNoticeText}>Only saved payment and expense records are counted as received or spent. Course fees and salary commitments are shown separately. No estimated income is added to cash totals.</Text></View>
+            <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Finance — important information</Text><Text style={styles.financeNoticeText}>For internal record-keeping only. Figures are based on entries saved in APX and may not represent bank balances or audited accounts. Verify every payment, UPI reference and expense against the original receipt or bank statement. Course fees and salary commitments are shown separately and are not treated as cash received or paid. APX WORK'S is not responsible for errors caused by incomplete or incorrect entries. Maintain your official invoices, receipts and statutory records separately.</Text></View>
           </View>
           )
         ) : (
@@ -690,39 +712,87 @@ export default function App() {
       </Modal>
 
       <Modal visible={staffModalOpen} transparent animationType="slide" onRequestClose={() => setStaffModalOpen(false)}>
-        <View style={styles.modalBackdrop}><View style={styles.profilePanel}>
+        <View style={styles.modalBackdrop}><View style={[styles.profilePanel, { width: '100%', maxHeight: '92%' }]}>
           <View style={styles.modalTopRow}><Text style={styles.profileTitle}>{staffEditingId ? 'Edit Staff' : 'Add Staff'}</Text><Pressable onPress={() => setStaffModalOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 24 : 0} style={{ maxHeight: '88%' }}>
+          <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled contentContainerStyle={{ paddingBottom: 18 }} keyboardDismissMode="on-drag">
             {[
               ['full_name','Staff name'],['employee_code','Employee ID'],['mobile','Mobile'],['email','Email'],
-              ['designation','Designation'],['department','Department'],['joining_date','Joining date'],
-              ['monthly_salary','Monthly salary'],['notes','Notes']
-            ].map(([key,label]) => <View key={key}><Text style={styles.inputLabel}>{label.toUpperCase()}</Text><TextInput style={styles.inputLight} value={staffForm[key]} onChangeText={value => setStaffForm(current => ({...current,[key]:value}))} placeholder={label} keyboardType={key==='monthly_salary'?'decimal-pad':'default'} autoCapitalize={key==='email'?'none':'sentences'} /></View>)}
+              ['designation','Designation'],['department','Department']
+            ].map(([key,label]) => <View key={key}><Text style={styles.inputLabel}>{label.toUpperCase()}</Text><TextInput style={styles.inputLight} value={staffForm[key]} onChangeText={value => setStaffForm(current => ({...current,[key]:value}))} placeholder={label} keyboardType={key==='monthly_salary'?'decimal-pad':'default'} autoCapitalize={key==='email'?'none':'sentences'} returnKeyType="next" /></View>)}
+            <Text style={styles.inputLabel}>JOINING DATE</Text>
+            <Pressable style={[styles.inputLight, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]} onPress={openJoiningCalendar}>
+              <Text style={{ color: staffForm.joining_date ? '#111827' : '#94A3B8', fontSize: 14 }}>{staffForm.joining_date || 'Select joining date'}</Text>
+              <Text style={{ color: '#2459C5', fontSize: 18 }}>▦</Text>
+            </Pressable>
+            <Text style={styles.inputLabel}>MONTHLY SALARY</Text>
+            <TextInput style={styles.inputLight} value={staffForm.monthly_salary} onChangeText={value => setStaffForm(current => ({...current,monthly_salary:value}))} placeholder="Monthly salary" keyboardType="decimal-pad" returnKeyType="next" />
+            <Text style={styles.inputLabel}>NOTES</Text>
+            <TextInput style={styles.inputLight} value={staffForm.notes} onChangeText={value => setStaffForm(current => ({...current,notes:value}))} placeholder="Notes" multiline />
             <Text style={styles.inputLabel}>EMPLOYMENT STATUS</Text>
             <View style={styles.filterRow}>{['Active','Inactive'].map(value => <Pressable key={value} style={[styles.filterChip,staffForm.employment_status===value&&styles.filterChipActive]} onPress={() => setStaffForm(current => ({...current,employment_status:value}))}><Text style={[styles.filterChipText,staffForm.employment_status===value&&styles.filterChipTextActive]}>{value}</Text></Pressable>)}</View>
             <Pressable style={[styles.primaryButton,staffSaving&&styles.disabled]} onPress={saveStaffEmployee} disabled={staffSaving}><Text style={styles.primaryText}>{staffSaving?'Saving…':'Save Staff'}</Text></Pressable>
           </ScrollView>
+          </KeyboardAvoidingView>
         </View></View>
       </Modal>
 
       <Modal visible={!!financeModal} transparent animationType="slide" onRequestClose={() => setFinanceModal('')}>
-        <View style={styles.modalBackdrop}><View style={styles.profilePanel}>
+        <View style={styles.modalBackdrop}><View style={[styles.profilePanel, { width: '100%', maxHeight: '92%' }]}>
           <View style={styles.modalTopRow}><Text style={styles.profileTitle}>{financeModal === 'payment' ? 'Record training payment' : 'Add business expense'}</Text><Pressable onPress={() => setFinanceModal('')} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 24 : 0} style={{ maxHeight: '88%' }}>
+          <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled contentContainerStyle={{ paddingBottom: 20 }} keyboardDismissMode="on-drag">
           {financeModal === 'payment' ? <>
             <Text style={styles.inputLabel}>SELECT STUDENT</Text>
-            <ScrollView style={{maxHeight:150, marginBottom:12}}>{financeStudents.map(st => <Pressable key={st.id} onPress={() => setSelectedStudent(st)} style={[styles.studentChoice, selectedStudent?.id === st.id && styles.studentChoiceActive]}><Text style={styles.studentChoiceName}>{st.full_name}</Text><Text style={styles.studentChoiceSub}>{st.course_name} · Fee ₹{Number(st.course_fee || 0).toLocaleString('en-IN')}</Text></Pressable>)}</ScrollView>
+            <ScrollView nestedScrollEnabled style={{maxHeight:130, marginBottom:12}}>{financeStudents.map(st => <Pressable key={st.id} onPress={() => setSelectedStudent(st)} style={[styles.studentChoice, selectedStudent?.id === st.id && styles.studentChoiceActive]}><Text style={styles.studentChoiceName}>{st.full_name}</Text><Text style={styles.studentChoiceSub}>{st.course_name} · Fee ₹{Number(st.course_fee || 0).toLocaleString('en-IN')}</Text></Pressable>)}</ScrollView>
             {!!selectedStudent && <Text style={styles.selectedStudentText}>Selected: {selectedStudent.full_name}</Text>}
             <Text style={styles.inputLabel}>PAYMENT AMOUNT (INR)</Text>
-            <TextInput style={styles.inputLight} value={financeAmount} onChangeText={setFinanceAmount} placeholder="e.g. 4999" keyboardType="decimal-pad" />
-            <Text style={styles.inputLabel}>UPI / TRANSACTION REFERENCE (OPTIONAL)</Text>
-            <TextInput style={styles.inputLight} value={financeReference} onChangeText={setFinanceReference} placeholder="Transaction reference" />
+            <TextInput style={styles.inputLight} value={financeAmount} onChangeText={setFinanceAmount} placeholder="e.g. 4999" keyboardType="decimal-pad" returnKeyType="next" />
+            <Text style={styles.inputLabel}>PAYMENT APP / METHOD</Text>
+            <View style={styles.filterRow}>{['Google Pay','PhonePe','Paytm','Other'].map(method => <Pressable key={method} onPress={() => setFinancePaymentMethod(method)} style={[styles.filterChip, financePaymentMethod === method && styles.filterChipActive]}><Text style={[styles.filterChipText, financePaymentMethod === method && styles.filterChipTextActive]}>{method}</Text></Pressable>)}</View>
+            <Text style={styles.inputLabel}>UPI ID / TRANSACTION REFERENCE (OPTIONAL)</Text>
+            <TextInput style={styles.inputLight} value={financeReference} onChangeText={setFinanceReference} placeholder="Enter UPI ID or transaction reference" autoCapitalize="none" returnKeyType="done" />
           </> : <>
             <Text style={styles.inputLabel}>EXPENSE CATEGORY</Text><TextInput style={styles.inputLight} value={financeCategory} onChangeText={setFinanceCategory} placeholder="Salary, rent, marketing…" />
             <Text style={styles.inputLabel}>DESCRIPTION (OPTIONAL)</Text><TextInput style={styles.inputLight} value={financeDescription} onChangeText={setFinanceDescription} placeholder="What was this expense for?" />
             <Text style={styles.inputLabel}>AMOUNT (INR)</Text><TextInput style={styles.inputLight} value={financeAmount} onChangeText={setFinanceAmount} placeholder="e.g. 2500" keyboardType="decimal-pad" />
           </>}
           <Pressable style={[styles.primaryButton, financeSaving && styles.disabled]} onPress={saveFinanceRecord} disabled={financeSaving}>{financeSaving ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Save record</Text>}</Pressable>
+          </ScrollView>
+          </KeyboardAvoidingView>
         </View></View>
+      </Modal>
+
+      <Modal visible={joiningCalendarOpen} transparent animationType="fade" onRequestClose={() => setJoiningCalendarOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.profilePanel, { width: '100%' }]}>
+            <View style={styles.modalTopRow}>
+              <Text style={styles.profileTitle}>Select joining date</Text>
+              <Pressable onPress={() => setJoiningCalendarOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+              <Pressable onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.filterChip}><Text style={styles.filterChipText}>‹</Text></Pressable>
+              <Text style={{ color: '#142238', fontWeight: '900', fontSize: 15 }}>{calendarMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</Text>
+              <Pressable onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} style={styles.filterChip}><Text style={styles.filterChipText}>›</Text></Pressable>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginBottom: 8 }}>
+              {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day => <Text key={day} style={{ width: '13.5%', textAlign: 'center', color: '#718096', fontSize: 10, fontWeight: '800' }}>{day}</Text>)}
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              {Array.from({ length: new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay() }, (_, i) => <View key={'blank-' + i} style={{ width: '14.28%', height: 42 }} />)}
+              {Array.from({ length: new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate() }, (_, i) => {
+                const day = i + 1;
+                const selected = staffForm.joining_date === localDateString(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day));
+                return <Pressable key={day} onPress={() => chooseJoiningDate(day)} style={{ width: '14.28%', height: 42, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? '#2459C5' : 'transparent' }}>
+                    <Text style={{ color: selected ? '#FFFFFF' : '#253349', fontWeight: selected ? '900' : '600' }}>{day}</Text>
+                  </View>
+                </Pressable>;
+              })}
+            </View>
+            <Pressable style={[styles.financeActionSecondary, { marginTop: 12, marginBottom: 0 }]} onPress={() => { setStaffForm(current => ({ ...current, joining_date: '' })); setJoiningCalendarOpen(false); }}><Text style={styles.financeActionSecondaryText}>Clear date</Text></Pressable>
+          </View>
+        </View>
       </Modal>
     </SafeAreaView>
   );
