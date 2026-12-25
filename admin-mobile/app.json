@@ -2,7 +2,6 @@
   "expo": {
     "name": "APX WORK'S Admin",
     "slug": "apx-works-admin",
-    "scheme": "apxadmin",
     "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
