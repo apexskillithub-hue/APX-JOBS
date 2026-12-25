@@ -19,8 +19,8 @@ const supabase = supabaseUrl && supabaseKey
 
 const NAV = [
   { key: 'overview', label: 'Home', icon: '⌂' },
-  { key: 'finance', label: 'Finance', icon: '₹' },
-  { key: 'course_enquiries', label: 'Enquiries', icon: '✉' }
+  { key: 'apx_staff_employees', label: 'Staff', icon: '♙' },
+  { key: 'finance', label: 'Finance', icon: '₹' }
 ];
 
 const TABLES = {
@@ -85,6 +85,16 @@ export default function App() {
   const authPrompting = useRef(false);
   const lastAppState = useRef(AppState.currentState);
   const [finance, setFinance] = useState({ enrolledFees: 0, received: 0, expenses: 0, outstanding: 0, monthlySalary: 0, students: 0 });
+  const [financeUnlocked, setFinanceUnlocked] = useState(false);
+  const [financeGateMode, setFinanceGateMode] = useState('unlock');
+  const [financeGatePassword, setFinanceGatePassword] = useState('');
+  const [financeNewPassword, setFinanceNewPassword] = useState('');
+  const [financeConfirmPassword, setFinanceConfirmPassword] = useState('');
+  const [financeGateBusy, setFinanceGateBusy] = useState(false);
+  const [staffModalOpen, setStaffModalOpen] = useState(false);
+  const [staffEditingId, setStaffEditingId] = useState(null);
+  const [staffSaving, setStaffSaving] = useState(false);
+  const [staffForm, setStaffForm] = useState({ employee_code: '', full_name: '', mobile: '', email: '', designation: '', department: '', joining_date: '', monthly_salary: '', employment_status: 'Active', notes: '' });
   const [financeModal, setFinanceModal] = useState('');
   const [financeStudents, setFinanceStudents] = useState([]);
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -265,9 +275,9 @@ export default function App() {
   useEffect(() => {
     if (!roleOk) return;
     if (tab === 'overview') loadOverview();
-    else if (tab === 'finance') loadFinance();
+    else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
     else loadTable(tab);
-  }, [tab, roleOk, loadOverview, loadTable, loadFinance]);
+  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance]);
 
   // Keep the mobile workspace in sync with changes made in the web Admin Dashboard.
   useEffect(() => {
@@ -313,6 +323,55 @@ export default function App() {
     });
     return () => subscription.remove();
   }, [session, roleOk, appUnlocked, profileOpen, financeModal, tab]);
+
+  async function unlockFinance() {
+    if (!financeGatePassword) { Alert.alert('Password required', 'Enter the Finance password.'); return; }
+    setFinanceGateBusy(true);
+    const { data, error: verifyError } = await supabase.rpc('verify_apx_finance_password', { p_password: financeGatePassword });
+    setFinanceGateBusy(false);
+    if (verifyError) { Alert.alert('Finance unlock failed', verifyError.message); return; }
+    if (!data) { Alert.alert('Incorrect password', 'Finance password incorrect, or not set yet.'); return; }
+    setFinanceGatePassword(''); setFinanceUnlocked(true);
+  }
+
+  async function setNewFinancePassword() {
+    if (financeNewPassword.length < 10) { Alert.alert('Password too short', 'Finance password must be at least 10 characters.'); return; }
+    if (financeNewPassword !== financeConfirmPassword) { Alert.alert('Passwords do not match', 'Enter the same password in both fields.'); return; }
+    setFinanceGateBusy(true);
+    const { error: setError } = await supabase.rpc('set_apx_finance_password', { p_password: financeNewPassword });
+    setFinanceGateBusy(false);
+    if (setError) { Alert.alert('Password not saved', setError.message); return; }
+    setFinanceNewPassword(''); setFinanceConfirmPassword(''); setFinanceUnlocked(true);
+    Alert.alert('Finance secured', 'Your separate Finance password has been saved.');
+  }
+
+  function openStaffEditor(item = null) {
+    setStaffEditingId(item?.id || null);
+    setStaffForm(item ? { employee_code: item.employee_code || '', full_name: item.full_name || '', mobile: item.mobile || '', email: item.email || '', designation: item.designation || '', department: item.department || '', joining_date: item.joining_date || '', monthly_salary: item.monthly_salary == null ? '' : String(item.monthly_salary), employment_status: item.employment_status || 'Active', notes: item.notes || '' } : { employee_code: '', full_name: '', mobile: '', email: '', designation: '', department: '', joining_date: '', monthly_salary: '', employment_status: 'Active', notes: '' });
+    setStaffModalOpen(true);
+  }
+
+  async function saveStaffEmployee() {
+    if (!staffForm.full_name.trim()) { Alert.alert('Name required', 'Enter the staff member name.'); return; }
+    const payload = { employee_code: staffForm.employee_code.trim() || null, full_name: staffForm.full_name.trim(), mobile: staffForm.mobile.trim() || null, email: staffForm.email.trim().toLowerCase() || null, designation: staffForm.designation.trim() || null, department: staffForm.department.trim() || null, joining_date: staffForm.joining_date || null, monthly_salary: Number(staffForm.monthly_salary || 0), employment_status: staffForm.employment_status, notes: staffForm.notes.trim() || null, updated_at: new Date().toISOString() };
+    setStaffSaving(true);
+    const result = staffEditingId ? await supabase.from('apx_staff_employees').update(payload).eq('id', staffEditingId) : await supabase.from('apx_staff_employees').insert({ ...payload, created_by: session?.user?.id });
+    setStaffSaving(false);
+    if (result.error) { Alert.alert('Staff not saved', result.error.message); return; }
+    setStaffModalOpen(false); await loadTable('apx_staff_employees'); await loadOverview();
+    Alert.alert('Saved', staffEditingId ? 'Staff details updated.' : 'Staff member added.');
+  }
+
+  function deleteStaffEmployee(item) {
+    Alert.alert('Delete staff member?', 'Delete ' + (item.full_name || 'this staff member') + '?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: async () => {
+        const { error: deleteError } = await supabase.from('apx_staff_employees').delete().eq('id', item.id);
+        if (deleteError) { Alert.alert('Delete failed', deleteError.message); return; }
+        await loadTable('apx_staff_employees'); await loadOverview();
+      }}
+    ]);
+  }
 
   async function signIn() {
     if (!supabase) return;
@@ -507,6 +566,28 @@ export default function App() {
             <Text style={styles.bottomNote}>Pull down to refresh your dashboard.</Text>
           </>
         ) : tab === 'finance' ? (
+          !financeUnlocked ? (
+            <View style={styles.financeWrap}>
+              <View style={styles.financeListCard}>
+                <Text style={styles.financeListTitle}>🔒 Finance password</Text>
+                <Text style={styles.financeHint}>Finance has a separate password from your Admin login.</Text>
+                {financeGateMode === 'unlock' ? (
+                  <>
+                    <TextInput style={styles.inputLight} value={financeGatePassword} onChangeText={setFinanceGatePassword} placeholder="Enter Finance password" secureTextEntry autoCapitalize="none" />
+                    <Pressable style={[styles.primaryButton, financeGateBusy && styles.disabled]} onPress={unlockFinance} disabled={financeGateBusy}><Text style={styles.primaryText}>{financeGateBusy ? 'Checking…' : 'Unlock Finance'}</Text></Pressable>
+                    <Pressable style={styles.financeActionSecondary} onPress={() => setFinanceGateMode('setup')}><Text style={styles.financeActionSecondaryText}>Set / reset Finance password</Text></Pressable>
+                  </>
+                ) : (
+                  <>
+                    <TextInput style={styles.inputLight} value={financeNewPassword} onChangeText={setFinanceNewPassword} placeholder="New password (10+ characters)" secureTextEntry autoCapitalize="none" />
+                    <TextInput style={styles.inputLight} value={financeConfirmPassword} onChangeText={setFinanceConfirmPassword} placeholder="Confirm new password" secureTextEntry autoCapitalize="none" />
+                    <Pressable style={[styles.primaryButton, financeGateBusy && styles.disabled]} onPress={setNewFinancePassword} disabled={financeGateBusy}><Text style={styles.primaryText}>{financeGateBusy ? 'Saving…' : 'Save Finance password'}</Text></Pressable>
+                    <Pressable style={styles.financeActionSecondary} onPress={() => setFinanceGateMode('unlock')}><Text style={styles.financeActionSecondaryText}>Back to unlock</Text></Pressable>
+                  </>
+                )}
+              </View>
+            </View>
+          ) : (
           <View style={styles.financeWrap}>
             <View style={styles.financeHero}><Text style={styles.financeEyebrow}>APX FINANCIAL SNAPSHOT</Text><Text style={styles.financeHeroValue}>₹{finance.received.toLocaleString('en-IN')}</Text><Text style={styles.financeHeroLabel}>Recorded payments received</Text></View>
             <View style={styles.financeGrid}>
@@ -522,6 +603,22 @@ export default function App() {
             <View style={styles.financeListCard}><Text style={styles.financeListTitle}>Recent training payments</Text>{recentPayments.length ? recentPayments.map(p => <View key={p.id} style={styles.financeListRow}><View style={{flex:1}}><Text style={styles.financeListMain}>₹{Number(p.amount || 0).toLocaleString('en-IN')}</Text><Text style={styles.financeListSub}>{p.payment_date} · {p.payment_method || 'UPI'} · Instalment {p.installment_no || '—'}</Text></View></View>) : <Text style={styles.financeListEmpty}>No payment entries recorded yet.</Text>}</View>
             <View style={styles.financeListCard}><Text style={styles.financeListTitle}>Recent expenses</Text>{recentExpenses.length ? recentExpenses.map(e => <View key={e.id} style={styles.financeListRow}><View style={{flex:1}}><Text style={styles.financeListMain}>{e.category} · ₹{Number(e.amount || 0).toLocaleString('en-IN')}</Text><Text style={styles.financeListSub}>{e.expense_date} · {e.description || 'No description'}</Text></View></View>) : <Text style={styles.financeListEmpty}>No expense entries recorded yet.</Text>}</View>
             <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Financial data integrity</Text><Text style={styles.financeNoticeText}>Only saved payment and expense records are counted as received or spent. Course fees and salary commitments are shown separately. No estimated income is added to cash totals.</Text></View>
+          </View>
+          )
+        ) : tab === 'apx_staff_employees' ? (
+          <View style={styles.financeWrap}>
+            <View style={styles.financeActions}>
+              <Pressable style={styles.financeActionPrimary} onPress={() => openStaffEditor()}><Text style={styles.financeActionPrimaryText}>+ Add Staff</Text></Pressable>
+            </View>
+            {rows.length ? rows.map(item => (
+              <View key={item.id} style={styles.record}>
+                {TABLES.apx_staff_employees.fields.filter(field => item[field] !== undefined && item[field] !== null && item[field] !== '').map(field => <View key={field} style={styles.fieldRow}><Text style={styles.fieldName}>{field.replaceAll('_', ' ')}</Text><Text style={styles.fieldValue}>{pretty(item[field])}</Text></View>)}
+                <View style={styles.financeActions}>
+                  <Pressable style={styles.financeActionSecondary} onPress={() => openStaffEditor(item)}><Text style={styles.financeActionSecondaryText}>Edit</Text></Pressable>
+                  <Pressable style={styles.financeActionSecondary} onPress={() => deleteStaffEmployee(item)}><Text style={styles.financeActionSecondaryText}>Delete</Text></Pressable>
+                </View>
+              </View>
+            )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading staff…' : 'No staff records yet'}</Text></View>}
           </View>
         ) : (
           <>
@@ -567,6 +664,22 @@ export default function App() {
             <Pressable style={styles.signOutButton} onPress={() => { setProfileOpen(false); signOut(); }}><Text style={styles.signOutText}>Sign out of APX Admin</Text></Pressable>
           </View>
         </View>
+      </Modal>
+
+      <Modal visible={staffModalOpen} transparent animationType="slide" onRequestClose={() => setStaffModalOpen(false)}>
+        <View style={styles.modalBackdrop}><View style={styles.profilePanel}>
+          <View style={styles.modalTopRow}><Text style={styles.profileTitle}>{staffEditingId ? 'Edit Staff' : 'Add Staff'}</Text><Pressable onPress={() => setStaffModalOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
+          <ScrollView keyboardShouldPersistTaps="handled">
+            {[
+              ['full_name','Staff name'],['employee_code','Employee ID'],['mobile','Mobile'],['email','Email'],
+              ['designation','Designation'],['department','Department'],['joining_date','Joining date'],
+              ['monthly_salary','Monthly salary'],['notes','Notes']
+            ].map(([key,label]) => <View key={key}><Text style={styles.inputLabel}>{label.toUpperCase()}</Text><TextInput style={styles.inputLight} value={staffForm[key]} onChangeText={value => setStaffForm(current => ({...current,[key]:value}))} placeholder={label} keyboardType={key==='monthly_salary'?'decimal-pad':'default'} autoCapitalize={key==='email'?'none':'sentences'} /></View>)}
+            <Text style={styles.inputLabel}>EMPLOYMENT STATUS</Text>
+            <View style={styles.filterRow}>{['Active','Inactive'].map(value => <Pressable key={value} style={[styles.filterChip,staffForm.employment_status===value&&styles.filterChipActive]} onPress={() => setStaffForm(current => ({...current,employment_status:value}))}><Text style={[styles.filterChipText,staffForm.employment_status===value&&styles.filterChipTextActive]}>{value}</Text></Pressable>)}</View>
+            <Pressable style={[styles.primaryButton,staffSaving&&styles.disabled]} onPress={saveStaffEmployee} disabled={staffSaving}><Text style={styles.primaryText}>{staffSaving?'Saving…':'Save Staff'}</Text></Pressable>
+          </ScrollView>
+        </View></View>
       </Modal>
 
       <Modal visible={!!financeModal} transparent animationType="slide" onRequestClose={() => setFinanceModal('')}>
