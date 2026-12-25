@@ -10,12 +10,13 @@ on:
 
 jobs:
   build-android:
-    name: Build APX Admin APK
+    name: Build APX Admin APK (EAS signing)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: admin-mobile
     env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       EXPO_PUBLIC_SUPABASE_URL: https://usnirjtkflbviccjujqq.supabase.co
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_73uASBfhnjTCyM1uN-cB9g_MxVQ2Y-u
     steps:
@@ -27,6 +28,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Install dependencies
         run: npm install
 
@@ -36,23 +43,13 @@ jobs:
           sudo apt-get install -y librsvg2-bin
           rsvg-convert -w 1024 -h 1024 -o assets/icon.png assets/icon.svg
 
-      - name: Generate Android native project
-        run: npx expo prebuild --platform android --clean --no-install
+      - name: Build APK locally with the existing EAS signing credentials
+        run: npx --yes eas-cli build --local --platform android --profile preview --non-interactive --output ./apx-works-admin-v2.0.apk
 
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Build installable debug APK
-        working-directory: admin-mobile/android
-        run: ./gradlew assembleDebug
-
-      - name: Upload APK
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: APX-WORKS-Admin-V2.0-APK
-          path: admin-mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          name: APX-WORKS-Admin-V2.0-SIGNED-APK
+          path: admin-mobile/apx-works-admin-v2.0.apk
           if-no-files-found: error
           retention-days: 14
