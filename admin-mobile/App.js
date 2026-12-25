@@ -297,7 +297,7 @@ export default function App() {
       clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
         loadOverview();
-        if (tab === 'finance') loadFinance();
+        if (tab === 'finance' && financeUnlocked) loadFinance();
         else if (tab !== 'overview') loadTable(tab);
       }, 250);
     };
@@ -310,7 +310,7 @@ export default function App() {
       clearTimeout(refreshTimer);
       supabase.removeChannel(channel);
     };
-  }, [roleOk, tab, loadOverview, loadFinance, loadTable]);
+  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable]);
 
   // Android system Back should return from a detail tab to Home instead of closing APX Admin.
   useEffect(() => {
