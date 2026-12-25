@@ -2,13 +2,14 @@
   "expo": {
     "name": "APX WORK'S Admin",
     "slug": "apx-works-admin",
-    "version": "2.2.2",
+    "version": "2.2.3",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "android": {
+      "softwareKeyboardLayoutMode": "resize",
       "package": "com.apxworks.admin",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#FFFFFF"
