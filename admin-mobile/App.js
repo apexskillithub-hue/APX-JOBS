@@ -33,7 +33,6 @@ const TABLES = {
 
 function pretty(value) {
   if (value == null || value === '') return '—';
-  if (typeof value === 'string' && value.length > 70) return value.slice(0, 67) + '…';
   return String(value);
 }
 
@@ -170,7 +169,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar barStyle="light-content" backgroundColor="#101827" />
+      <StatusBar barStyle="light-content" backgroundColor="#101827" translucent={false} />
       <View style={styles.header}>
         <View><Text style={styles.headerBrand}>APX WORK'S</Text><Text style={styles.headerSub}>ADMIN CONTROL CENTER</Text></View>
         <Pressable onPress={signOut} style={styles.logout}><Text style={styles.logoutText}>Logout</Text></Pressable>
@@ -222,14 +221,14 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.6 },
   help: { color: '#64748b', textAlign: 'center', lineHeight: 21, marginTop: 16 },
   error: { color: '#b91c1c', marginVertical: 8, lineHeight: 20 },
-  header: { backgroundColor: '#101827', paddingHorizontal: 18, paddingVertical: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { backgroundColor: '#101827', paddingHorizontal: 18, paddingTop: 30, paddingBottom: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerBrand: { color: '#fff', fontSize: 18, fontWeight: '900', letterSpacing: 1 },
   headerSub: { color: '#93c5fd', fontSize: 9, fontWeight: '800', letterSpacing: 2, marginTop: 3 },
   logout: { borderWidth: 1, borderColor: '#64748b', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12 },
   logoutText: { color: '#fff', fontWeight: '700' },
-  nav: { maxHeight: 58, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e2e8f0' },
+  nav: { height: 58, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e2e8f0' },
   navContent: { paddingHorizontal: 12, alignItems: 'center' },
-  navItem: { paddingHorizontal: 14, paddingVertical: 18, borderBottomWidth: 3, borderBottomColor: 'transparent' },
+  navItem: { paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 3, borderBottomColor: 'transparent' },
   navActive: { borderBottomColor: '#2563eb' },
   navText: { color: '#64748b', fontWeight: '700' },
   navTextActive: { color: '#1d4ed8' },
@@ -243,8 +242,8 @@ const styles = StyleSheet.create({
   footnote: { color: '#64748b', fontSize: 12, padding: 6, width: '100%' },
   list: { padding: 14, paddingBottom: 32 },
   record: { backgroundColor: '#fff', borderRadius: 14, padding: 15, marginBottom: 10, borderWidth: 1, borderColor: '#e2e8f0' },
-  fieldRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 5 },
-  fieldName: { color: '#64748b', fontSize: 12, textTransform: 'capitalize', flex: 1 },
-  fieldValue: { color: '#111827', fontSize: 12, fontWeight: '700', flex: 1, textAlign: 'right' },
+  fieldRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, paddingVertical: 7 },
+  fieldName: { color: '#64748b', fontSize: 12, textTransform: 'capitalize', flex: 0.8 },
+  fieldValue: { color: '#111827', fontSize: 12, fontWeight: '700', flex: 1.2, flexShrink: 1, textAlign: 'right', lineHeight: 18 },
   inlineError: { paddingHorizontal: 18 }
 });
