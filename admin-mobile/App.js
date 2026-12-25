@@ -714,8 +714,8 @@ export default function App() {
       <Modal visible={staffModalOpen} transparent animationType="slide" onRequestClose={() => setStaffModalOpen(false)}>
         <View style={styles.modalBackdrop}><View style={[styles.profilePanel, { width: '100%', maxHeight: '92%' }]}>
           <View style={styles.modalTopRow}><Text style={styles.profileTitle}>{staffEditingId ? 'Edit Staff' : 'Add Staff'}</Text><Pressable onPress={() => setStaffModalOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 24 : 0} style={{ maxHeight: '88%' }}>
-          <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled contentContainerStyle={{ paddingBottom: 18 }} keyboardDismissMode="on-drag">
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 24 : 0} style={{ flex: 1, maxHeight: '88%' }}>
+          <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 18 }} keyboardDismissMode="on-drag">
             {[
               ['full_name','Staff name'],['employee_code','Employee ID'],['mobile','Mobile'],['email','Email'],
               ['designation','Designation'],['department','Department']
@@ -741,7 +741,7 @@ export default function App() {
         <View style={styles.modalBackdrop}><View style={[styles.profilePanel, { width: '100%', maxHeight: '92%' }]}>
           <View style={styles.modalTopRow}><Text style={styles.profileTitle}>{financeModal === 'payment' ? 'Record training payment' : 'Add business expense'}</Text><Pressable onPress={() => setFinanceModal('')} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 24 : 0} style={{ maxHeight: '88%' }}>
-          <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled contentContainerStyle={{ paddingBottom: 20 }} keyboardDismissMode="on-drag">
+          <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }} keyboardDismissMode="on-drag">
           {financeModal === 'payment' ? <>
             <Text style={styles.inputLabel}>SELECT STUDENT</Text>
             <ScrollView nestedScrollEnabled style={{maxHeight:130, marginBottom:12}}>{financeStudents.map(st => <Pressable key={st.id} onPress={() => setSelectedStudent(st)} style={[styles.studentChoice, selectedStudent?.id === st.id && styles.studentChoiceActive]}><Text style={styles.studentChoiceName}>{st.full_name}</Text><Text style={styles.studentChoiceSub}>{st.course_name} · Fee ₹{Number(st.course_fee || 0).toLocaleString('en-IN')}</Text></Pressable>)}</ScrollView>
