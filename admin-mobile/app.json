@@ -19,6 +19,14 @@
       "eas": {
         "projectId": "c4539e89-d8f8-4d64-b7bb-94df403ccb63"
       }
-    }
+    },
+    "plugins": [
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow APX WORK'S Admin to use Face ID to protect your workspace."
+        }
+      ]
+    ]
   }
 }
