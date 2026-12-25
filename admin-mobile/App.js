@@ -19,7 +19,7 @@ const supabase = supabaseUrl && supabaseKey
 
 const NAV = [
   { key: 'overview', label: 'Home', icon: '⌂' },
-  { key: 'course_enquiries', label: 'Enquiry', icon: '✉' },
+  { key: 'staff', label: 'Staff', icon: '♙' },
   { key: 'finance', label: 'Finance', icon: '₹' }
 ];
 
@@ -120,6 +120,7 @@ export default function App() {
   useEffect(() => { setListFilter('All'); }, [tab]);
   const [stats, setStats] = useState({});
   const [rows, setRows] = useState([]);
+  const [enquiryRows, setEnquiryRows] = useState([]);
   const [staffRows, setStaffRows] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState('');
@@ -246,6 +247,13 @@ export default function App() {
     else setStaffRows(data || []);
   }, [roleOk]);
 
+  const loadEnquiries = useCallback(async () => {
+    if (!supabase || !roleOk) return;
+    const { data, error: enquiryError } = await supabase.from('course_enquiries').select('*').order('created_at', { ascending: false }).limit(12);
+    if (enquiryError) setError(enquiryError.message);
+    else setEnquiryRows(data || []);
+  }, [roleOk]);
+
   const loadFinance = useCallback(async () => {
     if (!supabase || !roleOk) return;
     setLoadingData(true); setError('');
@@ -308,10 +316,11 @@ export default function App() {
 
   useEffect(() => {
     if (!roleOk) return;
-    if (tab === 'overview') { loadOverview(); loadStaff(); }
+    if (tab === 'overview') { loadOverview(); loadStaff(); loadEnquiries(); }
+    else if (tab === 'staff') loadStaff();
     else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
     else loadTable(tab);
-  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff]);
+  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff, loadEnquiries]);
 
   // Keep the mobile workspace in sync with changes made in the web Admin Dashboard.
   useEffect(() => {
@@ -332,6 +341,7 @@ export default function App() {
       refreshTimer = setTimeout(() => {
         loadOverview();
         loadStaff();
+        loadEnquiries();
         if (tab === 'finance' && financeUnlocked) loadFinance();
         else if (tab !== 'overview') loadTable(tab);
       }, 250);
@@ -345,7 +355,7 @@ export default function App() {
       clearTimeout(refreshTimer);
       supabase.removeChannel(channel);
     };
-  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff]);
+  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff, loadEnquiries]);
 
   // Android system Back should return from a detail tab to Home instead of closing APX Admin.
   useEffect(() => {
@@ -536,8 +546,8 @@ export default function App() {
     </SafeAreaView>
   );
 
-  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff()]) : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
-  const title = tab === 'overview' ? 'Overview' : tab === 'finance' ? 'Finance' : tab === 'course_enquiries' ? 'Enquiry' : TABLES[tab]?.title;
+  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries()]) : tab === 'staff' ? loadStaff() : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
+  const title = tab === 'overview' ? 'Overview' : tab === 'staff' ? 'Staff' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
   const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
   const filteredRows = rows.filter(item => {
     if (listFilter === 'All' || !listFilterOptions.length) return true;
@@ -604,10 +614,34 @@ export default function App() {
                 ) : <View key={item.key} style={styles.statCardSlot}>{Card}</View>;
               })}
             </View>
+            <View style={styles.sectionHeadingRow}>
+              <Text style={styles.sectionTitle}>Recent Enquiries</Text>
+              <Text style={styles.sectionHint}>{enquiryRows.length} latest</Text>
+            </View>
+            {enquiryRows.length ? enquiryRows.map(item => {
+              const category = classifyCourseRecord(item);
+              const date = item.created_at ? new Date(item.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Date unavailable';
+              return (
+                <View key={item.id || item.created_at + item.mobile} style={styles.record}>
+                  <View style={styles.sectionHeadingRow}>
+                    <Text style={styles.financeListTitle}>{pretty(item.full_name)}</Text>
+                    <View style={[styles.filterChip, { paddingVertical: 5, paddingHorizontal: 10 }]}><Text style={styles.filterChipText}>{category}</Text></View>
+                  </View>
+                  <Text style={styles.financeListSub}>Enquiry date: {date}</Text>
+                  {!!item.mobile && <Text style={styles.fieldValue}>Mobile: {item.mobile}</Text>}
+                  {!!item.program_name && <Text style={styles.fieldValue}>Course: {item.program_name}</Text>}
+                  {!!item.status && <Text style={styles.financeListSub}>Status: {item.status}</Text>}
+                </View>
+              );
+            }) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading enquiries…' : 'No enquiries yet'}</Text><Text style={styles.emptyText}>New course enquiries will appear here with their submission date.</Text></View>}
             <View style={styles.infoCard}>
               <View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View>
               <View style={styles.infoCopy}><Text style={styles.infoTitle}>Connected to APX-JOBS</Text><Text style={styles.infoText}>Dashboard counts are read live from your existing APX database.</Text></View>
             </View>
+            <Text style={styles.bottomNote}>Pull down to refresh your dashboard.</Text>
+          </>
+        ) : tab === 'staff' ? (
+          <>
             <View style={styles.sectionHeadingRow}>
               <Text style={styles.sectionTitle}>Staff management</Text>
               <Pressable onPress={() => openStaffEditor()}><Text style={styles.statOpenHint}>+ Add Staff</Text></Pressable>
@@ -621,7 +655,6 @@ export default function App() {
                 </View>
               </View>
             )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading staff…' : 'No staff records yet'}</Text></View>}
-            <Text style={styles.bottomNote}>Pull down to refresh your dashboard.</Text>
           </>
         ) : tab === 'finance' ? (
           !financeUnlocked ? (
