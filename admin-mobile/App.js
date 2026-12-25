@@ -1,8 +1,8 @@
 import 'react-native-url-polyfill/auto';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform,
-  Pressable, RefreshControl, SafeAreaView, ScrollView, StatusBar,
+  ActivityIndicator, Alert, Animated, FlatList, KeyboardAvoidingView, Modal,
+  Platform, Pressable, RefreshControl, SafeAreaView, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, View
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -17,11 +17,11 @@ const supabase = supabaseUrl && supabaseKey
   : null;
 
 const NAV = [
-  { key: 'overview', label: 'Overview' },
-  { key: 'jobs', label: 'Jobs' },
-  { key: 'applications', label: 'Applications' },
-  { key: 'course_enquiries', label: 'Enquiries' },
-  { key: 'training_students', label: 'Training' }
+  { key: 'overview', label: 'Home', icon: '⌂' },
+  { key: 'jobs', label: 'Jobs', icon: '▤' },
+  { key: 'applications', label: 'Applications', icon: '▣' },
+  { key: 'course_enquiries', label: 'Enquiries', icon: '✉' },
+  { key: 'training_students', label: 'Training', icon: '▧' }
 ];
 
 const TABLES = {
@@ -31,9 +31,24 @@ const TABLES = {
   training_students: { title: 'Training students', table: 'training_students', fields: ['full_name', 'mobile', 'course_name', 'batch_name', 'status'] }
 };
 
+const STAT_ITEMS = [
+  { key: 'candidate_profiles', label: 'Candidates', icon: '♙', tone: '#EAF2FF' },
+  { key: 'company_profiles', label: 'Companies', icon: '▦', tone: '#EAF8F1' },
+  { key: 'jobs', label: 'Active jobs', icon: '▤', tone: '#FFF4E5' },
+  { key: 'job_applications', label: 'Applications', icon: '▣', tone: '#F3EDFF' },
+  { key: 'course_enquiries', label: 'Course enquiries', icon: '✉', tone: '#E8F7FA' },
+  { key: 'training_students', label: 'Training students', icon: '▧', tone: '#FCEEF3' }
+];
+
 function pretty(value) {
   if (value == null || value === '') return '—';
   return String(value);
+}
+
+function initials(name, email) {
+  const source = (name || email || 'APX').trim();
+  const bits = source.split(/[\s@._-]+/).filter(Boolean);
+  return ((bits[0]?.[0] || 'A') + (bits[1]?.[0] || bits[0]?.[1] || 'P')).toUpperCase();
 }
 
 export default function App() {
@@ -48,9 +63,19 @@ export default function App() {
   const [rows, setRows] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState('');
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [displayName, setDisplayName] = useState('');
+  const [nameDraft, setNameDraft] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [welcomeVisible, setWelcomeVisible] = useState(false);
+  const welcomeOpacity = useRef(new Animated.Value(0)).current;
+  const welcomeOffset = useRef(new Animated.Value(14)).current;
+
+  const userEmail = session?.user?.email || '';
+  const userName = displayName || session?.user?.user_metadata?.full_name || session?.user?.user_metadata?.name || 'Administrator';
 
   const verifyAdmin = useCallback(async (currentSession) => {
-    if (!currentSession?.user?.id) { setRoleOk(false); return false; }
+    if (!currentSession?.user?.id || !supabase) { setRoleOk(false); return false; }
     const { data, error: roleError } = await supabase
       .from('app_admins').select('user_id').eq('user_id', currentSession.user.id).maybeSingle();
     if (roleError || !data) {
@@ -71,15 +96,31 @@ export default function App() {
       if (!alive) return;
       const current = data.session;
       setSession(current);
-      if (current) await verifyAdmin(current);
+      if (current) {
+        setDisplayName(current.user?.user_metadata?.full_name || current.user?.user_metadata?.name || '');
+        await verifyAdmin(current);
+      }
       if (alive) setChecking(false);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
-      if (!nextSession) setRoleOk(false);
+      if (!nextSession) { setRoleOk(false); setDisplayName(''); }
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, [verifyAdmin]);
+
+  useEffect(() => {
+    if (!roleOk || !session) return;
+    setWelcomeVisible(true);
+    welcomeOpacity.setValue(0);
+    welcomeOffset.setValue(14);
+    Animated.parallel([
+      Animated.timing(welcomeOpacity, { toValue: 1, duration: 420, useNativeDriver: true }),
+      Animated.spring(welcomeOffset, { toValue: 0, speed: 15, bounciness: 5, useNativeDriver: true })
+    ]).start();
+    const timer = setTimeout(() => setWelcomeVisible(false), 1800);
+    return () => clearTimeout(timer);
+  }, [roleOk, session?.user?.id, welcomeOpacity, welcomeOffset]);
 
   const loadOverview = useCallback(async () => {
     if (!supabase || !roleOk) return;
@@ -122,128 +163,260 @@ export default function App() {
     if (authError) setError(authError.message);
     else {
       setSession(data.session);
+      setDisplayName(data.session?.user?.user_metadata?.full_name || data.session?.user?.user_metadata?.name || '');
       await verifyAdmin(data.session);
       setPassword('');
     }
     setBusy(false);
   }
 
+  async function saveProfile() {
+    const nextName = nameDraft.trim();
+    if (!nextName) { Alert.alert('Name required', 'Enter the admin display name.'); return; }
+    setSavingProfile(true);
+    const { data, error: updateError } = await supabase.auth.updateUser({ data: { full_name: nextName } });
+    if (updateError) Alert.alert('Profile not updated', updateError.message);
+    else {
+      setDisplayName(data.user?.user_metadata?.full_name || nextName);
+      setProfileOpen(false);
+      Alert.alert('Profile updated', 'Your admin display name has been saved.');
+    }
+    setSavingProfile(false);
+  }
+
   async function signOut() {
     await supabase.auth.signOut();
     setSession(null); setRoleOk(false); setTab('overview'); setRows([]);
+    setProfileOpen(false);
   }
 
   if (!supabase) return (
     <SafeAreaView style={styles.center}>
+      <View style={styles.logoMark}><Text style={styles.logoText}>APX</Text></View>
       <Text style={styles.brand}>APX WORK'S</Text>
-      <Text style={styles.subtitle}>Admin app configuration needed</Text>
-      <Text style={styles.help}>Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY to admin-mobile/.env before starting the app.</Text>
+      <Text style={styles.subtitle}>ADMIN CONTROL CENTER</Text>
+      <Text style={styles.help}>App configuration is required. Add the Supabase project URL and publishable key to the Expo environment.</Text>
     </SafeAreaView>
   );
 
-  if (checking) return <SafeAreaView style={styles.center}><ActivityIndicator size="large" color="#1d4ed8" /></SafeAreaView>;
+  if (checking) return <SafeAreaView style={styles.center}><ActivityIndicator size="large" color="#2563EB" /><Text style={styles.loadingText}>Securing your workspace…</Text></SafeAreaView>;
 
   if (!session || !roleOk) return (
-    <SafeAreaView style={styles.screen}>
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView style={styles.loginScreen}>
+      <StatusBar barStyle="light-content" backgroundColor="#0B1424" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.loginWrap}>
-        <View style={styles.logoMark}><Text style={styles.logoText}>APX</Text></View>
-        <Text style={styles.brand}>APX WORK'S</Text>
-        <Text style={styles.subtitle}>ADMIN MOBILE</Text>
-        <View style={styles.panel}>
-          <Text style={styles.heading}>Admin sign in</Text>
-          <TextInput style={styles.input} placeholder="Admin email" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
-          <TextInput style={styles.input} placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} onSubmitEditing={signIn} />
+        <View style={styles.loginTop}>
+          <View style={styles.logoMark}><Text style={styles.logoText}>APX</Text></View>
+          <Text style={styles.brandLight}>APX WORK'S</Text>
+          <Text style={styles.subtitleLight}>ADMIN CONTROL CENTER</Text>
+          <Text style={styles.loginTagline}>One workspace. Complete control.</Text>
+        </View>
+        <View style={styles.loginPanel}>
+          <Text style={styles.eyebrow}>SECURE ACCESS</Text>
+          <Text style={styles.heading}>Welcome back</Text>
+          <Text style={styles.panelSub}>Sign in with your authorized administrator account.</Text>
+          <Text style={styles.inputLabel}>EMAIL ADDRESS</Text>
+          <TextInput style={styles.input} placeholder="admin@apxworks.com" placeholderTextColor="#94A3B8" autoCapitalize="none" keyboardType="email-address" autoCorrect={false} value={email} onChangeText={setEmail} />
+          <Text style={styles.inputLabel}>PASSWORD</Text>
+          <TextInput style={styles.input} placeholder="Enter your password" placeholderTextColor="#94A3B8" secureTextEntry value={password} onChangeText={setPassword} onSubmitEditing={signIn} />
           {!!error && <Text style={styles.error}>{error}</Text>}
           <Pressable style={[styles.primaryButton, busy && styles.disabled]} onPress={signIn} disabled={busy}>
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Sign in securely</Text>}
+            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Sign in securely  →</Text>}
           </Pressable>
-          <Text style={styles.help}>Only accounts listed in APX app_admins can access this app.</Text>
+          <Text style={styles.help}>Access is restricted to accounts approved in APX app_admins.</Text>
         </View>
+        <Text style={styles.loginFooter}>APX WORK'S  •  PRIVATE ADMIN PORTAL</Text>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 
   const refresh = () => tab === 'overview' ? loadOverview() : loadTable(tab);
-  const title = tab === 'overview' ? 'Dashboard' : TABLES[tab]?.title;
+  const title = tab === 'overview' ? 'Overview' : TABLES[tab]?.title;
+  const firstName = userName.split(' ')[0];
 
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar barStyle="light-content" backgroundColor="#101827" translucent={false} />
+      <StatusBar barStyle="light-content" backgroundColor="#0B1424" translucent={false} />
       <View style={styles.header}>
-        <View><Text style={styles.headerBrand}>APX WORK'S</Text><Text style={styles.headerSub}>ADMIN CONTROL CENTER</Text></View>
-        <Pressable onPress={signOut} style={styles.logout}><Text style={styles.logoutText}>Logout</Text></Pressable>
+        <View style={styles.headerBrandRow}>
+          <View style={styles.headerLogo}><Text style={styles.headerLogoText}>A</Text></View>
+          <View><Text style={styles.headerBrand}>APX WORK'S</Text><Text style={styles.headerSub}>ADMIN WORKSPACE</Text></View>
+        </View>
+        <Pressable onPress={() => { setNameDraft(userName === 'Administrator' ? '' : userName); setProfileOpen(true); }} style={styles.avatarButton}>
+          <Text style={styles.avatarText}>{initials(userName, userEmail)}</Text>
+        </Pressable>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.nav} contentContainerStyle={styles.navContent}>
-        {NAV.map(item => <Pressable key={item.key} onPress={() => setTab(item.key)} style={[styles.navItem, tab === item.key && styles.navActive]}><Text style={[styles.navText, tab === item.key && styles.navTextActive]}>{item.label}</Text></Pressable>)}
+
+      <ScrollView style={styles.mainScroll} contentContainerStyle={styles.mainContent} refreshControl={<RefreshControl refreshing={loadingData} onRefresh={refresh} tintColor="#2563EB" />}>
+        <View style={styles.pageTop}>
+          <View style={styles.pageTopText}>
+            <Text style={styles.overline}>APX WORK'S  /  ADMIN</Text>
+            <Text style={styles.pageTitle}>{title}</Text>
+            <Text style={styles.pageSubtitle}>{tab === 'overview' ? 'Your business at a glance.' : 'Manage and review your records.'}</Text>
+          </View>
+          <View style={styles.livePill}><View style={styles.liveDot} /><Text style={styles.liveText}>LIVE DATA</Text></View>
+        </View>
+
+        {welcomeVisible && tab === 'overview' && (
+          <Animated.View style={[styles.welcomeCard, { opacity: welcomeOpacity, transform: [{ translateY: welcomeOffset }] }]}>
+            <View style={styles.welcomeIcon}><Text style={styles.welcomeIconText}>✦</Text></View>
+            <View style={styles.welcomeCopy}><Text style={styles.welcomeTitle}>Welcome back, {firstName}</Text><Text style={styles.welcomeSub}>Your APX workspace is ready.</Text></View>
+          </Animated.View>
+        )}
+
+        {tab === 'overview' ? (
+          <>
+            <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Business overview</Text><Text style={styles.sectionHint}>Live counts</Text></View>
+            <View style={styles.statGrid}>
+              {STAT_ITEMS.map(item => (
+                <View key={item.key} style={styles.statCard}>
+                  <View style={[styles.statIcon, { backgroundColor: item.tone }]}><Text style={styles.statIconText}>{item.icon}</Text></View>
+                  <Text style={styles.statValue}>{stats[item.key] ?? (loadingData ? '…' : '—')}</Text>
+                  <Text style={styles.statLabel}>{item.label}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={styles.infoCard}>
+              <View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View>
+              <View style={styles.infoCopy}><Text style={styles.infoTitle}>Connected to APX-JOBS</Text><Text style={styles.infoText}>Dashboard counts are read live from your existing APX database.</Text></View>
+            </View>
+            <Text style={styles.bottomNote}>Pull down to refresh your dashboard.</Text>
+          </>
+        ) : (
+          <FlatList
+            scrollEnabled={false}
+            data={rows}
+            keyExtractor={(item, index) => String(item.id || item.user_id || index)}
+            contentContainerStyle={styles.list}
+            ListEmptyComponent={<View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading records…' : 'No records to show'}</Text><Text style={styles.emptyText}>{loadingData ? 'Please wait while APX loads the latest data.' : 'Records will appear here when available.'}</Text></View>}
+            renderItem={({ item }) => <View style={styles.record}>
+              {TABLES[tab].fields.map(field => <View key={field} style={styles.fieldRow}><Text style={styles.fieldName}>{field.replaceAll('_', ' ')}</Text><Text style={styles.fieldValue}>{pretty(item[field])}</Text></View>)}
+            </View>}
+          />
+        )}
+        {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
-      <View style={styles.contentHeader}><Text style={styles.pageTitle}>{title}</Text><Text style={styles.signedIn}>{session.user.email}</Text></View>
-      {tab === 'overview' ? (
-        <ScrollView contentContainerStyle={styles.grid} refreshControl={<RefreshControl refreshing={loadingData} onRefresh={refresh} />}>
-          {[
-            ['Candidates', stats.candidate_profiles], ['Companies', stats.company_profiles],
-            ['Jobs', stats.jobs], ['Applications', stats.job_applications],
-            ['Course enquiries', stats.course_enquiries], ['Training students', stats.training_students]
-          ].map(([label, value]) => <View key={label} style={styles.statCard}><Text style={styles.statLabel}>{label}</Text><Text style={styles.statValue}>{value ?? '…'}</Text></View>)}
-          <Text style={styles.footnote}>Live counts from the existing APX-JOBS Supabase database.</Text>
-          {!!error && <Text style={styles.error}>{error}</Text>}
-        </ScrollView>
-      ) : (
-        <FlatList
-          data={rows}
-          keyExtractor={(item, index) => String(item.id || item.user_id || index)}
-          contentContainerStyle={styles.list}
-          refreshControl={<RefreshControl refreshing={loadingData} onRefresh={refresh} />}
-          ListEmptyComponent={<Text style={styles.help}>{loadingData ? 'Loading records…' : 'No records available.'}</Text>}
-          renderItem={({ item }) => <View style={styles.record}>
-            {TABLES[tab].fields.map(field => <View key={field} style={styles.fieldRow}><Text style={styles.fieldName}>{field.replaceAll('_', ' ')}</Text><Text style={styles.fieldValue}>{pretty(item[field])}</Text></View>)}
-          </View>}
-        />
-      )}
-      {!!error && tab !== 'overview' && <Text style={[styles.error, styles.inlineError]}>{error}</Text>}
+
+      <View style={styles.bottomNav}>
+        {NAV.map(item => (
+          <Pressable key={item.key} onPress={() => setTab(item.key)} style={styles.navButton}>
+            <View style={[styles.navIconWrap, tab === item.key && styles.navIconActive]}><Text style={[styles.navIcon, tab === item.key && styles.navIconSelected]}>{item.icon}</Text></View>
+            <Text numberOfLines={1} style={[styles.navText, tab === item.key && styles.navTextActive]}>{item.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <Modal visible={profileOpen} transparent animationType="fade" onRequestClose={() => setProfileOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.profilePanel}>
+            <View style={styles.modalTopRow}><Text style={styles.profileTitle}>Admin profile</Text><Pressable onPress={() => setProfileOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
+            <View style={styles.profileAvatar}><Text style={styles.profileAvatarText}>{initials(userName, userEmail)}</Text></View>
+            <Text style={styles.profileEmail}>{userEmail}</Text>
+            <Text style={styles.inputLabel}>DISPLAY NAME</Text>
+            <TextInput style={styles.inputLight} value={nameDraft} onChangeText={setNameDraft} placeholder="Your name" placeholderTextColor="#94A3B8" />
+            <Pressable style={[styles.primaryButton, savingProfile && styles.disabled]} onPress={saveProfile} disabled={savingProfile}>
+              {savingProfile ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Save profile</Text>}
+            </Pressable>
+            <Pressable style={styles.signOutButton} onPress={() => { setProfileOpen(false); signOut(); }}><Text style={styles.signOutText}>Sign out of APX Admin</Text></Pressable>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f3f6fb' },
-  center: { flex: 1, backgroundColor: '#f3f6fb', alignItems: 'center', justifyContent: 'center', padding: 28 },
-  loginWrap: { flex: 1, justifyContent: 'center', padding: 24 },
-  logoMark: { width: 78, height: 78, borderRadius: 22, backgroundColor: '#101827', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 14, borderWidth: 2, borderColor: '#3b82f6' },
-  logoText: { color: '#fff', fontSize: 29, fontWeight: '900', letterSpacing: 2 },
-  brand: { color: '#101827', fontSize: 25, fontWeight: '900', textAlign: 'center', letterSpacing: 1 },
-  subtitle: { color: '#64748b', fontWeight: '800', textAlign: 'center', letterSpacing: 3, marginTop: 5, marginBottom: 28 },
-  panel: { backgroundColor: '#fff', borderRadius: 20, padding: 22, elevation: 3 },
-  heading: { fontSize: 20, fontWeight: '800', color: '#101827', marginBottom: 16 },
-  input: { backgroundColor: '#f8fafc', borderColor: '#dbe3ef', borderWidth: 1, borderRadius: 12, padding: 15, marginBottom: 12, color: '#111827' },
-  primaryButton: { backgroundColor: '#1d4ed8', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 4 },
-  primaryText: { color: '#fff', fontWeight: '800', fontSize: 16 },
+  screen: { flex: 1, backgroundColor: '#F5F7FB' },
+  center: { flex: 1, backgroundColor: '#F5F7FB', alignItems: 'center', justifyContent: 'center', padding: 28 },
+  loadingText: { color: '#64748B', marginTop: 14, fontSize: 13, fontWeight: '600' },
+  loginScreen: { flex: 1, backgroundColor: '#0B1424' },
+  loginWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: 22, paddingVertical: 22 },
+  loginTop: { alignItems: 'center', marginBottom: 28 },
+  logoMark: { width: 76, height: 76, borderRadius: 23, backgroundColor: '#14243D', alignItems: 'center', justifyContent: 'center', marginBottom: 17, borderWidth: 1, borderColor: '#426DAA' },
+  logoText: { color: '#FFFFFF', fontSize: 27, fontWeight: '900', letterSpacing: 2 },
+  brand: { color: '#0F172A', fontSize: 24, fontWeight: '900', textAlign: 'center', letterSpacing: 1 },
+  brandLight: { color: '#FFFFFF', fontSize: 24, fontWeight: '900', textAlign: 'center', letterSpacing: 1.2 },
+  subtitle: { color: '#64748B', fontWeight: '800', textAlign: 'center', letterSpacing: 2.5, marginTop: 7 },
+  subtitleLight: { color: '#9DB5D5', fontWeight: '800', textAlign: 'center', letterSpacing: 2.5, marginTop: 7, fontSize: 10 },
+  loginTagline: { color: '#CBD5E1', marginTop: 17, fontSize: 14 },
+  loginPanel: { backgroundColor: '#FFFFFF', borderRadius: 23, padding: 23, borderWidth: 1, borderColor: '#E6ECF4' },
+  eyebrow: { color: '#2563EB', fontSize: 10, fontWeight: '900', letterSpacing: 2, marginBottom: 9 },
+  heading: { fontSize: 25, fontWeight: '900', color: '#101827', marginBottom: 6 },
+  panelSub: { color: '#64748B', fontSize: 13, lineHeight: 19, marginBottom: 22 },
+  inputLabel: { color: '#64748B', fontSize: 10, fontWeight: '900', letterSpacing: 1.3, marginBottom: 8, marginTop: 5 },
+  input: { backgroundColor: '#F8FAFC', borderColor: '#DCE4EF', borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 14, marginBottom: 15, color: '#111827', fontSize: 14 },
+  inputLight: { backgroundColor: '#F8FAFC', borderColor: '#DCE4EF', borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 14, marginBottom: 16, color: '#111827', fontSize: 14 },
+  primaryButton: { backgroundColor: '#2459C5', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 5, minHeight: 52, justifyContent: 'center' },
+  primaryText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
   disabled: { opacity: 0.6 },
-  help: { color: '#64748b', textAlign: 'center', lineHeight: 21, marginTop: 16 },
-  error: { color: '#b91c1c', marginVertical: 8, lineHeight: 20 },
-  header: { backgroundColor: '#101827', paddingHorizontal: 18, paddingTop: 30, paddingBottom: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerBrand: { color: '#fff', fontSize: 18, fontWeight: '900', letterSpacing: 1 },
-  headerSub: { color: '#93c5fd', fontSize: 9, fontWeight: '800', letterSpacing: 2, marginTop: 3 },
-  logout: { borderWidth: 1, borderColor: '#64748b', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12 },
-  logoutText: { color: '#fff', fontWeight: '700' },
-  nav: { height: 58, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e2e8f0' },
-  navContent: { paddingHorizontal: 12, alignItems: 'center' },
-  navItem: { paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  navActive: { borderBottomColor: '#2563eb' },
-  navText: { color: '#64748b', fontWeight: '700' },
-  navTextActive: { color: '#1d4ed8' },
-  contentHeader: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 10 },
-  pageTitle: { color: '#101827', fontSize: 24, fontWeight: '900' },
-  signedIn: { color: '#64748b', fontSize: 12, marginTop: 4 },
-  grid: { padding: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  statCard: { width: '47.5%', minHeight: 112, backgroundColor: '#fff', borderRadius: 16, padding: 16, justifyContent: 'space-between', borderWidth: 1, borderColor: '#e2e8f0' },
-  statLabel: { color: '#64748b', fontWeight: '700', fontSize: 13 },
-  statValue: { color: '#101827', fontSize: 30, fontWeight: '900' },
-  footnote: { color: '#64748b', fontSize: 12, padding: 6, width: '100%' },
-  list: { padding: 14, paddingBottom: 32 },
-  record: { backgroundColor: '#fff', borderRadius: 14, padding: 15, marginBottom: 10, borderWidth: 1, borderColor: '#e2e8f0' },
-  fieldRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, paddingVertical: 7 },
-  fieldName: { color: '#64748b', fontSize: 12, textTransform: 'capitalize', flex: 0.8 },
-  fieldValue: { color: '#111827', fontSize: 12, fontWeight: '700', flex: 1.2, flexShrink: 1, textAlign: 'right', lineHeight: 18 },
-  inlineError: { paddingHorizontal: 18 }
+  help: { color: '#718096', textAlign: 'center', lineHeight: 19, marginTop: 16, fontSize: 11 },
+  error: { color: '#B91C1C', marginVertical: 9, lineHeight: 19, fontSize: 12 },
+  loginFooter: { color: '#718096', textAlign: 'center', fontSize: 9, fontWeight: '800', letterSpacing: 1.5, marginTop: 23 },
+  header: { backgroundColor: '#0B1424', paddingHorizontal: 19, paddingTop: 13, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  headerLogo: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#1B3558', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#385A85' },
+  headerLogoText: { color: '#FFFFFF', fontSize: 19, fontWeight: '900' },
+  headerBrand: { color: '#FFFFFF', fontSize: 15, fontWeight: '900', letterSpacing: 0.8 },
+  headerSub: { color: '#9DB5D5', fontSize: 8, fontWeight: '800', letterSpacing: 1.7, marginTop: 3 },
+  avatarButton: { width: 39, height: 39, borderRadius: 20, backgroundColor: '#E7EEFA', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#7897C1' },
+  avatarText: { color: '#17365F', fontSize: 13, fontWeight: '900' },
+  mainScroll: { flex: 1 },
+  mainContent: { paddingHorizontal: 17, paddingTop: 22, paddingBottom: 24 },
+  pageTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 },
+  pageTopText: { flex: 1, paddingRight: 8 },
+  overline: { color: '#718096', fontSize: 9, fontWeight: '900', letterSpacing: 1.5, marginBottom: 6 },
+  pageTitle: { color: '#111C2E', fontSize: 27, fontWeight: '900', letterSpacing: -0.6 },
+  pageSubtitle: { color: '#718096', fontSize: 12, marginTop: 5 },
+  livePill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#EAF7EF', paddingHorizontal: 9, paddingVertical: 7, borderRadius: 20 },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#16A34A' },
+  liveText: { color: '#168044', fontSize: 8, fontWeight: '900', letterSpacing: 0.7 },
+  welcomeCard: { backgroundColor: '#132846', borderRadius: 16, padding: 15, flexDirection: 'row', alignItems: 'center', marginBottom: 22 },
+  welcomeIcon: { width: 37, height: 37, borderRadius: 12, backgroundColor: '#254B7D', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  welcomeIconText: { color: '#FFFFFF', fontSize: 20 },
+  welcomeCopy: { flex: 1 },
+  welcomeTitle: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  welcomeSub: { color: '#B6C9E1', fontSize: 11, marginTop: 4 },
+  sectionHeadingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  sectionTitle: { color: '#182438', fontSize: 15, fontWeight: '900' },
+  sectionHint: { color: '#8A97A8', fontSize: 10, fontWeight: '700' },
+  statGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 },
+  statCard: { width: '48.3%', minHeight: 126, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#E8EDF4', shadowColor: '#172B4D', shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+  statIcon: { width: 31, height: 31, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 11 },
+  statIconText: { color: '#34445C', fontSize: 16, fontWeight: '800' },
+  statValue: { color: '#142238', fontSize: 25, fontWeight: '900', letterSpacing: -0.5 },
+  statLabel: { color: '#718096', fontSize: 10, fontWeight: '700', marginTop: 4 },
+  infoCard: { marginTop: 17, backgroundColor: '#EDF4FF', borderRadius: 15, padding: 14, flexDirection: 'row', alignItems: 'center' },
+  infoIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: '#D6E6FF', alignItems: 'center', justifyContent: 'center', marginRight: 11 },
+  infoIconText: { color: '#2459C5', fontSize: 15, fontWeight: '900' },
+  infoCopy: { flex: 1 },
+  infoTitle: { color: '#244675', fontSize: 12, fontWeight: '900' },
+  infoText: { color: '#587397', fontSize: 10, lineHeight: 15, marginTop: 3 },
+  bottomNote: { color: '#98A3B3', fontSize: 10, textAlign: 'center', marginTop: 18 },
+  bottomNav: { backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E7ECF3', flexDirection: 'row', paddingTop: 8, paddingBottom: Platform.OS === 'ios' ? 8 : 5, paddingHorizontal: 4 },
+  navButton: { flex: 1, alignItems: 'center', justifyContent: 'center', minWidth: 0, paddingVertical: 2 },
+  navIconWrap: { width: 35, height: 28, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
+  navIconActive: { backgroundColor: '#EAF1FF' },
+  navIcon: { color: '#8995A6', fontSize: 19, fontWeight: '700' },
+  navIconSelected: { color: '#2459C5' },
+  navText: { color: '#8995A6', fontSize: 8, fontWeight: '700' },
+  navTextActive: { color: '#2459C5', fontWeight: '900' },
+  list: { paddingBottom: 18 },
+  emptyCard: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: '#E8EDF4' },
+  emptyTitle: { color: '#1E293B', fontWeight: '900', fontSize: 14 },
+  emptyText: { color: '#8491A3', textAlign: 'center', fontSize: 11, lineHeight: 17, marginTop: 6 },
+  record: { backgroundColor: '#FFFFFF', borderRadius: 15, padding: 15, marginBottom: 10, borderWidth: 1, borderColor: '#E8EDF4' },
+  fieldRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F1F4F8' },
+  fieldName: { color: '#7B8798', fontSize: 10, textTransform: 'capitalize', flex: 0.8, fontWeight: '700' },
+  fieldValue: { color: '#253349', fontSize: 11, fontWeight: '700', flex: 1.2, flexShrink: 1, textAlign: 'right', lineHeight: 17 },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(7, 16, 31, 0.62)', justifyContent: 'center', padding: 22 },
+  profilePanel: { backgroundColor: '#FFFFFF', borderRadius: 22, padding: 22 },
+  modalTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
+  profileTitle: { color: '#142238', fontSize: 19, fontWeight: '900' },
+  closeButton: { width: 31, height: 31, borderRadius: 16, backgroundColor: '#F0F3F8', alignItems: 'center', justifyContent: 'center' },
+  closeText: { color: '#64748B', fontSize: 23, lineHeight: 25 },
+  profileAvatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#E7EEFA', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 9 },
+  profileAvatarText: { color: '#17365F', fontSize: 21, fontWeight: '900' },
+  profileEmail: { color: '#718096', textAlign: 'center', fontSize: 11, marginBottom: 22 },
+  signOutButton: { alignItems: 'center', paddingVertical: 14, marginTop: 5 },
+  signOutText: { color: '#B42318', fontSize: 12, fontWeight: '800' }
 });
