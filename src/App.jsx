@@ -3821,6 +3821,33 @@ function App() {
           ))}
         </div>
         <div className="apx-admin-category">
+          <h3>📞 Coordinator Portal Management</h3>
+          <div className="apx-card">
+            <h3>Add / Activate Coordinator</h3>
+            <p className="apx-muted">Coordinator ki munduga Auth user account create chesi, ikkada same email enable cheyyandi.</p>
+            <form onSubmit={addCoordinatorAccount} className="apx-grid">
+              <Field label="Coordinator Full Name" value={coordinatorAccountName} onChange={setCoordinatorAccountName} required/>
+              <Field label="Coordinator Login Email" type="email" value={coordinatorAccountEmail} onChange={setCoordinatorAccountEmail} required/>
+              <button className="apx-btn" type="submit">Enable Coordinator Access</button>
+            </form>
+            <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Name</th><th>Email</th><th>Status</th></tr></thead><tbody>{coordinatorAccounts.map(x=><tr key={x.email}><td>{x.display_name}</td><td>{x.email}</td><td>{x.is_active?'Active':'Disabled'}</td></tr>)}</tbody></table></div>
+          </div>
+          <div className="apx-card">
+            <h3>Assign Enquiries / Students</h3>
+            <form onSubmit={assignCoordinatorRecord} className="apx-grid">
+              <label className="apx-label">Coordinator<select className="apx-input" required value={coordinatorAssignmentForm.coordinator_email} onChange={e=>setCoordinatorAssignmentForm(p=>({...p,coordinator_email:e.target.value}))}><option value="">Select coordinator</option>{coordinatorAccounts.filter(x=>x.is_active).map(x=><option key={x.email} value={x.email}>{x.display_name} · {x.email}</option>)}</select></label>
+              <label className="apx-label">Record Type<select className="apx-input" value={coordinatorAssignmentForm.record_type} onChange={e=>setCoordinatorAssignmentForm(p=>({...p,record_type:e.target.value,record_id:''}))}><option value="enquiry">Course Enquiry</option><option value="student">Training Student</option></select></label>
+              <label className="apx-label">Record<select className="apx-input" required value={coordinatorAssignmentForm.record_id} onChange={e=>setCoordinatorAssignmentForm(p=>({...p,record_id:e.target.value}))}><option value="">Select record</option>{(coordinatorAssignmentForm.record_type==='enquiry'?enquiries:trainingStudents).map(x=><option key={x.id} value={x.id}>{x.full_name} · {x.mobile}</option>)}</select></label>
+              <button className="apx-btn" type="submit">Assign Record</button>
+            </form>
+            <p className="apx-muted">Current assignments: {coordinatorAssignments.length}</p>
+          </div>
+          <div className="apx-card">
+            <h3>Latest Coordinator Call Updates</h3>
+            <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Date</th><th>Coordinator</th><th>Enquiry</th><th>Result</th><th>Remarks</th></tr></thead><tbody>{coordinatorCallLogs.slice(0,30).map(x=><tr key={x.id}><td>{new Date(x.created_at).toLocaleString('en-IN')}</td><td>{x.coordinator_email}</td><td>{enquiries.find(e=>e.id===x.enquiry_id)?.full_name||x.enquiry_id.slice(0,8)}</td><td>{x.call_status}</td><td>{x.remarks||'—'}</td></tr>)}</tbody></table></div>
+          </div>
+        </div>
+        <div className="apx-admin-category">
           <h3>👥 Staff &amp; Employees</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
