@@ -1571,6 +1571,90 @@ html,body,#root{min-height:100%;background:#f7faf8}
   #root .apx-app footer.apx-footer .apx-footer-brands{font-size:19px!important}
 }
 
+
+/* APX mobile repair pass — nav containment, readable branding and contrast */
+#root .apx-app .apx-clean-nav{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;flex-wrap:nowrap!important;overflow:hidden!important;
+  gap:clamp(10px,2vw,24px)!important;
+}
+#root .apx-app .apx-clean-brand{
+  flex:0 0 auto!important;min-width:0!important;max-width:190px!important;
+}
+#root .apx-app .apx-brand-name,
+#root .apx-app .apx-brand-tagline{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#root .apx-app .apx-clean-links{
+  flex:1 1 auto!important;min-width:0!important;max-width:100%!important;
+  display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;
+  overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;
+  overscroll-behavior-x:contain!important;scrollbar-width:thin!important;
+  padding:4px 2px 8px!important;
+}
+#root .apx-app .apx-clean-links button{flex:0 0 auto!important;white-space:nowrap!important}
+#root .apx-app .apx-festive-banner h2,
+#root .apx-app .apx-festive-banner p,
+#root .apx-app .apx-festive-banner .apx-festive-icons{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  text-shadow:0 2px 10px rgba(0,0,0,.42)!important;
+}
+#root .apx-app .apx-festive-banner h2{font-weight:850!important}
+#root .apx-app .apx-festive-banner p{font-weight:600!important}
+#root .apx-app .apx-festive-countdown span{
+  background:rgba(2,20,17,.58)!important;color:#fff!important;
+  border-color:rgba(255,230,160,.72)!important;
+}
+#root .apx-app .apx-festive-countdown b{color:#ffe5a1!important}
+#root .apx-app .apx-home-hero{min-width:0!important;max-width:100%!important}
+@media(max-width:700px){
+  #root .apx-app .apx-clean-nav{
+    flex-direction:column!important;align-items:stretch!important;
+    justify-content:center!important;padding:10px 12px!important;gap:8px!important;
+  }
+  #root .apx-app .apx-clean-brand{align-self:center!important;max-width:100%!important}
+  #root .apx-app .apx-clean-brand .apx-brand-mark{width:78px!important;height:42px!important;max-height:42px!important}
+  #root .apx-app .apx-brand-name{font-size:16px!important}
+  #root .apx-app .apx-brand-tagline{font-size:7px!important;letter-spacing:1.5px!important}
+  #root .apx-app .apx-clean-links{
+    width:100%!important;flex:0 0 auto!important;justify-content:flex-start!important;
+    gap:5px!important;margin:0!important;
+  }
+  #root .apx-app .apx-clean-links button{padding:9px 12px!important;font-size:13px!important}
+  #root .apx-app .apx-home-hero{
+    grid-template-columns:minmax(0,1fr)!important;min-height:0!important;
+    margin:16px 12px 0!important;padding:30px 20px!important;gap:8px!important;
+    border-radius:22px!important;text-align:center!important;
+  }
+  #root .apx-app .apx-home-hero-copy{margin:0 auto!important;width:100%!important}
+  #root .apx-app .apx-home-hero h1{
+    font-size:clamp(34px,8vw,48px)!important;line-height:1.08!important;
+    letter-spacing:-1.4px!important;margin:16px 0!important;
+    overflow-wrap:anywhere!important;
+  }
+  #root .apx-app .apx-home-hero-copy>p:not(.apx-hero-tag){
+    font-size:15px!important;line-height:1.65!important;margin:0 auto!important;
+  }
+  #root .apx-app .apx-home-hero .apx-hero-actions{justify-content:center!important;margin-top:20px!important}
+  #root .apx-app .apx-home-hero .apx-btn,
+  #root .apx-app .apx-home-hero .apx-btn2{font-size:14px!important;padding:12px 16px!important}
+  #root .apx-app .apx-home-hero-art{min-height:150px!important}
+  #root .apx-app .apx-home-monogram{width:112px!important;height:112px!important;font-size:86px!important;border-radius:26px!important}
+  #root .apx-app .apx-home-orbit{width:170px!important;height:170px!important}
+  #root .apx-app .apx-festive-banner{padding:18px 12px!important}
+  #root .apx-app .apx-festive-banner h2{font-size:clamp(20px,5.5vw,27px)!important;line-height:1.2!important}
+  #root .apx-app .apx-festive-banner p{font-size:13px!important;line-height:1.5!important}
+  #root .apx-app .apx-festive-countdown{gap:6px!important}
+  #root .apx-app .apx-festive-countdown span{min-width:58px!important;padding:7px 8px!important}
+  #root .apx-app .apx-festive-countdown b{font-size:18px!important}
+}
+@media(max-width:380px){
+  #root .apx-app .apx-clean-links button{padding:8px 10px!important;font-size:12px!important}
+  #root .apx-app .apx-home-hero{padding:25px 15px!important}
+  #root .apx-app .apx-home-hero .apx-btn,
+  #root .apx-app .apx-home-hero .apx-btn2{width:100%!important}
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
