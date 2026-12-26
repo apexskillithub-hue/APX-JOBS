@@ -85,6 +85,43 @@ const collegeServices = [
 
 const companyOpenings = []
 
+function getJobEmployer(job, companyRows = []) {
+  const profile = companyRows.find(row => row.user_id === job.company_user_id)?.company_name
+  if (profile) return profile
+  const text = `${job.title || ''} ${job.description || ''}`
+  const explicit = text.match(/Company(?: Name)?\\s*:\\s*([^\\n.]+)/i)
+  if (explicit && !/confidential|not specified/i.test(explicit[1])) return explicit[1].trim()
+  if (/\\bIBM\\b/i.test(text) || /149979/.test(text)) return 'IBM'
+  if (/international voice process/i.test(text)) return 'Tech Mahindra'
+  return ''
+}
+
+function getJobCategory(job) {
+  const text = `${job.title || ''} ${job.description || ''}`.toLowerCase()
+  if (/hr recruiter|human resources|international voice process|non[- ]?it|customer support|voice process/.test(text)) return 'Non-IT'
+  return 'IT'
+}
+
+function getJobExperience(job) {
+  const text = `${job.title || ''} ${job.description || ''}`.toLowerCase()
+  if (/fresher|freshers|entry[- ]level|0\\s*[-–to]+\\s*1\\s*year|2026 passed[- ]outs|intern/.test(text)) return 'Freshers'
+  if (/\\b\\d+\\s*[-–+]\\s*\\d*\\s*years?\\b|\\b\\d+\\+\\s*years?\\b|\\d+–\\d+\\+? years?/.test(text)) return 'Experienced'
+  return 'Not specified'
+}
+
+function getPublicJobTitle(job) {
+  return (job.title || 'Open Position').replace(/\\s*[–-]\\s*(Adobe|Capgemini|CGI)\\s*$/i, '').trim()
+}
+
+function getPublicJobDescription(job) {
+  let description = job.description || ''
+  description = description.replace(/Company(?: Name)?\\s*:\\s*[^\\n]+/gi, 'Company Name: Confidential')
+  description = description.replace(/\\b(Adobe|Capgemini|CGI|IBM|Tech Mahindra)\\b/gi, 'Confidential')
+  return description
+}
+
+
+
 const hiringServices = [
   { name: 'Job Placement Assistance', description: 'Candidate sourcing, profile preparation, interview coordination and recruitment support.' },
   { name: 'Company Empanelment', description: 'Onboard companies into the APX WORKS hiring network for recruitment collaboration.' },
@@ -1158,6 +1195,19 @@ html,body,#root{min-height:100%;background:#f7faf8}
   .apx-app *, .apx-app *:before,.apx-app *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 
+
+
+.apx-job-category{margin:26px 0}
+.apx-job-category>h3{font-size:22px;margin:0 0 14px;color:#101820}
+.apx-job-poster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.apx-job-poster{background:linear-gradient(145deg,#fff,#f5f8fc);border:1px solid #d9e2ee;border-radius:10px;padding:20px;box-shadow:0 8px 24px rgba(16,24,32,.07);display:flex;flex-direction:column;min-width:0}
+.apx-job-poster-top{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid #1769e0;padding-bottom:11px;color:#1769e0;font-size:11px;font-weight:850;letter-spacing:1px}
+.apx-job-poster h3{font-size:20px;line-height:1.35;margin:16px 0 7px;color:#101820}
+.apx-job-company{font-weight:750;color:#475569;margin:0 0 12px}
+.apx-job-poster-meta{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+.apx-job-poster-meta span{font-size:12px;background:#eaf1fb;color:#23436c;border-radius:4px;padding:6px 8px}
+.apx-job-description{font-size:13px;line-height:1.7;color:#526174;white-space:pre-line;flex:1}
+.apx-job-poster-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 
 /* APX editorial corporate experience — visual-only refresh; preserve all copy and workflows */
 .apx-app{
@@ -2258,7 +2308,9 @@ function App() {
 
     setJobs((data || []).map(j => ({
       ...j,
-      company_name: 'We Are Hiring'
+      company_name: getJobEmployer(j, companyRows),
+      category: getJobCategory(j),
+      experience_level: getJobExperience(j)
     })))
   }
 
@@ -3464,24 +3516,51 @@ function App() {
             }}>Apply / Enquire</button>
           </div>
         )) : <div className="apx-card apx-empty">No matching company openings. Try another search.</div>}
-        {filteredJobs.length > 0 && <>
-          <h3>Other Active Jobs</h3>
-          {filteredJobs.map(j => (
-            <div className="apx-card" key={j.id}>
-              <h3>{j.title}</h3>
-              <b>{j.company_name}</b>
-              <p className="apx-muted">{j.location || 'Location not specified'} · {j.job_type} · {j.salary || 'Salary not specified'}</p>
-              <p>{j.description}</p>
-              <button className="apx-btn" onClick={() => {
-                setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${j.title}`, qualification: '' })
-                setMessage('')
-                setIsError(false)
-                setPage('enquiry')
-              }}>Apply Now</button>
-              <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
-            </div>
-          ))}
-        </>}
+        {['IT|Freshers','IT|Experienced','Non-IT|Freshers','Non-IT|Experienced'].map(group => {
+          const [category, experience] = group.split('|')
+          const groupJobs = filteredJobs.filter(j => getJobCategory(j) === category && getJobExperience(j) === experience)
+          return <div className="apx-job-category" key={group}>
+            <h3>{category} — {experience}</h3>
+            {groupJobs.length ? <div className="apx-job-poster-grid">{groupJobs.map(j => (
+              <article className="apx-job-poster" key={j.id}>
+                <div className="apx-job-poster-top"><span>APX JOBS</span><span>WE ARE HIRING</span></div>
+                <h3>{getPublicJobTitle(j)}</h3>
+                <p className="apx-job-company">Company Name: Confidential</p>
+                <div className="apx-job-poster-meta">
+                  <span>{j.location || 'Location not specified'}</span>
+                  <span>{j.job_type || 'Full Time'}</span>
+                  <span>{j.salary || 'Salary not specified'}</span>
+                </div>
+                <p className="apx-job-description">{getPublicJobDescription(j)}</p>
+                <div className="apx-job-poster-actions">
+                  <button className="apx-btn" onClick={() => {
+                    setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${getPublicJobTitle(j)}`, qualification: '' })
+                    setMessage('')
+                    setIsError(false)
+                    setPage('enquiry')
+                  }}>Apply Now</button>
+                  <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
+                </div>
+              </article>
+            ))}</div> : <p className="apx-muted">No jobs currently listed.</p>}
+          </div>
+        })}
+        {filteredJobs.some(j => getJobExperience(j) === 'Not specified') && <div className="apx-job-category">
+          <h3>Experience Not Specified</h3>
+          <div className="apx-job-poster-grid">{filteredJobs.filter(j => getJobExperience(j) === 'Not specified').map(j => (
+            <article className="apx-job-poster" key={j.id}>
+              <div className="apx-job-poster-top"><span>APX JOBS</span><span>WE ARE HIRING</span></div>
+              <h3>{getPublicJobTitle(j)}</h3>
+              <p className="apx-job-company">Company Name: Confidential</p>
+              <div className="apx-job-poster-meta"><span>{j.location || 'Location not specified'}</span><span>{j.job_type || 'Full Time'}</span><span>{j.salary || 'Salary not specified'}</span></div>
+              <p className="apx-job-description">{getPublicJobDescription(j)}</p>
+              <div className="apx-job-poster-actions">
+                <button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${getPublicJobTitle(j)}`, qualification: '' }); setMessage(''); setIsError(false); setPage('enquiry') }}>Apply Now</button>
+                <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
+              </div>
+            </article>
+          ))}</div>
+        </div>}
       </section>
     )
   }
