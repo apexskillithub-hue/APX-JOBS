@@ -88,38 +88,37 @@ const companyOpenings = []
 function getJobEmployer(job, companyRows = []) {
   const profile = companyRows.find(row => row.user_id === job.company_user_id)?.company_name
   if (profile) return profile
-  const text = `${job.title || ''} ${job.description || ''}`
-  const explicit = text.match(/Company(?: Name)?\\s*:\\s*([^\\n.]+)/i)
+  const text = \`\${job.title || ''} \${job.description || ''}\`
+  const explicit = text.match(/Company(?: Name)?\s*:\s*([^\n.]+)/i)
   if (explicit && !/confidential|not specified/i.test(explicit[1])) return explicit[1].trim()
-  if (/\\bIBM\\b/i.test(text) || /149979/.test(text)) return 'IBM'
+  if (/\bIBM\b/i.test(text) || /149979/.test(text)) return 'IBM'
   if (/international voice process/i.test(text)) return 'Tech Mahindra'
   return ''
 }
 
 function getJobCategory(job) {
-  const text = `${job.title || ''} ${job.description || ''}`.toLowerCase()
+  const text = \`\${job.title || ''} \${job.description || ''}\`.toLowerCase()
   if (/hr recruiter|human resources|international voice process|non[- ]?it|customer support|voice process/.test(text)) return 'Non-IT'
   return 'IT'
 }
 
 function getJobExperience(job) {
-  const text = `${job.title || ''} ${job.description || ''}`.toLowerCase()
-  if (/fresher|freshers|entry[- ]level|0\\s*[-–to]+\\s*1\\s*year|2026 passed[- ]outs|intern/.test(text)) return 'Freshers'
-  if (/\\b\\d+\\s*[-–+]\\s*\\d*\\s*years?\\b|\\b\\d+\\+\\s*years?\\b|\\d+–\\d+\\+? years?/.test(text)) return 'Experienced'
+  const text = \`\${job.title || ''} \${job.description || ''}\`.toLowerCase()
+  if (/fresher|freshers|entry[- ]level|0\s*[-–to]+\s*1\s*year|2026 passed[- ]outs|intern/.test(text)) return 'Freshers'
+  if (/\b\d+\s*[-–+]\s*\d*\s*years?\b|\b\d+\+\s*years?\b|\d+–\d+\+? years?/.test(text)) return 'Experienced'
   return 'Not specified'
 }
 
 function getPublicJobTitle(job) {
-  return (job.title || 'Open Position').replace(/\\s*[–-]\\s*(Adobe|Capgemini|CGI)\\s*$/i, '').trim()
+  return (job.title || 'Open Position').replace(/\s*[–-]\s*(Adobe|Capgemini|CGI)\s*$/i, '').trim()
 }
 
 function getPublicJobDescription(job) {
   let description = job.description || ''
-  description = description.replace(/Company(?: Name)?\\s*:\\s*[^\\n]+/gi, 'Company Name: Confidential')
-  description = description.replace(/\\b(Adobe|Capgemini|CGI|IBM|Tech Mahindra)\\b/gi, 'Confidential')
+  description = description.replace(/Company(?: Name)?\s*:\s*[^\n]+/gi, 'Company Name: Confidential')
+  description = description.replace(/\b(Adobe|Capgemini|CGI|IBM|Tech Mahindra)\b/gi, 'Confidential')
   return description
 }
-
 
 
 const hiringServices = [
