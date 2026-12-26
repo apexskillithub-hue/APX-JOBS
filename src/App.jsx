@@ -1704,6 +1704,7 @@ function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [recoveryMode, setRecoveryMode] = useState(false)
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [companyName, setCompanyName] = useState('')
@@ -1944,8 +1945,15 @@ function App() {
       }
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true)
+        setAuthMode('password-recovery')
+        setPage('auth')
+        setPassword('')
+        setConfirmPassword('')
+      }
     })
 
     return () => {
@@ -2280,6 +2288,29 @@ function App() {
     setPassword('')
     setConfirmPassword('')
     setAuthMode('staff-login')
+  }
+
+  async function sendEmployeePasswordReset() {
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!normalizedEmail) return notice('Enter your employee email first.', true)
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: window.location.origin
+    })
+    if (error) return notice(error.message, true)
+    notice('Password reset link sent. Open the email on this device, set a new password, then sign in.')
+  }
+
+  async function saveRecoveredPassword(e) {
+    e.preventDefault()
+    if (password.length < 8) return notice('Password minimum 8 characters undali.', true)
+    if (password !== confirmPassword) return notice('New Password and Confirm Password do not match.', true)
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) return notice(error.message, true)
+    setRecoveryMode(false)
+    setConfirmPassword('')
+    setPassword('')
+    setAuthMode('staff-login')
+    notice('Password updated successfully. Employee Login lo new password use cheyyandi.')
   }
 
   async function login(e) {
@@ -3556,19 +3587,21 @@ function App() {
     const isStaffSetup = authMode === 'staff-setup'
     const isStaffLogin = authMode === 'staff-login'
     const isCoordinatorSetup = authMode === 'coordinator-setup'
+    const isPasswordRecovery = authMode === 'password-recovery' || recoveryMode
     const isEmployeeArea = isStaffSetup || isStaffLogin || isCoordinatorSetup
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>{isCoordinatorSetup ? 'APX WORKS Coordinator Account Setup' : isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : 'APX WORKS Company / Coordinator Portal'}</h2>
-        <p className="apx-muted">{isCoordinatorSetup ? 'Create your coordinator account. Portal access is limited to email addresses enabled by Admin.' : isStaffSetup ? 'Set a password for your employee account. Employees can access only Students Form and Attendance Sheet.' : isStaffLogin ? 'Separate employee sign-in. Access is limited to Students Form and Attendance Sheet.' : 'Sign in to the Admin, Employee, or Coordinator portal.'}</p>
+        <h2>{isPasswordRecovery ? 'Set New Employee Password' : isCoordinatorSetup ? 'APX WORKS Coordinator Account Setup' : isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : 'APX WORKS Company / Coordinator Portal'}</h2>
+        <p className="apx-muted">{isPasswordRecovery ? 'Choose a new password for your approved employee account.' : isCoordinatorSetup ? 'Create your coordinator account. Portal access is limited to email addresses enabled by Admin.' : isStaffSetup ? 'Set a password for your employee account. Employees can access only Students Form and Attendance Sheet.' : isStaffLogin ? 'Separate employee sign-in. Access is limited to Students Form and Attendance Sheet.' : 'Sign in to the Admin, Employee, or Coordinator portal.'}</p>
         {Notice()}
-        <form onSubmit={isCoordinatorSetup ? coordinatorSetup : isStaffSetup ? staffSetup : login}>
+        <form onSubmit={isPasswordRecovery ? saveRecoveredPassword : isCoordinatorSetup ? coordinatorSetup : isStaffSetup ? staffSetup : login}>
           <Field label={isCoordinatorSetup ? 'Coordinator Email' : isEmployeeArea ? 'Employee Email' : 'Login Email'} value={email} onChange={setEmail} type="email" required />
-          <Field label={isStaffSetup ? 'New Password' : 'Password'} value={password} onChange={setPassword} type="password" required />
-          {isStaffSetup && <Field label="Confirm Password" value={confirmPassword} onChange={setConfirmPassword} type="password" required />}
-          <button className="apx-btn">{isCoordinatorSetup ? 'Create Coordinator Account' : isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
+          <Field label={isStaffSetup || isPasswordRecovery ? 'New Password' : 'Password'} value={password} onChange={setPassword} type="password" required />
+          {(isStaffSetup || isPasswordRecovery) && <Field label="Confirm Password" value={confirmPassword} onChange={setConfirmPassword} type="password" required />}
+          <button className="apx-btn">{isPasswordRecovery ? 'Save New Password' : isCoordinatorSetup ? 'Create Coordinator Account' : isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
         </form>
-        {isStaffLogin && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-setup'); setEmail(''); setPassword(''); setConfirmPassword('') }}>First-time Employee Account Setup</button>}
+        {isStaffLogin && <><button type="button" className="apx-btn2" onClick={sendEmployeePasswordReset}>Forgot Password? Send Reset Link</button><button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-setup'); setEmail(''); setPassword(''); setConfirmPassword('') }}>First-time Employee Account Setup</button></>}
+        {isPasswordRecovery && <button type="button" className="apx-btn2" onClick={() => { setRecoveryMode(false); setAuthMode('staff-login'); setPassword(''); setConfirmPassword('') }}>Back to Employee Login</button>}
         {isStaffSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-login'); setEmail(''); setPassword(''); setConfirmPassword('') }}>Back to Employee Login</button>}
         {isCoordinatorSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Back to Company Portal</button>}
         {!isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-setup'); setEmail(''); setPassword('') }}>First-time Coordinator Setup</button>}
