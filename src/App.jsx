@@ -1703,6 +1703,7 @@ function App() {
   const [authRole, setAuthRole] = useState('candidate')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [companyName, setCompanyName] = useState('')
@@ -2264,6 +2265,7 @@ function App() {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
     if (!normalizedEmail || password.length < 8) return notice('Enter a valid employee email and a password with at least 8 characters.', true)
+    if (password !== confirmPassword) return notice('New Password and Confirm Password do not match.', true)
 
     // Supabase requires an authenticated session to read an employee's own invite.
     // Sign-up is allowed here, but dashboard access is granted only after the
@@ -2274,7 +2276,9 @@ function App() {
       options: { data: { role: 'staff' } }
     })
     if (error) return notice(error.message, true)
-    notice('Account created. Verify your email, then sign in. Access is available only if Admin has approved this employee email.')
+    notice('Account created. Verify your email if prompted, then sign in to open the Employee Portal.')
+    setPassword('')
+    setConfirmPassword('')
     setAuthMode('staff-login')
   }
 
@@ -3560,11 +3564,12 @@ function App() {
         {Notice()}
         <form onSubmit={isCoordinatorSetup ? coordinatorSetup : isStaffSetup ? staffSetup : login}>
           <Field label={isCoordinatorSetup ? 'Coordinator Email' : isEmployeeArea ? 'Employee Email' : 'Login Email'} value={email} onChange={setEmail} type="email" required />
-          <Field label="Password" value={password} onChange={setPassword} type="password" required />
+          <Field label={isStaffSetup ? 'New Password' : 'Password'} value={password} onChange={setPassword} type="password" required />
+          {isStaffSetup && <Field label="Confirm Password" value={confirmPassword} onChange={setConfirmPassword} type="password" required />}
           <button className="apx-btn">{isCoordinatorSetup ? 'Create Coordinator Account' : isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
         </form>
-        {isStaffLogin && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-setup'); setEmail(''); setPassword('') }}>First-time Employee Account Setup</button>}
-        {isStaffSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-login'); setEmail(''); setPassword('') }}>Back to Employee Login</button>}
+        {isStaffLogin && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-setup'); setEmail(''); setPassword(''); setConfirmPassword('') }}>First-time Employee Account Setup</button>}
+        {isStaffSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-login'); setEmail(''); setPassword(''); setConfirmPassword('') }}>Back to Employee Login</button>}
         {isCoordinatorSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Back to Company Portal</button>}
         {!isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-setup'); setEmail(''); setPassword('') }}>First-time Coordinator Setup</button>}
       </div>
