@@ -1749,6 +1749,15 @@ function App() {
   const [companyEmpanelmentForm, setCompanyEmpanelmentForm] = useState({ company_name: '', contact_person: '', official_email: '', mobile: '', website: '', industry: '', hiring_needs: '' })
   const [staffCategoryFilter, setStaffCategoryFilter] = useState('IT')
   const [staffBatchFilter, setStaffBatchFilter] = useState('All')
+  const [coordinatorAccounts, setCoordinatorAccounts] = useState([])
+  const [coordinatorAssignments, setCoordinatorAssignments] = useState([])
+  const [coordinatorCallLogs, setCoordinatorCallLogs] = useState([])
+  const [coordinatorAccountEmail, setCoordinatorAccountEmail] = useState('')
+  const [coordinatorAccountName, setCoordinatorAccountName] = useState('')
+  const [coordinatorAssignmentForm, setCoordinatorAssignmentForm] = useState({ coordinator_email: '', record_type: 'enquiry', record_id: '' })
+  const [coordinatorCallForm, setCoordinatorCallForm] = useState({ enquiry_id: '', call_status: 'Connected', remarks: '', follow_up_at: '' })
+  const [coordinatorStudentForm, setCoordinatorStudentForm] = useState({ full_name: '', mobile: '', email: '', course_name: 'Java + AI', training_category: 'IT', course_fee: '14999', batch_name: '' })
+  const [coordinatorPaymentForm, setCoordinatorPaymentForm] = useState({ student_id: '', amount: '', payment_date: new Date().toISOString().slice(0,10), payment_method: 'UPI', installment_no: '1', reference_no: '', notes: '' })
 
   const [enquiryForm, setEnquiryForm] = useState({
     full_name: '', mobile: '', email: '', program_name: '', qualification: ''
@@ -2016,6 +2025,19 @@ function App() {
       setRole('admin')
       setPage('admin')
       await loadAdmin()
+      return
+    }
+
+    const { data: coordinatorAccount, error: coordinatorError } = await supabase.from('apx_coordinator_accounts')
+      .select('email,display_name,is_active').eq('email', (user.email || '').toLowerCase()).eq('is_active', true).maybeSingle()
+    if (coordinatorError) {
+      notice('Coordinator access check failed. Please try again.', true)
+      return
+    }
+    if (coordinatorAccount) {
+      setRole('coordinator')
+      setPage('coordinator')
+      await loadCoordinatorData()
       return
     }
 
@@ -2300,6 +2322,31 @@ function App() {
     setInterviewSchedules(i.data || [])
   }
 
+  async function loadCoordinatorData() {
+    const coordinatorEmail = (session?.user?.email || '').toLowerCase()
+    if (!coordinatorEmail) return
+    const { data: assignments, error: assignmentError } = await supabase.from('apx_coordinator_assignments')
+      .select('*').eq('coordinator_email', coordinatorEmail).order('created_at', { ascending: false })
+    if (assignmentError) return notice(assignmentError.message, true)
+    const enquiryIds = (assignments || []).filter(x => x.record_type === 'enquiry').map(x => x.record_id)
+    const studentIds = (assignments || []).filter(x => x.record_type === 'student').map(x => x.record_id)
+    const [enquiryResult, studentResult, logResult] = await Promise.all([
+      enquiryIds.length ? supabase.from('course_enquiries').select('*').in('id', enquiryIds).order('created_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
+      studentIds.length ? supabase.from('training_students').select('*').in('id', studentIds).order('created_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
+      supabase.from('apx_coordinator_call_logs').select('*').eq('coordinator_email', coordinatorEmail).order('created_at', { ascending: false }).limit(100)
+    ])
+    if (enquiryResult.error || studentResult.error || logResult.error) return notice(enquiryResult.error?.message || studentResult.error?.message || logResult.error?.message, true)
+    setCoordinatorAssignments(assignments || [])
+    setEnquiries(enquiryResult.data || [])
+    setTrainingStudents(studentResult.data || [])
+    setCoordinatorCallLogs(logResult.data || [])
+    if (studentIds.length) {
+      const payments = await supabase.from('training_payments').select('*').in('student_id', studentIds).order('payment_date', { ascending: false })
+      if (payments.error) return notice(payments.error.message, true)
+      setTrainingPayments(payments.data || [])
+    } else setTrainingPayments([])
+  }
+
   async function loadStaffData() {
     const [studentsResult, attendanceResult] = await Promise.all([
       supabase.from('training_students').select('*').order('created_at', { ascending: false }),
@@ -2375,6 +2422,19 @@ function App() {
       setCompanyEmpanelments(empanelmentData.data || [])
       setStaffEmployees(staffEmployeeData.data || [])
       setStaffPayslips(staffPayslipData.data || [])
+      const coordinatorResults = await Promise.all([
+        supabase.from('apx_coordinator_accounts').select('*').order('created_at', { ascending: false }),
+        supabase.from('apx_coordinator_assignments').select('*').order('created_at', { ascending: false }),
+        supabase.from('apx_coordinator_call_logs').select('*').order('created_at', { ascending: false }).limit(100)
+      ])
+      const coordinatorFailure = coordinatorResults.find(x => x.error)
+      if (coordinatorFailure) {
+        notice('Coordinator data load failed: ' + coordinatorFailure.error.message, true, false)
+      } else {
+        setCoordinatorAccounts(coordinatorResults[0].data || [])
+        setCoordinatorAssignments(coordinatorResults[1].data || [])
+        setCoordinatorCallLogs(coordinatorResults[2].data || [])
+      }
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
@@ -2886,6 +2946,93 @@ function App() {
     await loadAdmin()
   }
 
+  async function addCoordinatorAccount(e) {
+    e.preventDefault()
+    const payload = { email: coordinatorAccountEmail.trim().toLowerCase(), display_name: coordinatorAccountName.trim() || 'APX Coordinator', is_active: true }
+    if (!payload.email) return notice('Coordinator email enter cheyyandi.', true)
+    const { error } = await supabase.from('apx_coordinator_accounts').upsert(payload, { onConflict: 'email' })
+    if (error) return notice(error.message, true)
+    setCoordinatorAccountEmail(''); setCoordinatorAccountName('')
+    notice('Coordinator access enabled. Auth user must exist with this email.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function assignCoordinatorRecord(e) {
+    e.preventDefault()
+    const { error } = await supabase.from('apx_coordinator_assignments').upsert({
+      coordinator_email: coordinatorAssignmentForm.coordinator_email,
+      record_type: coordinatorAssignmentForm.record_type,
+      record_id: coordinatorAssignmentForm.record_id,
+      assigned_by: session.user.id
+    }, { onConflict: 'coordinator_email,record_type,record_id' })
+    if (error) return notice(error.message, true)
+    setCoordinatorAssignmentForm(p => ({ ...p, record_id: '' }))
+    notice('Record assigned to coordinator.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function recordCoordinatorCall(e) {
+    e.preventDefault()
+    const payload = {
+      enquiry_id: coordinatorCallForm.enquiry_id,
+      coordinator_email: (session?.user?.email || '').toLowerCase(),
+      call_status: coordinatorCallForm.call_status,
+      remarks: coordinatorCallForm.remarks || null,
+      follow_up_at: coordinatorCallForm.follow_up_at ? new Date(coordinatorCallForm.follow_up_at).toISOString() : null
+    }
+    const { error } = await supabase.from('apx_coordinator_call_logs').insert(payload)
+    if (error) return notice(error.message, true)
+    const nextStatus = coordinatorCallForm.call_status === 'Joined' ? 'Joined' : 'Contacted'
+    const statusUpdate = await supabase.from('course_enquiries').update({ status: nextStatus }).eq('id', coordinatorCallForm.enquiry_id)
+    if (statusUpdate.error) return notice(statusUpdate.error.message, true)
+    setCoordinatorCallForm({ enquiry_id: '', call_status: 'Connected', remarks: '', follow_up_at: '' })
+    notice('Call update saved.')
+    await loadCoordinatorData()
+  }
+
+  async function addCoordinatorStudent(e) {
+    e.preventDefault()
+    const payload = {
+      full_name: coordinatorStudentForm.full_name.trim(),
+      mobile: coordinatorStudentForm.mobile.trim(),
+      email: coordinatorStudentForm.email.trim() || null,
+      course_name: coordinatorStudentForm.course_name,
+      training_category: coordinatorStudentForm.training_category,
+      course_fee: Number(coordinatorStudentForm.course_fee) || 0,
+      batch_name: coordinatorStudentForm.batch_name || null,
+      created_by: session.user.id
+    }
+    const { data, error } = await supabase.from('training_students').insert(payload).select('*').single()
+    if (error) return notice(error.message, true)
+    const assignment = await supabase.from('apx_coordinator_assignments').insert({
+      coordinator_email: (session.user.email || '').toLowerCase(), record_type: 'student', record_id: data.id
+    })
+    if (assignment.error) return notice('Student added, but assignment sync failed: ' + assignment.error.message, true)
+    setCoordinatorStudentForm({ full_name: '', mobile: '', email: '', course_name: 'Java + AI', training_category: 'IT', course_fee: '14999', batch_name: '' })
+    notice('Student joining saved.')
+    await loadCoordinatorData()
+  }
+
+  async function recordCoordinatorPayment(e) {
+    e.preventDefault()
+    const payload = {
+      student_id: coordinatorPaymentForm.student_id,
+      amount: Number(coordinatorPaymentForm.amount),
+      payment_date: coordinatorPaymentForm.payment_date,
+      payment_method: coordinatorPaymentForm.payment_method,
+      installment_no: Number(coordinatorPaymentForm.installment_no) || null,
+      reference_no: coordinatorPaymentForm.reference_no || null,
+      notes: coordinatorPaymentForm.notes || null,
+      recorded_by: session.user.id
+    }
+    if (!payload.student_id || !(payload.amount > 0)) return notice('Student and valid amount required.', true)
+    const { error } = await supabase.from('training_payments').insert(payload)
+    if (error) return notice(error.message, true)
+    setCoordinatorPaymentForm({ student_id: '', amount: '', payment_date: new Date().toISOString().slice(0,10), payment_method: 'UPI', installment_no: '1', reference_no: '', notes: '' })
+    notice('Fee payment entry saved. Admin and app will read the same record.')
+    await loadCoordinatorData()
+  }
+
   async function saveCandidate(e) {
     e.preventDefault()
     const { error } = await supabase.from('candidate_profiles').upsert({
@@ -3370,6 +3517,66 @@ function App() {
           </form>
           <h3>Attendance History</h3>
           <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Topic</th></tr></thead><tbody>{visibleAttendance.slice(0,60).map(a=>{const st=trainingStudents.find(x=>x.id===a.student_id)||{};return <tr key={a.id}><td>{st.full_name||'Student'}</td><td>{a.attendance_date}</td><td>{a.attendance_status}</td><td>{a.topic||'—'}</td></tr>})}</tbody></table></div>
+        </div>
+        <button className="apx-btn2" onClick={logout}>Logout</button>
+      </section>
+    )
+  }
+
+  function CoordinatorDashboard() {
+    const paidByStudent = trainingPayments.reduce((acc, p) => ({ ...acc, [p.student_id]: (acc[p.student_id] || 0) + Number(p.amount || 0) }), {})
+    const followUpsDue = coordinatorCallLogs.filter(x => x.follow_up_at && new Date(x.follow_up_at) <= new Date()).length
+    return (
+      <section className="apx-section apx-admin-dashboard">
+        <h2>APX WORKS — Coordinator Portal</h2>
+        <p className="apx-muted">Signed in: {session?.user?.email} · Assigned enquiries and students only.</p>
+        {Notice()}
+        <div className="apx-grid">
+          <div className="apx-card"><b>Assigned Enquiries</b><h2>{enquiries.length}</h2></div>
+          <div className="apx-card"><b>Joined Students</b><h2>{trainingStudents.length}</h2></div>
+          <div className="apx-card"><b>Calls Logged</b><h2>{coordinatorCallLogs.length}</h2></div>
+          <div className="apx-card"><b>Follow-ups Due</b><h2>{followUpsDue}</h2></div>
+        </div>
+        <div className="apx-card">
+          <h3>Daily Calls & Follow-ups</h3>
+          <form onSubmit={recordCoordinatorCall} className="apx-grid">
+            <label className="apx-label">Enquiry<select className="apx-input" required value={coordinatorCallForm.enquiry_id} onChange={e=>setCoordinatorCallForm(p=>({...p,enquiry_id:e.target.value}))}><option value="">Select assigned enquiry</option>{enquiries.map(x=><option key={x.id} value={x.id}>{x.full_name} · {x.program_name} · {x.mobile}</option>)}</select></label>
+            <label className="apx-label">Call Result<select className="apx-input" value={coordinatorCallForm.call_status} onChange={e=>setCoordinatorCallForm(p=>({...p,call_status:e.target.value}))}>{['Connected','Not Connected','Interested','Not Interested','Callback Requested','Joined'].map(x=><option key={x}>{x}</option>)}</select></label>
+            <Field label="Next Follow-up" type="datetime-local" value={coordinatorCallForm.follow_up_at} onChange={v=>setCoordinatorCallForm(p=>({...p,follow_up_at:v}))}/>
+            <Field label="Call Remarks" value={coordinatorCallForm.remarks} onChange={v=>setCoordinatorCallForm(p=>({...p,remarks:v}))}/>
+            <button className="apx-btn" type="submit">Save Call Update</button>
+          </form>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Student / Enquiry</th><th>Course</th><th>Mobile</th><th>Status</th><th>Added</th></tr></thead><tbody>{enquiries.map(x=><tr key={x.id}><td>{x.full_name}</td><td>{x.program_name}</td><td>{x.mobile}</td><td>{x.status}</td><td>{new Date(x.created_at).toLocaleDateString('en-IN')}</td></tr>)}</tbody></table></div>
+        </div>
+        <div className="apx-card">
+          <h3>Student Joining</h3>
+          <form onSubmit={addCoordinatorStudent} className="apx-grid">
+            <Field label="Student Name" value={coordinatorStudentForm.full_name} onChange={v=>setCoordinatorStudentForm(p=>({...p,full_name:v}))} required/>
+            <Field label="Mobile" value={coordinatorStudentForm.mobile} onChange={v=>setCoordinatorStudentForm(p=>({...p,mobile:v}))} required/>
+            <Field label="Email (optional)" type="email" value={coordinatorStudentForm.email} onChange={v=>setCoordinatorStudentForm(p=>({...p,email:v}))}/>
+            <label className="apx-label">Course<select className="apx-input" value={coordinatorStudentForm.course_name} onChange={e=>{const course=e.target.value;setCoordinatorStudentForm(p=>({...p,course_name:course,training_category:course==='Java + AI'?'IT':course==='HR Training'?'HR':'Non-IT'}))}}><option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option></select></label>
+            <Field label="Course Fee (₹)" type="number" value={coordinatorStudentForm.course_fee} onChange={v=>setCoordinatorStudentForm(p=>({...p,course_fee:v}))} required/>
+            <Field label="Batch" value={coordinatorStudentForm.batch_name} onChange={v=>setCoordinatorStudentForm(p=>({...p,batch_name:v}))}/>
+            <button className="apx-btn" type="submit">Confirm Student Joining</button>
+          </form>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Student</th><th>Course</th><th>Fee</th><th>Paid</th><th>Balance</th></tr></thead><tbody>{trainingStudents.map(x=>{const paid=paidByStudent[x.id]||0;return <tr key={x.id}><td>{x.full_name}</td><td>{x.course_name}</td><td>₹{Number(x.course_fee||0).toLocaleString('en-IN')}</td><td>₹{paid.toLocaleString('en-IN')}</td><td>₹{Math.max(0,Number(x.course_fee||0)-paid).toLocaleString('en-IN')}</td></tr>})}</tbody></table></div>
+        </div>
+        <div className="apx-card">
+          <h3>Fee Payment Update</h3>
+          <form onSubmit={recordCoordinatorPayment} className="apx-grid">
+            <label className="apx-label">Student<select className="apx-input" required value={coordinatorPaymentForm.student_id} onChange={e=>setCoordinatorPaymentForm(p=>({...p,student_id:e.target.value}))}><option value="">Select student</option>{trainingStudents.map(x=><option key={x.id} value={x.id}>{x.full_name} · {x.course_name}</option>)}</select></label>
+            <Field label="Amount Paid (₹)" type="number" value={coordinatorPaymentForm.amount} onChange={v=>setCoordinatorPaymentForm(p=>({...p,amount:v}))} required/>
+            <Field label="Payment Date" type="date" value={coordinatorPaymentForm.payment_date} onChange={v=>setCoordinatorPaymentForm(p=>({...p,payment_date:v}))} required/>
+            <label className="apx-label">Payment Method<select className="apx-input" value={coordinatorPaymentForm.payment_method} onChange={e=>setCoordinatorPaymentForm(p=>({...p,payment_method:e.target.value}))}><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select></label>
+            <Field label="Instalment No." type="number" value={coordinatorPaymentForm.installment_no} onChange={v=>setCoordinatorPaymentForm(p=>({...p,installment_no:v}))}/>
+            <Field label="UPI / Transaction Reference" value={coordinatorPaymentForm.reference_no} onChange={v=>setCoordinatorPaymentForm(p=>({...p,reference_no:v}))}/>
+            <Field label="Notes" value={coordinatorPaymentForm.notes} onChange={v=>setCoordinatorPaymentForm(p=>({...p,notes:v}))}/>
+            <button className="apx-btn" type="submit">Save Fee Payment</button>
+          </form>
+        </div>
+        <div className="apx-card">
+          <h3>Call History</h3>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Date</th><th>Enquiry</th><th>Call Result</th><th>Remarks</th><th>Follow-up</th></tr></thead><tbody>{coordinatorCallLogs.map(x=><tr key={x.id}><td>{new Date(x.created_at).toLocaleString('en-IN')}</td><td>{enquiries.find(e=>e.id===x.enquiry_id)?.full_name||'Enquiry'}</td><td>{x.call_status}</td><td>{x.remarks||'—'}</td><td>{x.follow_up_at?new Date(x.follow_up_at).toLocaleString('en-IN'):'—'}</td></tr>)}</tbody></table></div>
         </div>
         <button className="apx-btn2" onClick={logout}>Logout</button>
       </section>
@@ -4547,6 +4754,7 @@ function App() {
         {page === 'recruiter' && role === 'recruiter' && RecruiterDashboard()}
         {page === 'admin' && role === 'admin' && AdminDashboard()}
         {page === 'staff' && role === 'staff' && StaffDashboard()}
+        {page === 'coordinator' && role === 'coordinator' && CoordinatorDashboard()}
 
         {page === 'admin' && role !== 'admin' && (
           <div className="apx-card">
