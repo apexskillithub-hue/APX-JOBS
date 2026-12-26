@@ -127,7 +127,9 @@ function getPublicJobDescription(job) {
   description = description.replace(/Company(?: Name)?\s*:\s*[^\n]+/gi, 'Company Name: Confidential')
   description = description.replace(/Official Job Reference:[^\n]*/gi, 'Official Job Reference: Available on request')
   description = description.replace(/Apply through the official careers listing:[^\n]*/gi, 'Apply through APX JOBS.')
-  description = description.replace(/\b(Adobe|Capgemini|CGI|IBM|Tech Mahindra)\b/gi, 'Confidential')
+  description = description.replace(/\bConfidential Watson APIs\b/gi, 'Watson APIs')
+  description = description.replace(/\bConfidential Consulting Advantage platform\b/gi, 'Consulting Advantage platform')
+  description = description.replace(/\b(Adobe|Capgemini|CGI|Tech Mahindra)\b/gi, 'Confidential')
   return description
 }
 
@@ -1218,6 +1220,52 @@ html,body,#root{min-height:100%;background:#f7faf8}
 .apx-job-poster-meta span{font-size:12px;background:#eaf1fb;color:#23436c;border-radius:4px;padding:6px 8px}
 .apx-job-description{font-size:13px;line-height:1.7;color:#526174;white-space:pre-line;flex:1}
 .apx-job-poster-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+
+/* APX JOBS posters: enforce readable contrast across light/dark themes and mobile browsers */
+#root .apx-app .apx-section .apx-job-poster,
+#root .apx-app .apx-section .apx-job-poster *{
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#root .apx-app .apx-section .apx-job-poster{
+  background:#ffffff!important;
+  background-image:none!important;
+  color:#172536!important;
+  border:1px solid #cbd5e1!important;
+}
+#root .apx-app .apx-section .apx-job-poster .apx-job-poster-top{
+  color:#145fc2!important;
+  -webkit-text-fill-color:#145fc2!important;
+  border-bottom:2px solid #145fc2!important;
+}
+#root .apx-app .apx-section .apx-job-poster h3,
+#root .apx-app .apx-section .apx-job-poster .apx-job-company,
+#root .apx-app .apx-section .apx-job-poster .apx-job-description{
+  color:#172536!important;
+  -webkit-text-fill-color:#172536!important;
+}
+#root .apx-app .apx-section .apx-job-poster .apx-job-poster-meta span{
+  background:#e8eef6!important;
+  color:#1e3552!important;
+  -webkit-text-fill-color:#1e3552!important;
+}
+#root .apx-app .apx-section .apx-job-poster .apx-btn{
+  background:#145fc2!important;
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  border:1px solid #145fc2!important;
+}
+#root .apx-app .apx-section .apx-job-poster .apx-btn2{
+  background:#edf2f8!important;
+  color:#172536!important;
+  -webkit-text-fill-color:#172536!important;
+  border:1px solid #cbd5e1!important;
+}
+#root .apx-app .apx-section .apx-job-poster .apx-btn,
+#root .apx-app .apx-section .apx-job-poster .apx-btn2{
+  opacity:1!important;
+}
+
 
 /* APX editorial corporate experience — visual-only refresh; preserve all copy and workflows */
 .apx-app{
