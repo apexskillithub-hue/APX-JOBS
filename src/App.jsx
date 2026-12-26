@@ -1655,6 +1655,19 @@ html,body,#root{min-height:100%;background:#f7faf8}
   #root .apx-app .apx-home-hero .apx-btn2{width:100%!important}
 }
 
+
+/* Remove decorative frame around APX WORKS header logo */
+#root .apx-app .apx-clean-brand,
+#root .apx-app .apx-clean-brand:hover,
+#root .apx-app .apx-clean-brand:focus{
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:transparent!important;border-radius:0!important;
+}
+#root .apx-app .apx-clean-brand .apx-brand-mark{
+  border:0!important;outline:0!important;box-shadow:none!important;
+  border-radius:0!important;background:transparent!important;padding:0!important;
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
