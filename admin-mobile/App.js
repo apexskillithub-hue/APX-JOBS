@@ -122,6 +122,7 @@ export default function App() {
   const [stats, setStats] = useState({});
   const [rows, setRows] = useState([]);
   const [enquiryRows, setEnquiryRows] = useState([]);
+  const [coordinatorCallRows, setCoordinatorCallRows] = useState([]);
   const [staffRows, setStaffRows] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState('');
@@ -255,6 +256,15 @@ export default function App() {
     else setEnquiryRows(data || []);
   }, [roleOk]);
 
+  const loadCoordinatorCalls = useCallback(async () => {
+    if (!supabase || !roleOk) return;
+    const { data, error: callError } = await supabase.from('apx_coordinator_call_logs')
+      .select('id,enquiry_id,coordinator_email,call_status,remarks,follow_up_at,created_at')
+      .order('created_at', { ascending: false }).limit(12);
+    if (callError) setError(callError.message);
+    else setCoordinatorCallRows(data || []);
+  }, [roleOk]);
+
   const loadFinance = useCallback(async () => {
     if (!supabase || !roleOk) return;
     setLoadingData(true); setError('');
@@ -317,11 +327,11 @@ export default function App() {
 
   useEffect(() => {
     if (!roleOk) return;
-    if (tab === 'overview') { loadOverview(); loadStaff(); loadEnquiries(); }
+    if (tab === 'overview') { loadOverview(); loadStaff(); loadEnquiries(); loadCoordinatorCalls(); }
     else if (tab === 'staff') loadStaff();
     else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
     else loadTable(tab);
-  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff, loadEnquiries]);
+  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff, loadEnquiries, loadCoordinatorCalls]);
 
   // Keep the mobile workspace in sync with changes made in the web Admin Dashboard.
   useEffect(() => {
@@ -334,7 +344,8 @@ export default function App() {
       'apx_college_workshops', 'apx_workshop_registrations',
       'apx_training_activity', 'apx_internal_vacancies',
       'apx_company_empanelments', 'apx_staff_employees',
-      'apx_staff_payslips', 'payment_records'
+      'apx_staff_payslips', 'payment_records', 'apx_coordinator_accounts',
+      'apx_coordinator_assignments', 'apx_coordinator_call_logs'
     ];
     let refreshTimer;
     const refreshVisibleData = () => {
@@ -343,6 +354,7 @@ export default function App() {
         loadOverview();
         loadStaff();
         loadEnquiries();
+        loadCoordinatorCalls();
         if (tab === 'finance' && financeUnlocked) loadFinance();
         else if (tab !== 'overview') loadTable(tab);
       }, 250);
@@ -356,7 +368,7 @@ export default function App() {
       clearTimeout(refreshTimer);
       supabase.removeChannel(channel);
     };
-  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff, loadEnquiries]);
+  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff, loadEnquiries, loadCoordinatorCalls]);
 
   // Android system Back should return from a detail tab to Home instead of closing APX Admin.
   useEffect(() => {
@@ -635,6 +647,18 @@ export default function App() {
                 </View>
               );
             }) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading enquiries…' : 'No enquiries yet'}</Text><Text style={styles.emptyText}>New course enquiries will appear here with their submission date.</Text></View>}
+            <View style={styles.sectionHeadingRow}>
+              <Text style={styles.sectionTitle}>Coordinator Call Activity</Text>
+              <Text style={styles.sectionHint}>{coordinatorCallRows.length} latest</Text>
+            </View>
+            {coordinatorCallRows.length ? coordinatorCallRows.map(item => (
+              <View key={item.id} style={styles.record}>
+                <Text style={styles.financeListTitle}>{pretty(item.call_status)}</Text>
+                <Text style={styles.financeListSub}>{item.coordinator_email} · {item.created_at ? new Date(item.created_at).toLocaleString('en-IN') : ''}</Text>
+                {!!item.remarks && <Text style={styles.fieldValue}>{item.remarks}</Text>}
+                {!!item.follow_up_at && <Text style={styles.financeListSub}>Follow-up: {new Date(item.follow_up_at).toLocaleString('en-IN')}</Text>}
+              </View>
+            )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No coordinator calls logged yet</Text><Text style={styles.emptyText}>Coordinator call records will appear here automatically.</Text></View>}
             <View style={styles.infoCard}>
               <View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View>
               <View style={styles.infoCopy}><Text style={styles.infoTitle}>Connected to APX-JOBS</Text><Text style={styles.infoText}>Dashboard counts are read live from your existing APX database.</Text></View>
