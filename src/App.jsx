@@ -2260,24 +2260,18 @@ function App() {
   async function staffSetup(e) {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
-    if (!normalizedEmail || password.length < 8) return notice('Valid employee email and minimum 8-character password enter cheyyandi.', true)
+    if (!normalizedEmail || password.length < 8) return notice('Enter a valid employee email and a password with at least 8 characters.', true)
 
-    // An employee must first be added by Admin in Staff & Employees.
-    const { data: approvedInvite, error: approvalError } = await supabase.from('apx_staff_invites')
-      .select('email,is_active')
-      .eq('email', normalizedEmail)
-      .eq('is_active', true)
-      .maybeSingle()
-    if (approvalError) return notice('Employee approval check failed. Please try again.', true)
-    if (!approvedInvite) return notice('Ee email Employee list lo Admin add cheyyaledu. Admin Dashboard → Staff & Employees lo employee details add chesaka setup cheyyandi.', true)
-
+    // Supabase requires an authenticated session to read an employee's own invite.
+    // Sign-up is allowed here, but dashboard access is granted only after the
+    // authenticated login flow verifies an active Admin-created invite.
     const { error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password,
       options: { data: { role: 'staff' } }
     })
     if (error) return notice(error.message, true)
-    notice('Employee account created. Email verification complete chesi Employee Login lo sign in avvandi.')
+    notice('Account created. Verify your email, then sign in. Access is available only if Admin has approved this employee email.')
     setAuthMode('staff-login')
   }
 
@@ -3559,17 +3553,17 @@ function App() {
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
         <h2>{isCoordinatorSetup ? 'APX WORKS Coordinator Account Setup' : isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : 'APX WORKS Company / Coordinator Portal'}</h2>
-        <p className="apx-muted">{isCoordinatorSetup ? 'Coordinator account create cheskondi. Portal access Admin enable chesina email ki maatrame untundi.' : isStaffSetup ? 'Approved employee email tho first-time password set cheskondi. Employees ki Students Form and Attendance Sheet maatrame access.' : isStaffLogin ? 'APX WORKS employees kosam separate login. Students Form and Attendance Sheet access only.' : 'Admin, employee and coordinator login. Role batti separate dashboard open avuthundi.'}</p>
+        <p className="apx-muted">{isCoordinatorSetup ? 'Create your coordinator account. Portal access is limited to email addresses enabled by Admin.' : isStaffSetup ? 'Set a password for your employee account. Employees can access only Students Form and Attendance Sheet.' : isStaffLogin ? 'Separate employee sign-in. Access is limited to Students Form and Attendance Sheet.' : 'Sign in to the Admin, Employee, or Coordinator portal.'}</p>
         {Notice()}
         <form onSubmit={isCoordinatorSetup ? coordinatorSetup : isStaffSetup ? staffSetup : login}>
           <Field label={isCoordinatorSetup ? 'Coordinator Email' : isEmployeeArea ? 'Employee Email' : 'Login Email'} value={email} onChange={setEmail} type="email" required />
           <Field label="Password" value={password} onChange={setPassword} type="password" required />
-          <button className="apx-btn">{isCoordinatorSetup ? 'Create Coordinator Login' : isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
+          <button className="apx-btn">{isCoordinatorSetup ? 'Create Coordinator Account' : isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
         </form>
         {isStaffLogin && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-setup'); setEmail(''); setPassword('') }}>First-time Employee Account Setup</button>}
         {isStaffSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-login'); setEmail(''); setPassword('') }}>Back to Employee Login</button>}
         {isCoordinatorSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Back to Company Portal</button>}
-        {!isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-setup'); setEmail(''); setPassword('') }}>First-time Coordinator Account Setup</button>}
+        {!isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-setup'); setEmail(''); setPassword('') }}>First-time Coordinator Setup</button>}
       </div>
     )
   }
