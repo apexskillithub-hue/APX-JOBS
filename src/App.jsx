@@ -109,6 +109,15 @@ function getJobExperience(job) {
   return 'Not specified'
 }
 
+function isAppExperience() {
+  return Boolean(
+    window.navigator.standalone ||
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.Capacitor?.isNativePlatform?.() ||
+    window.ReactNativeWebView
+  )
+}
+
 function getPublicJobTitle(job) {
   return (job.title || 'Open Position').replace(/\s*[–-]\s*(Adobe|Capgemini|CGI)\s*$/i, '').trim()
 }
@@ -3523,14 +3532,14 @@ function App() {
             {groupJobs.length ? <div className="apx-job-poster-grid">{groupJobs.map(j => (
               <article className="apx-job-poster" key={j.id}>
                 <div className="apx-job-poster-top"><span>APX JOBS</span><span>WE ARE HIRING</span></div>
-                <h3>{getPublicJobTitle(j)}</h3>
-                <p className="apx-job-company">Company Name: Confidential</p>
+                <h3>{isAppExperience() ? j.title : getPublicJobTitle(j)}</h3>
+                <p className="apx-job-company">{isAppExperience() && j.company_name ? `Company Name: ${j.company_name}` : `Company Name: Confidential`}</p>
                 <div className="apx-job-poster-meta">
                   <span>{j.location || 'Location not specified'}</span>
                   <span>{j.job_type || 'Full Time'}</span>
                   <span>{j.salary || 'Salary not specified'}</span>
                 </div>
-                <p className="apx-job-description">{getPublicJobDescription(j)}</p>
+                <p className="apx-job-description">{isAppExperience() ? (j.description || '') : getPublicJobDescription(j)}</p>
                 <div className="apx-job-poster-actions">
                   <button className="apx-btn" onClick={() => {
                     setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${getPublicJobTitle(j)}`, qualification: '' })
