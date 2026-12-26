@@ -2060,7 +2060,43 @@ function App() {
       notice('Staff access check failed. Please try again.', true)
       return
     }
-    if (staffAccount?.is_active) {
+    if (staffAccount) {
+      if (!staffAccount.is_active) {
+        await supabase.auth.signOut()
+        setSession(null)
+        setRole('')
+        setPage('home')
+        notice('Employee access is currently disabled. Please contact APX WORKS Admin.', true)
+        return
+      }
+      setRole('staff')
+      setPage('staff')
+      await loadStaffData()
+      return
+    }
+
+    // First login after an Admin-approved employee has verified their email.
+    const normalizedStaffEmail = (user.email || '').trim().toLowerCase()
+    const { data: staffInvite, error: staffInviteError } = await supabase.from('apx_staff_invites')
+      .select('email,display_name,is_active')
+      .eq('email', normalizedStaffEmail)
+      .eq('is_active', true)
+      .maybeSingle()
+    if (staffInviteError) {
+      notice('Employee approval check failed. Please try again.', true)
+      return
+    }
+    if (staffInvite) {
+      const { error: createStaffError } = await supabase.from('apx_staff_accounts').insert({
+        user_id: user.id,
+        email: normalizedStaffEmail,
+        display_name: staffInvite.display_name || normalizedStaffEmail,
+        is_active: true
+      })
+      if (createStaffError) {
+        notice('Employee account setup failed: ' + createStaffError.message, true)
+        return
+      }
       setRole('staff')
       setPage('staff')
       await loadStaffData()
@@ -2214,16 +2250,15 @@ function App() {
   async function staffSetup(e) {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
-    if (normalizedEmail !== 'apx.hr@outlook.com') return notice('Ee staff account kosam approved email maatrame use cheyyali.', true)
-    if (password.length < 8) return notice('Password minimum 8 characters undali.', true)
-    const { data, error } = await supabase.auth.signUp({ email: normalizedEmail, password })
+    if (!normalizedEmail || password.length < 8) return notice('Valid employee email and minimum 8-character password enter cheyyandi.', true)
+    const { error } = await supabase.auth.signUp({
+      email: normalizedEmail,
+      password,
+      options: { data: { role: 'staff' } }
+    })
     if (error) return notice(error.message, true)
-    if (data.session) {
-      notice('Staff account ready. Students and Attendance access open avuthundi.')
-    } else {
-      notice('Account request successful. Email verification complete chesi login avvandi.')
-      setAuthMode('login')
-    }
+    notice('Employee account request created. Email verification complete chesi Employee Login lo sign in avvandi. Admin-approved emails ki maatrame access untundi.')
+    setAuthMode('staff-login')
   }
 
   async function login(e) {
@@ -2490,14 +2525,39 @@ function App() {
     }
     const { error } = await supabase.from('apx_staff_employees').insert(payload)
     if (error) return notice(error.message, true)
+    if (payload.email) {
+      const { error: inviteError } = await supabase.from('apx_staff_invites').upsert({
+        email: payload.email,
+        display_name: payload.full_name,
+        is_active: payload.employment_status === 'Active'
+      }, { onConflict: 'email' })
+      if (inviteError) return notice('Employee saved, but login approval could not be updated: ' + inviteError.message, true)
+    }
     setStaffEmployeeForm({ employee_code: '', full_name: '', mobile: '', email: '', designation: '', department: '', joining_date: new Date().toISOString().slice(0,10), duty_start_time: '09:00', duty_end_time: '18:00', hours_per_day: '8', monthly_salary: '', total_hours_month: '0', salary_month: new Date().toISOString().slice(0,7)+'-01', salary_paid_date: '', salary_status: 'Pending', employment_status: 'Active', notes: '' })
     notice('Employee added successfully.')
     await loadAdmin({ silent: true })
   }
 
   async function updateStaffEmployee(id, field, value) {
-    const { error } = await supabase.from('apx_staff_employees').update({ [field]: value, updated_at: new Date().toISOString() }).eq('id', id)
+    const previous = staffEmployees.find(x => x.id === id)
+    const { data, error } = await supabase.from('apx_staff_employees')
+      .update({ [field]: value, updated_at: new Date().toISOString() })
+      .eq('id', id).select('*').maybeSingle()
     if (error) return notice(error.message, true)
+    const oldEmail = (previous?.email || '').trim().toLowerCase()
+    const newEmail = (data?.email || '').trim().toLowerCase()
+    if (oldEmail && oldEmail !== newEmail) {
+      const { error: removeOldInviteError } = await supabase.from('apx_staff_invites').delete().eq('email', oldEmail)
+      if (removeOldInviteError) return notice('Employee updated, but previous login approval could not be cleared: ' + removeOldInviteError.message, true)
+    }
+    if (newEmail) {
+      const { error: inviteError } = await supabase.from('apx_staff_invites').upsert({
+        email: newEmail,
+        display_name: data.full_name,
+        is_active: data.employment_status === 'Active'
+      }, { onConflict: 'email' })
+      if (inviteError) return notice('Employee updated, but login approval could not be synced: ' + inviteError.message, true)
+    }
     notice('Employee details updated.')
     await loadAdmin({ silent: true })
   }
@@ -3343,7 +3403,10 @@ function App() {
           {session ? <>
             <button onClick={() => setPage(role)}>Dashboard</button>
             <button onClick={logout}>Logout</button>
-          </> : <button className="apx-portal-link" onClick={() => { setPage('auth'); setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal</button>}
+          </> : <>
+            <button className="apx-portal-link" onClick={() => { setPage('auth'); setAuthMode('staff-login'); setEmail(''); setPassword('') }}>Employee Login</button>
+            <button className="apx-portal-link" onClick={() => { setPage('auth'); setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal</button>
+          </>}
         </nav>
       </header>
     )
@@ -3483,7 +3546,9 @@ function App() {
           <Field label="Password" value={password} onChange={setPassword} type="password" required />
           <button className="apx-btn">{isCoordinatorSetup ? 'Create Coordinator Login' : isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
         </form>
-        {isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Back to Login</button>}
+        {isStaffLogin && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-setup'); setEmail(''); setPassword('') }}>First-time Employee Account Setup</button>}
+        {isStaffSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-login'); setEmail(''); setPassword('') }}>Back to Employee Login</button>}
+        {isCoordinatorSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Back to Company Portal</button>}
         {!isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-setup'); setEmail(''); setPassword('') }}>First-time Coordinator Account Setup</button>}
       </div>
     )
