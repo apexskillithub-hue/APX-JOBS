@@ -2054,28 +2054,7 @@ function App() {
       return
     }
 
-    const { data: staffAccount, error: staffAccountError } = await supabase.from('apx_staff_accounts')
-      .select('user_id,email,is_active').eq('user_id', user.id).maybeSingle()
-    if (staffAccountError) {
-      notice('Staff access check failed. Please try again.', true)
-      return
-    }
-    if (staffAccount) {
-      if (!staffAccount.is_active) {
-        await supabase.auth.signOut()
-        setSession(null)
-        setRole('')
-        setPage('home')
-        notice('Employee access is currently disabled. Please contact APX WORKS Admin.', true)
-        return
-      }
-      setRole('staff')
-      setPage('staff')
-      await loadStaffData()
-      return
-    }
-
-    // First login after an Admin-approved employee has verified their email.
+    // The Admin-managed invite remains the source of truth for employee access.
     const normalizedStaffEmail = (user.email || '').trim().toLowerCase()
     const { data: staffInvite, error: staffInviteError } = await supabase.from('apx_staff_invites')
       .select('email,display_name,is_active')
@@ -2086,6 +2065,37 @@ function App() {
       notice('Employee approval check failed. Please try again.', true)
       return
     }
+
+    const { data: staffAccount, error: staffAccountError } = await supabase.from('apx_staff_accounts')
+      .select('user_id,email,is_active').eq('user_id', user.id).maybeSingle()
+    if (staffAccountError) {
+      notice('Staff access check failed. Please try again.', true)
+      return
+    }
+    if (staffAccount && !staffInvite) {
+      await supabase.auth.signOut()
+      setSession(null)
+      setRole('')
+      setPage('home')
+      notice('Employee access is not approved or is currently disabled. Please contact APX WORKS Admin.', true)
+      return
+    }
+    if (staffAccount?.is_active && staffInvite) {
+      setRole('staff')
+      setPage('staff')
+      await loadStaffData()
+      return
+    }
+    if (staffAccount && !staffAccount.is_active) {
+      await supabase.auth.signOut()
+      setSession(null)
+      setRole('')
+      setPage('home')
+      notice('Employee access is currently disabled. Please contact APX WORKS Admin.', true)
+      return
+    }
+
+    // First login after an Admin-approved employee has verified their email.
     if (staffInvite) {
       const { error: createStaffError } = await supabase.from('apx_staff_accounts').insert({
         user_id: user.id,
