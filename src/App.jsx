@@ -1953,6 +1953,19 @@ function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!session?.user || role !== 'admin' || page !== 'admin') return
+    const channel = supabase.channel('apx-coordinator-admin-live-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'apx_coordinator_accounts' }, () => loadAdmin({ silent: true }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'apx_coordinator_assignments' }, () => loadAdmin({ silent: true }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'apx_coordinator_call_logs' }, () => loadAdmin({ silent: true }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'course_enquiries' }, () => loadAdmin({ silent: true }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'training_students' }, () => loadAdmin({ silent: true }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'training_payments' }, () => loadAdmin({ silent: true }))
+      .subscribe()
+    return () => { supabase.removeChannel(channel) }
+  }, [session, role, page])
+
   // Automatically sign out the Super Admin after 60 seconds without activity.
   // This only runs inside the admin dashboard; public pages and other roles are unaffected.
   useEffect(() => {
