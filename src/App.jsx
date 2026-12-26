@@ -2261,13 +2261,23 @@ function App() {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
     if (!normalizedEmail || password.length < 8) return notice('Valid employee email and minimum 8-character password enter cheyyandi.', true)
+
+    // An employee must first be added by Admin in Staff & Employees.
+    const { data: approvedInvite, error: approvalError } = await supabase.from('apx_staff_invites')
+      .select('email,is_active')
+      .eq('email', normalizedEmail)
+      .eq('is_active', true)
+      .maybeSingle()
+    if (approvalError) return notice('Employee approval check failed. Please try again.', true)
+    if (!approvedInvite) return notice('Ee email Employee list lo Admin add cheyyaledu. Admin Dashboard → Staff & Employees lo employee details add chesaka setup cheyyandi.', true)
+
     const { error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password,
       options: { data: { role: 'staff' } }
     })
     if (error) return notice(error.message, true)
-    notice('Employee account request created. Email verification complete chesi Employee Login lo sign in avvandi. Admin-approved emails ki maatrame access untundi.')
+    notice('Employee account created. Email verification complete chesi Employee Login lo sign in avvandi.')
     setAuthMode('staff-login')
   }
 
