@@ -88,7 +88,7 @@ const companyOpenings = []
 function getJobEmployer(job, companyRows = []) {
   const profile = companyRows.find(row => row.user_id === job.company_user_id)?.company_name
   if (profile) return profile
-  const text = \`\${job.title || ''} \${job.description || ''}\`
+  const text = String(job.title || '') + ' ' + String(job.description || '')
   const explicit = text.match(/Company(?: Name)?\s*:\s*([^\n.]+)/i)
   if (explicit && !/confidential|not specified/i.test(explicit[1])) return explicit[1].trim()
   if (/\bIBM\b/i.test(text) || /149979/.test(text)) return 'IBM'
@@ -97,13 +97,13 @@ function getJobEmployer(job, companyRows = []) {
 }
 
 function getJobCategory(job) {
-  const text = \`\${job.title || ''} \${job.description || ''}\`.toLowerCase()
+  const text = (String(job.title || '') + ' ' + String(job.description || '')).toLowerCase()
   if (/hr recruiter|human resources|international voice process|non[- ]?it|customer support|voice process/.test(text)) return 'Non-IT'
   return 'IT'
 }
 
 function getJobExperience(job) {
-  const text = \`\${job.title || ''} \${job.description || ''}\`.toLowerCase()
+  const text = (String(job.title || '') + ' ' + String(job.description || '')).toLowerCase()
   if (/fresher|freshers|entry[- ]level|0\s*[-–to]+\s*1\s*year|2026 passed[- ]outs|intern/.test(text)) return 'Freshers'
   if (/\b\d+\s*[-–+]\s*\d*\s*years?\b|\b\d+\+\s*years?\b|\d+–\d+\+? years?/.test(text)) return 'Experienced'
   return 'Not specified'
