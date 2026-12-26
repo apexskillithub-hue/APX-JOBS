@@ -125,6 +125,8 @@ function getPublicJobTitle(job) {
 function getPublicJobDescription(job) {
   let description = job.description || ''
   description = description.replace(/Company(?: Name)?\s*:\s*[^\n]+/gi, 'Company Name: Confidential')
+  description = description.replace(/Official Job Reference:[^\n]*/gi, 'Official Job Reference: Available on request')
+  description = description.replace(/Apply through the official careers listing:[^\n]*/gi, 'Apply through APX JOBS.')
   description = description.replace(/\b(Adobe|Capgemini|CGI|IBM|Tech Mahindra)\b/gi, 'Confidential')
   return description
 }
