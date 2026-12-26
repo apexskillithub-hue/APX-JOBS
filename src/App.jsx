@@ -2050,78 +2050,26 @@ function App() {
       return
     }
 
-    // Check Admin-approved employee access before coordinator access.
-    // If an email is assigned to both roles, the dedicated Employee Login opens the Employee Portal.
+    // Employee Portal is retired. Employee accounts cannot access a dashboard.
     const normalizedStaffEmail = (user.email || '').trim().toLowerCase()
-    const { data: staffInvite, error: staffInviteError } = await supabase.from('apx_staff_invites')
-      .select('email,display_name,is_active')
-      .eq('email', normalizedStaffEmail)
-      .eq('is_active', true)
-      .maybeSingle()
-    if (staffInviteError) {
-      notice('Employee approval check failed. Please try again.', true)
-      return
-    }
-
-    if (!staffInvite) {
-      const { data: coordinatorAccount, error: coordinatorError } = await supabase.from('apx_coordinator_accounts')
-        .select('email,display_name,is_active').eq('email', normalizedStaffEmail).eq('is_active', true).maybeSingle()
-      if (coordinatorError) {
-        notice('Coordinator access check failed. Please try again.', true)
-        return
-      }
-      if (coordinatorAccount) {
-        setRole('coordinator')
-        setPage('coordinator')
-        await loadCoordinatorData()
-        return
-      }
-    }
-
-    const { data: staffAccount, error: staffAccountError } = await supabase.from('apx_staff_accounts')
-      .select('user_id,email,is_active').eq('user_id', user.id).maybeSingle()
-    if (staffAccountError) {
-      notice('Staff access check failed. Please try again.', true)
-      return
-    }
-    if (staffAccount && !staffInvite) {
+    const [staffInviteResult, staffAccountResult] = await Promise.all([
+      supabase.from('apx_staff_invites').select('email').eq('email', normalizedStaffEmail).eq('is_active', true).maybeSingle(),
+      supabase.from('apx_staff_accounts').select('user_id').eq('user_id', user.id).maybeSingle()
+    ])
+    if (staffInviteResult.error || staffAccountResult.error) {
       await supabase.auth.signOut()
       setSession(null)
       setRole('')
       setPage('home')
-      notice('Employee access is not approved or is currently disabled. Please contact APX WORKS Admin.', true)
+      notice('Account access check failed. Please contact APX WORKS Admin.', true)
       return
     }
-    if (staffAccount?.is_active && staffInvite) {
-      setRole('staff')
-      setPage('staff')
-      await loadStaffData()
-      return
-    }
-    if (staffAccount && !staffAccount.is_active) {
+    if (staffInviteResult.data || staffAccountResult.data || user.user_metadata?.role === 'staff') {
       await supabase.auth.signOut()
       setSession(null)
       setRole('')
       setPage('home')
-      notice('Employee access is currently disabled. Please contact APX WORKS Admin.', true)
-      return
-    }
-
-    // First login after an Admin-approved employee has verified their email.
-    if (staffInvite) {
-      const { error: createStaffError } = await supabase.from('apx_staff_accounts').insert({
-        user_id: user.id,
-        email: normalizedStaffEmail,
-        display_name: staffInvite.display_name || normalizedStaffEmail,
-        is_active: true
-      })
-      if (createStaffError) {
-        notice('Employee account setup failed: ' + createStaffError.message, true)
-        return
-      }
-      setRole('staff')
-      setPage('staff')
-      await loadStaffData()
+      notice('Employee Portal is no longer available. Please contact APX WORKS Admin.', true)
       return
     }
 
@@ -2267,50 +2215,6 @@ function App() {
     if (error) return notice(error.message, true)
     notice('Coordinator account request created. Email verification complete chesi login avvandi. Admin enable chesina email ki maatrame portal access untundi.')
     setAuthMode('login')
-  }
-
-  async function staffSetup(e) {
-    e.preventDefault()
-    const normalizedEmail = email.trim().toLowerCase()
-    if (!normalizedEmail || password.length < 8) return notice('Enter a valid employee email and a password with at least 8 characters.', true)
-    if (password !== confirmPassword) return notice('New Password and Confirm Password do not match.', true)
-
-    // Supabase requires an authenticated session to read an employee's own invite.
-    // Sign-up is allowed here, but dashboard access is granted only after the
-    // authenticated login flow verifies an active Admin-created invite.
-    const { error } = await supabase.auth.signUp({
-      email: normalizedEmail,
-      password,
-      options: { data: { role: 'staff' } }
-    })
-    if (error) return notice(error.message, true)
-    notice('Account created. Verify your email if prompted, then sign in to open the Employee Portal.')
-    setPassword('')
-    setConfirmPassword('')
-    setAuthMode('staff-login')
-  }
-
-  async function sendEmployeePasswordReset() {
-    const normalizedEmail = email.trim().toLowerCase()
-    if (!normalizedEmail) return notice('Enter your employee email first.', true)
-    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-      redirectTo: window.location.origin
-    })
-    if (error) return notice(error.message, true)
-    notice('Password reset link sent. Open the email on this device, set a new password, then sign in.')
-  }
-
-  async function saveRecoveredPassword(e) {
-    e.preventDefault()
-    if (password.length < 8) return notice('Password minimum 8 characters undali.', true)
-    if (password !== confirmPassword) return notice('New Password and Confirm Password do not match.', true)
-    const { error } = await supabase.auth.updateUser({ password })
-    if (error) return notice(error.message, true)
-    setRecoveryMode(false)
-    setConfirmPassword('')
-    setPassword('')
-    setAuthMode('staff-login')
-    notice('Password updated successfully. Employee Login lo new password use cheyyandi.')
   }
 
   async function login(e) {
@@ -3456,7 +3360,6 @@ function App() {
             <button onClick={() => setPage(role)}>Dashboard</button>
             <button onClick={logout}>Logout</button>
           </> : <>
-            <button className="apx-portal-link" onClick={() => { setPage('auth'); setAuthMode('staff-login'); setEmail(''); setPassword('') }}>Employee Login</button>
             <button className="apx-portal-link" onClick={() => { setPage('auth'); setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal</button>
           </>}
         </nav>
@@ -3584,27 +3487,19 @@ function App() {
   }
 
   function AuthPage() {
-    const isStaffSetup = authMode === 'staff-setup'
-    const isStaffLogin = authMode === 'staff-login'
     const isCoordinatorSetup = authMode === 'coordinator-setup'
-    const isPasswordRecovery = authMode === 'password-recovery' || recoveryMode
-    const isEmployeeArea = isStaffSetup || isStaffLogin || isCoordinatorSetup
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>{isPasswordRecovery ? 'Set New Employee Password' : isCoordinatorSetup ? 'APX WORKS Coordinator Account Setup' : isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : 'APX WORKS Company / Coordinator Portal'}</h2>
-        <p className="apx-muted">{isPasswordRecovery ? 'Choose a new password for your approved employee account.' : isCoordinatorSetup ? 'Create your coordinator account. Portal access is limited to email addresses enabled by Admin.' : isStaffSetup ? 'Set a password for your employee account. Employees can access only Students Form and Attendance Sheet.' : isStaffLogin ? 'Separate employee sign-in. Access is limited to Students Form and Attendance Sheet.' : 'Sign in to the Admin, Employee, or Coordinator portal.'}</p>
+        <h2>{isCoordinatorSetup ? 'APX WORKS Coordinator Account Setup' : 'APX WORKS Admin / Coordinator Portal'}</h2>
+        <p className="apx-muted">{isCoordinatorSetup ? 'Create your coordinator account. Portal access is limited to email addresses enabled by Admin.' : 'Sign in to the Admin or Coordinator portal.'}</p>
         {Notice()}
-        <form onSubmit={isPasswordRecovery ? saveRecoveredPassword : isCoordinatorSetup ? coordinatorSetup : isStaffSetup ? staffSetup : login}>
+        <form onSubmit={isCoordinatorSetup ? coordinatorSetup : login}>
           <Field label={isCoordinatorSetup ? 'Coordinator Email' : isEmployeeArea ? 'Employee Email' : 'Login Email'} value={email} onChange={setEmail} type="email" required />
-          <Field label={isStaffSetup || isPasswordRecovery ? 'New Password' : 'Password'} value={password} onChange={setPassword} type="password" required />
-          {(isStaffSetup || isPasswordRecovery) && <Field label="Confirm Password" value={confirmPassword} onChange={setConfirmPassword} type="password" required />}
-          <button className="apx-btn">{isPasswordRecovery ? 'Save New Password' : isCoordinatorSetup ? 'Create Coordinator Account' : isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
+          <Field label="Password" value={password} onChange={setPassword} type="password" required />
+          <button className="apx-btn">{isCoordinatorSetup ? 'Create Coordinator Account' : 'Login & Open Dashboard'}</button>
         </form>
-        {isStaffLogin && <><button type="button" className="apx-btn2" onClick={sendEmployeePasswordReset}>Forgot Password? Send Reset Link</button><button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-setup'); setEmail(''); setPassword(''); setConfirmPassword('') }}>First-time Employee Account Setup</button></>}
-        {isPasswordRecovery && <button type="button" className="apx-btn2" onClick={() => { setRecoveryMode(false); setAuthMode('staff-login'); setPassword(''); setConfirmPassword('') }}>Back to Employee Login</button>}
-        {isStaffSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('staff-login'); setEmail(''); setPassword(''); setConfirmPassword('') }}>Back to Employee Login</button>}
         {isCoordinatorSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Back to Company Portal</button>}
-        {!isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-setup'); setEmail(''); setPassword('') }}>First-time Coordinator Setup</button>}
+        {!isCoordinatorSetup && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-setup'); setEmail(''); setPassword('') }}>First-time Coordinator Setup</button>}
       </div>
     )
   }
@@ -4925,7 +4820,6 @@ function App() {
         {page === 'company' && role === 'company' && CompanyDashboard()}
         {page === 'recruiter' && role === 'recruiter' && RecruiterDashboard()}
         {page === 'admin' && role === 'admin' && AdminDashboard()}
-        {page === 'staff' && role === 'staff' && StaffDashboard()}
         {page === 'coordinator' && role === 'coordinator' && CoordinatorDashboard()}
 
         {page === 'admin' && role !== 'admin' && (
