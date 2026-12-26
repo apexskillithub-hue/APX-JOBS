@@ -2041,20 +2041,8 @@ function App() {
       return
     }
 
-    const { data: coordinatorAccount, error: coordinatorError } = await supabase.from('apx_coordinator_accounts')
-      .select('email,display_name,is_active').eq('email', (user.email || '').toLowerCase()).eq('is_active', true).maybeSingle()
-    if (coordinatorError) {
-      notice('Coordinator access check failed. Please try again.', true)
-      return
-    }
-    if (coordinatorAccount) {
-      setRole('coordinator')
-      setPage('coordinator')
-      await loadCoordinatorData()
-      return
-    }
-
-    // The Admin-managed invite remains the source of truth for employee access.
+    // Check Admin-approved employee access before coordinator access.
+    // If an email is assigned to both roles, the dedicated Employee Login opens the Employee Portal.
     const normalizedStaffEmail = (user.email || '').trim().toLowerCase()
     const { data: staffInvite, error: staffInviteError } = await supabase.from('apx_staff_invites')
       .select('email,display_name,is_active')
@@ -2064,6 +2052,21 @@ function App() {
     if (staffInviteError) {
       notice('Employee approval check failed. Please try again.', true)
       return
+    }
+
+    if (!staffInvite) {
+      const { data: coordinatorAccount, error: coordinatorError } = await supabase.from('apx_coordinator_accounts')
+        .select('email,display_name,is_active').eq('email', normalizedStaffEmail).eq('is_active', true).maybeSingle()
+      if (coordinatorError) {
+        notice('Coordinator access check failed. Please try again.', true)
+        return
+      }
+      if (coordinatorAccount) {
+        setRole('coordinator')
+        setPage('coordinator')
+        await loadCoordinatorData()
+        return
+      }
     }
 
     const { data: staffAccount, error: staffAccountError } = await supabase.from('apx_staff_accounts')
