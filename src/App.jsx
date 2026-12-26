@@ -3213,7 +3213,7 @@ function App() {
   <Style ss:ID="Body"><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="0"/><Font ss:FontName="Arial" ss:Size="10"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E5E5E5"/></Borders></Style>
  </Styles>
  ${sheet('Enquiries', ['Name', 'Mobile', 'Email', 'Course / Service', 'Qualification / Organization', 'Status', 'Submitted Date'], enquiries.map(e => [e.full_name, e.mobile, e.email, e.program_name, e.qualification, e.status, dateText(e.created_at)]))}
- ${sheet('Jobs', ['Company', 'Job Title', 'Location', 'Salary', 'Job Type', 'Openings', 'Status', 'Created Date'], allJobs.map(j => [companyName(j.company_user_id), j.title, j.location, j.salary, j.job_type, j.openings, j.status, dateText(j.created_at)]))}
+ ${sheet('Jobs', ['Company', 'Job Title', 'Location', 'Salary', 'Job Type', 'Positions', 'Status', 'Created Date'], allJobs.map(j => [companyName(j.company_user_id), j.title, j.location, j.salary, j.job_type, j.openings, j.status, dateText(j.created_at)]))}
  ${sheet('Candidates', ['Full Name', 'Mobile', 'Email', 'Qualification', 'Skills', 'Preferred Location', 'Created Date'], adminCandidates.map(p => [p.full_name, p.mobile, p.email, p.qualification, p.skills, p.preferred_location, dateText(p.created_at)]))}
  ${sheet('Companies', ['Company', 'Contact Person', 'Email', 'Mobile', 'Location', 'Created Date'], companies.map(p => [p.company_name, p.contact_person, p.official_email, p.mobile, p.location, dateText(p.created_at)]))}
  ${sheet('Applications', ['Candidate', 'Mobile', 'Email', 'Job Title', 'Company', 'Status', 'Applied Date'], adminApplications.map(a => { const p = candidateFor(a.candidate_user_id); const j = jobFor(a.job_id); return [p.full_name, p.mobile, p.email, j.title, companyName(j.company_user_id), a.application_status, dateText(a.created_at)] }))}
@@ -3370,7 +3370,7 @@ function App() {
               setPage('enquiry')
             }}>Apply / Enquire</button>
           </div>
-        )) : <div className="apx-card apx-empty">No matching company openings. Try another search.</div>}
+        )) : <div className="apx-card apx-empty">No matching company jobs. Try another search.</div>}
         {filteredJobs.length > 0 && <>
           <h3>Other Active Jobs</h3>
           {filteredJobs.map(j => (
@@ -3659,7 +3659,7 @@ function App() {
                 <option>Full Time</option><option>Part Time</option><option>Contract</option><option>Internship</option>
               </select>
             </label>
-            <Field label="Openings" type="number" value={jobForm.openings} onChange={v => setJobForm({ ...jobForm, openings: v })} />
+            <Field label="Positions" type="number" value={jobForm.openings} onChange={v => setJobForm({ ...jobForm, openings: v })} />
             <button className="apx-btn">Submit Job for Approval</button>
           </form>
         </div>
@@ -3682,7 +3682,7 @@ function App() {
           <div className="apx-card"><h3>Applicants</h3><h2>{applicants.length}</h2></div>
         </div>
         <div className="apx-card">
-          <h3>Assigned Job Openings</h3>
+          <h3>Assigned Jobs</h3>
           {myJobs.map(j => <p key={j.id}>{j.title} — {j.location} — {j.status}</p>)}
         </div>
         {Applicants()}
@@ -4585,14 +4585,14 @@ function App() {
             <div className="apx-hero">
               <p className="apx-hero-tag">APX WORKS | INTERNAL CAREERS</p>
               <h1>Build Your Career With APX WORKS</h1>
-              <p>Explore job opportunities within APX WORKS. This portal displays APX WORKS openings only; vacancies from other companies are listed separately under Find Jobs.</p>
+              <p>Explore job opportunities within APX WORKS. This portal displays APX WORKS roles only; vacancies from other companies are listed separately under Find Jobs.</p>
             </div>
             {internalVacancies.length ? internalVacancies.filter(item => item.status === 'Open').map(item => <div className="apx-card" key={item.id} style={{ maxWidth: 900, margin: '20px auto' }}>
               <h2>{item.title}</h2><p className="apx-muted">{item.department || 'APX WORKS'} · {item.employment_type} · {item.location || 'Location not specified'}</p>
               {item.salary_range && <p><b>Salary / Stipend:</b> {item.salary_range}</p>}
               {item.description && <p>{item.description}</p>}{item.requirements && <p><b>Requirements:</b> {item.requirements}</p>}
               <button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `APX WORKS Career: ${item.title}`, qualification: '' }); setPage('enquiry') }}>Apply for this Role</button>
-            </div>) : <div className="apx-card" style={{ maxWidth: 760, margin: '24px auto', textAlign: 'center' }}><h2>Current Openings</h2><p>There are no active APX WORKS vacancies at the moment.</p><p className="apx-muted">Please check back later for new openings.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'APX WORKS Career Interest', qualification: '' }); setPage('enquiry') }}>Register Your Interest</button></div>}
+            </div>) : <div className="apx-card" style={{ maxWidth: 760, margin: '24px auto', textAlign: 'center' }}><h2>Current Roles</h2><p>There are no active APX WORKS vacancies at the moment.</p><p className="apx-muted">Please check back later for new roles.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'APX WORKS Career Interest', qualification: '' }); setPage('enquiry') }}>Register Your Interest</button></div>}
           </section>
         )}
 
