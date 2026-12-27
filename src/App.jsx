@@ -3344,21 +3344,47 @@ function App() {
         )) : <div className="apx-card apx-empty">No matching company openings. Try another search.</div>}
         {filteredJobs.length > 0 && <>
           <h3>Other Active Jobs</h3>
-          {filteredJobs.map(j => (
-            <div className="apx-card" key={j.id}>
-              <h3>{j.title}</h3>
-              <b>{j.company_name}</b>
-              <p className="apx-muted">{j.location || 'Location not specified'} · {j.job_type} · {j.salary || 'Salary not specified'}</p>
-              <p>{j.description}</p>
-              <button className="apx-btn" onClick={() => {
-                setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${j.title}`, qualification: '' })
-                setMessage('')
-                setIsError(false)
-                setPage('enquiry')
-              }}>Apply Now</button>
-              <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
-            </div>
-          ))}
+          {filteredJobs.map(j => {
+            const descriptionParts = String(j.description || '').split(/(?=(?:Position|Company Name|Work Mode|Training Duration|Working Hours|Salary During Training|After Training|Eligibility|Required Skills|Roles & Responsibilities|Responsibilities|Benefits)\\s*:)/i).filter(Boolean)
+            const hasStructuredDescription = descriptionParts.some(part => /^(Position|Work Mode|Training Duration|Working Hours|Salary During Training|After Training|Eligibility|Required Skills|Roles & Responsibilities|Responsibilities|Benefits)\\s*:/i.test(part))
+            return (
+              <article className="apx-card apx-job-card" key={j.id}>
+                <div className="apx-job-card-top">
+                  <span className="apx-job-type">{j.job_type || 'Job Opportunity'}</span>
+                  <span className="apx-job-location">{j.location || 'Location not specified'}</span>
+                </div>
+                <h3 className="apx-job-title">{j.title}</h3>
+                <p className="apx-job-company">Company Name: Confidential</p>
+                <div className="apx-job-salary">
+                  <span>Salary</span>
+                  <strong>{j.salary || 'As per company norms'}</strong>
+                </div>
+                {j.description && (hasStructuredDescription ? (
+                  <div className="apx-job-description">
+                    {descriptionParts.map((part, index) => {
+                      const colon = part.indexOf(':')
+                      const heading = colon > -1 ? part.slice(0, colon).trim() : ''
+                      const detail = colon > -1 ? part.slice(colon + 1).trim() : part.trim()
+                      if (/^Company Name$/i.test(heading) || !detail) return null
+                      return <section className="apx-job-detail-section" key={index}>
+                        {heading && <h4>{heading}</h4>}
+                        <p>{detail.replace(/\\s*[•·]\\s*/g, ' · ')}</p>
+                      </section>
+                    })}
+                  </div>
+                ) : <div className="apx-job-description"><p>{j.description}</p></div>)}
+                <div className="apx-job-actions">
+                  <button className="apx-btn" onClick={() => {
+                    setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${j.title}`, qualification: '' })
+                    setMessage('')
+                    setIsError(false)
+                    setPage('enquiry')
+                  }}>Apply Now</button>
+                  <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
+                </div>
+              </article>
+            )
+          })}
         </>}
       </section>
     )
