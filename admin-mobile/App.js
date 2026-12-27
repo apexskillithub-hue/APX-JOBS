@@ -659,9 +659,6 @@ export default function App() {
               <Text style={styles.dashboardHeroTitle}>Your workspace, at a glance.</Text>
               <Text style={styles.dashboardHeroSub}>Monitor hiring, training, staff and business activity from one place.</Text>
               <View style={styles.dashboardQuickRow}>
-                <Pressable style={styles.dashboardQuickButton} onPress={() => { setTab('hrms'); setHrmsSection('attendance'); }}>
-                  <Text style={styles.dashboardQuickIcon}>HR</Text><Text style={styles.dashboardQuickText}>HRMS</Text>
-                </Pressable>
                 <Pressable style={styles.dashboardQuickButton} onPress={() => setTab('staff')}>
                   <Text style={styles.dashboardQuickIcon}>♙</Text><Text style={styles.dashboardQuickText}>Staff</Text>
                 </Pressable>
