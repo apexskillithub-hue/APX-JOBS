@@ -487,3 +487,110 @@ body {
   .apx-admin-metric strong { font-size:23px; }
   .apx-admin-overview-panels { grid-template-columns:1fr; }
 }
+
+
+/* APX admin dashboard: force the shell to use the full viewport.
+   The old outer grid made the shell occupy one narrow grid column on phones. */
+#root .apx-admin-dashboard {
+  display: block !important;
+  width: 100% !important;
+  max-width: 1480px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  padding: 22px !important;
+  text-align: left !important;
+}
+#root .apx-admin-shell {
+  display: grid !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  grid-template-columns: 230px minmax(0,1fr) !important;
+  gap: 18px !important;
+  align-items: start !important;
+}
+#root .apx-admin-main { width:100% !important; min-width:0 !important; }
+#root .apx-admin-main > * { min-width:0 !important; }
+#root .apx-admin-metric-grid { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
+#root .apx-admin-secondary-metrics { margin-top:0 !important; }
+#root .apx-admin-analytics-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:14px !important;
+  margin:16px 0 !important;
+}
+#root .apx-admin-chart-bars,
+#root .apx-admin-revenue-bars {
+  height:190px;
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  align-items:end;
+  gap:12px;
+  padding:14px 4px 0;
+  border-bottom:1px solid #e6edf4;
+}
+#root .apx-admin-chart-column,
+#root .apx-admin-revenue-column {
+  height:100%;
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+}
+#root .apx-admin-chart-column i,
+#root .apx-admin-revenue-column i {
+  display:block;
+  width:min(34px,70%);
+  min-height:3px;
+  background:linear-gradient(180deg,#13b8ad,#087f86);
+  border-radius:7px 7px 2px 2px;
+}
+#root .apx-admin-chart-column b,
+#root .apx-admin-revenue-column b {
+  color:#28415c;
+  font-size:10px;
+  line-height:1.2;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#root .apx-admin-chart-column small,
+#root .apx-admin-revenue-column small { color:#718096; font-size:10px; }
+#root .apx-admin-leave-number {
+  color:#173451;
+  font-size:40px;
+  font-weight:800;
+  margin:12px 0 5px;
+}
+@media(max-width:900px) {
+  #root .apx-admin-dashboard { padding:14px !important; }
+  #root .apx-admin-shell {
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:12px !important;
+  }
+  #root .apx-admin-sidebar {
+    position:relative !important;
+    top:auto !important;
+    width:100% !important;
+    min-height:0 !important;
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:5px !important;
+    padding:12px !important;
+  }
+  #root .apx-admin-sidebar-brand { grid-column:1/-1 !important; }
+  #root .apx-admin-sidebar-label,
+  #root .apx-admin-sidebar-foot { display:none !important; }
+  #root .apx-admin-sidebar button { min-width:0 !important; padding:10px 8px !important; font-size:12px !important; }
+}
+@media(max-width:600px) {
+  #root .apx-admin-dashboard { padding:10px !important; }
+  #root .apx-admin-sidebar { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  #root .apx-admin-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+  #root .apx-admin-metric { min-width:0 !important; padding:12px !important; }
+  #root .apx-admin-metric strong { font-size:22px !important; }
+  #root .apx-admin-analytics-grid { grid-template-columns:minmax(0,1fr) !important; gap:10px !important; }
+  #root .apx-admin-overview-panels { grid-template-columns:minmax(0,1fr) !important; }
+  #root .apx-admin-heading { width:100% !important; }
+}
