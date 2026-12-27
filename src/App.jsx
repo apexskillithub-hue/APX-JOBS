@@ -246,6 +246,25 @@ const css = `
   color:#263548!important;-webkit-text-fill-color:#263548!important;
 }
 
+/* Explicitly render the overview workspace and all dashboard visualisations. */
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"]{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;min-height:400px!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-analytics-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-overview-panel,
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-workforce-chart,
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-overview-panels{
+  display:block!important;visibility:visible!important;opacity:1!important;
+}
+@media(max-width:760px){
+  #root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-analytics-grid{
+    grid-template-columns:1fr!important;
+  }
+}
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 *{box-sizing:border-box}
