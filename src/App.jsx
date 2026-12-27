@@ -1880,6 +1880,8 @@ function App() {
   const [authRole, setAuthRole] = useState('candidate')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [companyName, setCompanyName] = useState('')
@@ -2114,8 +2116,16 @@ function App() {
       }
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
+      if (event === 'PASSWORD_RECOVERY') {
+        setPage('auth')
+        setAuthMode('coordinator-reset')
+        setNewPassword('')
+        setConfirmNewPassword('')
+        setMessage('Email verified. Create your new coordinator password.')
+        setIsError(false)
+      }
     })
 
     return () => {
@@ -2371,6 +2381,34 @@ function App() {
       notice('Account request successful. Email verification complete chesi login avvandi.')
       setAuthMode('login')
     }
+  }
+
+  async function requestCoordinatorPasswordReset(e) {
+    e.preventDefault()
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!normalizedEmail) { notice('Enter your coordinator email address.', true); return }
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: `${window.location.origin}/coordinator?reset=1`
+    })
+    if (error) { notice(error.message, true); return }
+    notice('Password reset link sent. Check your coordinator email inbox and open the verification link on this device.')
+  }
+
+  async function saveCoordinatorPassword(e) {
+    e.preventDefault()
+    if (newPassword.length < 8) { notice('Password must be at least 8 characters.', true); return }
+    if (newPassword !== confirmNewPassword) { notice('New Password and Confirm Password do not match.', true); return }
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) { notice(error.message, true); return }
+    await supabase.auth.signOut()
+    setSession(null)
+    setRole('')
+    setPassword('')
+    setNewPassword('')
+    setConfirmNewPassword('')
+    setAuthMode('coordinator-login')
+    setPage('auth')
+    notice('Password updated successfully. Please login with your new password.')
   }
 
   async function login(e) {
@@ -3568,9 +3606,36 @@ function App() {
 
   function AuthPage() {
     const isStaffSetup = authMode === 'staff-setup'
+    const isCoordinatorReset = authMode === 'coordinator-reset'
+    const isCoordinatorForgot = authMode === 'coordinator-forgot'
     const isStaffLogin = authMode === 'staff-login'
     const isCoordinatorLogin = authMode === 'coordinator-login'
     const isEmployeeArea = isStaffSetup || isStaffLogin
+    if (isCoordinatorReset) return (
+      <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
+        <h2>Set New Coordinator Password</h2>
+        <p className="apx-muted">Email verification complete. Create a secure password for the coordinator account.</p>
+        {Notice()}
+        <form onSubmit={saveCoordinatorPassword}>
+          <Field label="New Password" value={newPassword} onChange={setNewPassword} type="password" required />
+          <Field label="Confirm Password" value={confirmNewPassword} onChange={setConfirmNewPassword} type="password" required />
+          <p className="apx-muted">Minimum 8 characters. Both passwords must match.</p>
+          <button className="apx-btn" type="submit" disabled={newPassword.length < 8 || newPassword !== confirmNewPassword}>Update Password</button>
+        </form>
+      </div>
+    )
+    if (isCoordinatorForgot) return (
+      <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
+        <h2>Reset Coordinator Password</h2>
+        <p className="apx-muted">Enter your coordinator email. We will send a secure password reset link.</p>
+        {Notice()}
+        <form onSubmit={requestCoordinatorPasswordReset}>
+          <Field label="Coordinator Email" value={email} onChange={setEmail} type="email" required />
+          <button className="apx-btn" type="submit">Send Reset Link</button>
+        </form>
+        <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-login'); setPassword('') }}>Back to Coordinator Login</button>
+      </div>
+    )
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
         <h2>{isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : isCoordinatorLogin ? 'APX WORKS Coordinator Login' : 'APX WORKS Company Portal'}</h2>
@@ -3582,7 +3647,10 @@ function App() {
           <button className="apx-btn">{isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : isCoordinatorLogin ? 'Coordinator Login' : 'Login & Open Dashboard'}</button>
         </form>
         {isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal Login</button>}
-        {isCoordinatorLogin && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Admin Login</button>}
+        {isCoordinatorLogin && <>
+          <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-forgot'); setEmail('hr@apxworks.onmicrosoft.com'); setPassword(''); setMessage(''); }}>Forgot Password? / Set New Password</button>
+          <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Admin Login</button>
+        </>}
       </div>
     )
   }
