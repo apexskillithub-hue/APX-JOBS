@@ -3805,6 +3805,40 @@ function App() {
           <div className="apx-admin-overview-panel"><h3>Recent Enquiries</h3>{enquiries.slice(0,5).map((item,index)=><div className="apx-admin-activity" key={item.id || index}><span className="apx-admin-activity-dot"/><div><b>{item.full_name || item.name || 'New enquiry'}</b><small>{item.program_name || item.course_name || item.enquiry_type || 'Course / service enquiry'}</small></div></div>)}{!enquiries.length&&<p className="apx-muted">No enquiries recorded yet.</p>}</div>
           <div className="apx-admin-overview-panel"><h3>Recent Activity & Payments</h3>{recentActivityItems.map(item=><div className="apx-admin-activity" key={item.key}><span className="apx-admin-activity-dot"/><div><b>{item.title}</b><small>{item.detail} · {new Date(item.date).toLocaleDateString('en-IN')}</small></div></div>)}{!recentActivityItems.length&&<p className="apx-muted">No recent activity recorded yet.</p>}</div>
         </div>
+        <div className="apx-admin-category" id="apx-admin-onboarding" data-apx-module="onboarding">
+          <h3>Employee Onboarding</h3>
+          <p className="apx-muted">New joiner checklist based on saved employee profiles.</p>
+          <div className="apx-admin-metric-grid">
+            <div className="apx-admin-metric"><span>Total Profiles</span><strong>{staffEmployees.length}</strong></div>
+            <div className="apx-admin-metric"><span>Profile Complete</span><strong>{staffEmployees.filter(x=>x.full_name&&x.mobile&&x.email&&x.designation&&x.department&&x.joining_date).length}</strong></div>
+            <div className="apx-admin-metric"><span>Details Pending</span><strong>{staffEmployees.filter(x=>!x.mobile||!x.email||!x.designation||!x.department||!x.joining_date).length}</strong></div>
+            <div className="apx-admin-metric"><span>Active Employees</span><strong>{activeEmployeeCount}</strong></div>
+          </div>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Employee</th><th>Department / Role</th><th>Joining Date</th><th>Checklist</th></tr></thead><tbody>
+            {staffEmployees.map(emp=>{const missing=[!emp.mobile&&'Mobile',!emp.email&&'Email',!emp.designation&&'Designation',!emp.department&&'Department',!emp.joining_date&&'Joining date'].filter(Boolean);return <tr key={emp.id}><td><b>{emp.full_name}</b></td><td>{emp.department||'—'}<small>{emp.designation||'Role pending'}</small></td><td>{emp.joining_date||'Not set'}</td><td>{missing.length?missing.join(', ') : 'Profile complete'}</td></tr>})}
+            {!staffEmployees.length&&<tr><td colSpan="4">No employees yet. Add an employee to begin onboarding.</td></tr>}
+          </tbody></table></div>
+          <button type="button" className="apx-button" onClick={()=>openModule('employees')}>+ Add Employee</button>
+        </div>
+        <div className="apx-admin-category" id="apx-admin-offers" data-apx-module="offers">
+          <h3>Offer Letter Release</h3>
+          <p className="apx-muted">Prepare a print-ready offer draft from an employee record. Verify all details before signing and release.</p>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Employee</th><th>Designation</th><th>Monthly Salary</th><th>Joining Date</th><th>Action</th></tr></thead><tbody>
+            {staffEmployees.map(emp=><tr key={emp.id}><td><b>{emp.full_name}</b><small>{emp.email||emp.mobile||''}</small></td><td>{emp.designation||'—'}</td><td>₹{Number(emp.monthly_salary||0).toLocaleString('en-IN')}</td><td>{emp.joining_date||'—'}</td><td><button type="button" className="apx-button" onClick={()=>{const w=window.open('','_blank');if(!w)return;w.document.write('<html><head><title>APX WORKS Offer Letter</title></head><body style="font-family:Arial;max-width:760px;margin:50px auto;line-height:1.7"><h1 style="text-align:center;color:#6425a5">APX WORK’S</h1><h2 style="text-align:center">OFFER OF EMPLOYMENT</h2><p>Date: '+new Date().toLocaleDateString('en-IN')+'</p><p>Dear '+String(emp.full_name||'').replace(/[&<>]/g,'')+',</p><p>We are pleased to offer you the position of '+String(emp.designation||'').replace(/[&<>]/g,'')+' in '+String(emp.department||'').replace(/[&<>]/g,'')+'.</p><p>Your joining date is '+String(emp.joining_date||'To be confirmed')+'. Monthly gross salary: ₹'+Number(emp.monthly_salary||0).toLocaleString('en-IN')+'.</p><p>Please confirm your acceptance and complete the onboarding formalities with HR.</p><br><br><p>For APX WORK’S</p><br><p>Authorised Signatory</p><script>window.onload=()=>window.print()</script></body></html>');w.document.close();}}>Preview / Print Offer</button></td></tr>)}
+            {!staffEmployees.length&&<tr><td colSpan="5">Add an employee profile before preparing an offer letter.</td></tr>}
+          </tbody></table></div>
+          <p className="apx-muted">Print-ready draft only. Admin must verify, sign and formally issue the offer.</p>
+        </div>
+        <div className="apx-admin-category" id="apx-admin-reports" data-apx-module="reports">
+          <h3>Reports & Analytics</h3>
+          <div className="apx-admin-metric-grid">
+            <div className="apx-admin-metric"><span>Employees</span><strong>{staffEmployees.length}</strong></div>
+            <div className="apx-admin-metric"><span>Training Students</span><strong>{trainingStudents.length}</strong></div>
+            <div className="apx-admin-metric"><span>Applications</span><strong>{adminStats.applications}</strong></div>
+            <div className="apx-admin-metric"><span>Enquiries</span><strong>{enquiries.length}</strong></div>
+          </div>
+          <div className="apx-admin-overview-panel"><h3>Department Distribution</h3>{Array.from(new Set(staffEmployees.map(x=>x.department||'Unassigned'))).map(dept=>{const count=staffEmployees.filter(x=>(x.department||'Unassigned')===dept).length;return <div className="apx-admin-progress-row" key={dept}><span>{dept}</span><b>{count}</b><div><span style={{width:(count/Math.max(1,staffEmployees.length)*100)+'%'}}/></div></div>})}{!staffEmployees.length&&<p className="apx-muted">Employee data will appear here after records are added.</p>}</div>
+        </div>
         <div className="apx-admin-category" id="apx-admin-employees" data-apx-module="employees">
           <h3>👥 Staff &amp; Employees</h3>
           <div className="apx-admin-module-grid">
