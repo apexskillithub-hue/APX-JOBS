@@ -3707,7 +3707,7 @@ function App() {
   function AdminDashboard() {
     const activeModule = activeAdminModule
     const setActiveModule = setActiveAdminModule
-    const moduleTitles = { overview:'Business Overview', employees:'Employees & Payroll', attendance:'Attendance', training:'Training Management', enquiries:'Enquiries', placements:'Placements', jobs:'Jobs & Careers', finance:'Finance & Revenue', colleges:'Colleges', empanelment:'Empanelment', recycle:'Recycling Bin' }
+    const moduleTitles = { overview:'HRMS Overview', employees:'Employees', onboarding:'Employee Onboarding', offers:'Offer Letter Management', attendance:'Attendance & Leave', training:'Training Management', enquiries:'Enquiries', placements:'Placements', jobs:'Jobs & Careers', finance:'Payroll & Finance', colleges:'Colleges', empanelment:'Empanelment', reports:'Reports & Analytics', recycle:'Recycling Bin' }
     const openModule = (module) => { setActiveModule(module); window.scrollTo({ top: 0, behavior: 'smooth' }) }
     const todayKey = new Date().toISOString().slice(0, 10)
     const todayAttendance = trainingAttendance.filter(item => item.attendance_date === todayKey)
@@ -3741,10 +3741,10 @@ function App() {
             <div className="apx-admin-sidebar-brand"><span className="apx-admin-brand-mark">A</span><span><b>APX WORK’S</b><small>ADMIN WORKSPACE</small></span></div>
             <p className="apx-admin-sidebar-label">WORKSPACE</p>
             {[
-              ['Overview','overview'],['Employees','employees'],['Attendance','attendance'],
-              ['Training Management','training'],['Enquiries','enquiries'],['Placements','placements'],
-              ['Jobs & Careers','jobs'],['Finance','finance'],['Colleges','colleges'],
-              ['Empanelment','empanelment'],['Recycling Bin','recycle']
+              ['Overview','overview'],['Employees','employees'],['Onboarding','onboarding'],['Offer Letters','offers'],
+              ['Attendance & Leave','attendance'],['Payroll & Finance','finance'],['Training Management','training'],
+              ['Enquiries','enquiries'],['Placements','placements'],['Jobs & Careers','jobs'],['Colleges','colleges'],
+              ['Empanelment','empanelment'],['Reports','reports'],['Recycling Bin','recycle']
             ].map(([label,module]) => <button type="button" key={module} className={activeModule===module?'active':''} onClick={() => openModule(module)}>{label}</button>)}
             <div className="apx-admin-sidebar-foot">Secure Admin Access</div>
           </aside>
