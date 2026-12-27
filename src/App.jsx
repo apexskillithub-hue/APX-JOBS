@@ -4619,7 +4619,7 @@ function App() {
       <style>{css}</style>
       <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
       {festivalTheme.key === "christmas" && <div className="apx-christmas-snow" aria-hidden="true" />}
-      {Header()}
+      {!(page === 'admin' && role === 'admin') && Header()}
       {(festivalTheme.key === 'christmas' || festivalTheme.key === 'new-year') && (
         <section className="apx-festive-banner" aria-label="Christmas and New Year celebration">
           <div className="apx-festive-inner">
@@ -4655,7 +4655,7 @@ function App() {
         </section>
       )}
 
-      <main className="apx-main">
+      <main className={`apx-main ${page === 'admin' && role === 'admin' ? 'apx-admin-main-layout' : ''}`}>
         {page === 'home' && <>
           <section className="apx-home-hero">
             <div className="apx-home-hero-copy">
