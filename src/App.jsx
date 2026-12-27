@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
+import CoordinatorPortal from './CoordinatorPortal'
 
 const ADMIN_EMAIL = 'manjunadh@apxworks.onmicrosoft.com'
 
@@ -1862,7 +1863,7 @@ function Field({ label, value, onChange, type = 'text', required = false, placeh
 }
 
 function App() {
-  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : 'home' })
+  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : path === '/coordinator' ? 'coordinator' : 'home' })
   const [activeAdminModule, setActiveAdminModule] = useState('overview')
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
@@ -2087,7 +2088,7 @@ function App() {
     window.history.pushState(
       { ...(window.history.state || {}), apxJobsPage: page },
       '',
-      page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : (['/thank-you', '/enquiry'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
+      page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : page === 'coordinator' ? '/coordinator' : (['/thank-you', '/enquiry', '/coordinator'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
     )
   }, [page])
 
@@ -2195,6 +2196,18 @@ function App() {
       setRole('admin')
       setPage('admin')
       await loadAdmin()
+      return
+    }
+
+    const { data: coordinatorAccount, error: coordinatorAccountError } = await supabase.from('apx_coordinator_accounts')
+      .select('email,display_name,is_active').eq('email', user.email?.toLowerCase()).maybeSingle()
+    if (coordinatorAccountError) {
+      notice('Coordinator access check failed. Please try again.', true)
+      return
+    }
+    if (coordinatorAccount?.is_active) {
+      setRole('coordinator')
+      setPage('coordinator')
       return
     }
 
@@ -4800,7 +4813,7 @@ function App() {
       <style>{css}</style>
       <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
       {festivalTheme.key === "christmas" && <div className="apx-christmas-snow" aria-hidden="true" />}
-      {!(page === 'admin' && role === 'admin') && Header()}
+      {!(page === 'admin' && role === 'admin') && page !== 'coordinator' && Header()}
       {(festivalTheme.key === 'christmas' || festivalTheme.key === 'new-year') && (
         <section className="apx-festive-banner" aria-label="Christmas and New Year celebration">
           <div className="apx-festive-inner">
@@ -5019,6 +5032,10 @@ function App() {
         {page === 'recruiter' && role === 'recruiter' && RecruiterDashboard()}
         {page === 'admin' && role === 'admin' && AdminDashboard()}
         {page === 'staff' && role === 'staff' && StaffDashboard()}
+        {page === 'coordinator' && role === 'coordinator' && <CoordinatorPortal session={session} onLogout={logout} />}
+        {page === 'coordinator' && role !== 'coordinator' && (
+          <div className="apx-card"><h2>Coordinator Access Restricted</h2><p>Authorized APX WORKS coordinator account tho login avvali.</p><button className="apx-btn" onClick={() => { setPage('auth'); setAuthMode('login') }}>Coordinator Login</button></div>
+        )}
 
         {page === 'admin' && role !== 'admin' && (
           <div className="apx-card">
@@ -5029,11 +5046,11 @@ function App() {
         )}
       </main>
 
-      <footer className="apx-footer">
+      {page !== 'coordinator' && <footer className="apx-footer">
         <div className="apx-footer-brands"><strong className="apx-footer-works">APX WORKS</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
         <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
         <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
-      </footer>
+      </footer>}
       </div>
     </>
   )
