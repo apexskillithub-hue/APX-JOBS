@@ -219,6 +219,33 @@ const hiringServices = [
 ]
 
 const css = `
+/* APX HRMS: restore readable white-theme card labels and preserve overview charts */
+#root .apx-app .apx-admin-main .apx-training-management details>summary,
+#root .apx-app .apx-admin-main .apx-training-management details>summary *,
+#root .apx-app .apx-admin-main .apx-admin-category details>summary,
+#root .apx-app .apx-admin-main .apx-admin-category details>summary *{
+  color:#263548!important;
+  -webkit-text-fill-color:#263548!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#root .apx-app .apx-admin-main .apx-training-management details>summary::marker,
+#root .apx-app .apx-admin-main .apx-admin-category details>summary::marker{
+  color:#6d3bd1!important;
+}
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-analytics-grid,
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-workforce-chart{
+  display:grid!important;
+}
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-overview-panel{
+  background:#fff!important;color:#263548!important;border:1px solid #e2e8f0!important;
+}
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-overview-panel h3,
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-overview-panel b,
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-overview-panel small{
+  color:#263548!important;-webkit-text-fill-color:#263548!important;
+}
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 *{box-sizing:border-box}
