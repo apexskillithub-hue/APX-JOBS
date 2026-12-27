@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
+import CoordinatorPortal from './CoordinatorPortal'
 
 const ADMIN_EMAIL = 'manjunadh@apxworks.onmicrosoft.com'
 
@@ -16,46 +17,8 @@ function getNewYearCountdown(now) {
   ]
 }
 
-function getFestivalTheme(date = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(date)
-  const p = Object.fromEntries(parts.map(part => [part.type, part.value]))
-  const key = `${p.month}-${p.day}`
-  const year = Number(p.year)
-
-  const annual = [
-    { start: '01-01', end: '01-03', key: 'new-year', title: 'Happy New Year!', icons: ['🎆', '✨', '🥳'], message: 'New Year • New Goals • New Careers' },
-    { start: '01-26', end: '01-26', key: 'republic', title: 'Happy Republic Day!', icons: ['🇮🇳', '🧡', '💚'], message: 'Celebrating the spirit of India' },
-    { start: '02-14', end: '02-14', key: 'valentine', title: 'Happy Valentine’s Day!', icons: ['❤️', '💝', '🌹'], message: 'Celebrate connection and kindness' },
-    { start: '08-15', end: '08-15', key: 'independence', title: 'Happy Independence Day!', icons: ['🇮🇳', '🕊️', '✨'], message: 'Freedom • Unity • Progress' },
-    { start: '10-02', end: '10-02', key: 'gandhi', title: 'Gandhi Jayanti', icons: ['🕊️', '🇮🇳', '🌼'], message: 'Truth • Peace • Non-violence' },
-    { start: '12-20', end: '12-31', key: 'christmas', title: 'Merry Christmas from APX WORKS!', icons: ['🎄', '🦌', '⛄', '🎁'], message: 'Christmas Wishes • New Opportunities • Bright Careers' }
-  ]
-
-  const festivals2027 = [
-    { start: '01-14', end: '01-16', key: 'sankranti', title: 'Happy Sankranti!', icons: ['🪁', '🌾', '☀️'], message: 'Bhogi • Sankranti • Kanuma' },
-    { start: '02-11', end: '02-11', key: 'vasant', title: 'Happy Vasant Panchami!', icons: ['🌼', '📚', '🌞'], message: 'A celebration of learning and new beginnings' },
-    { start: '03-06', end: '03-06', key: 'shivaratri', title: 'Maha Shivaratri', icons: ['🔱', '🪔', '🙏'], message: 'May peace and positivity be with you' },
-    { start: '03-10', end: '03-10', key: 'eid', title: 'Eid Mubarak!', icons: ['🌙', '⭐', '🕌'], message: 'Wishing you peace, happiness and prosperity' },
-    { start: '03-22', end: '03-23', key: 'holi', title: 'Happy Holi!', icons: ['🎨', '🌈', '💐'], message: 'Colours • Joy • New Beginnings' },
-    { start: '04-07', end: '04-07', key: 'ugadi', title: 'Ugadi Subhakankshalu!', icons: ['🌿', '🥭', '🪔'], message: 'A new year filled with hope and opportunity' },
-    { start: '04-15', end: '04-15', key: 'ramnavami', title: 'Sri Rama Navami Subhakankshalu!', icons: ['🏹', '🪷', '🙏'], message: 'Wishing everyone peace and happiness' },
-    { start: '05-17', end: '05-17', key: 'eid', title: 'Eid al-Adha Mubarak!', icons: ['🌙', '⭐', '🕌'], message: 'Wishing you peace and prosperity' },
-    { start: '06-16', end: '06-16', key: 'eid', title: 'Muharram', icons: ['🌙', '⭐', '🕊️'], message: 'A day of reflection, peace and compassion' },
-    { start: '08-13', end: '08-13', key: 'varalakshmi', title: 'Varalakshmi Vratham Subhakankshalu!', icons: ['🪷', '🪔', '🌺'], message: 'Wishing you happiness and prosperity' },
-    { start: '08-17', end: '08-17', key: 'rakhi', title: 'Happy Raksha Bandhan!', icons: ['🧵', '❤️', '🎁'], message: 'Celebrating the bond of care and love' },
-    { start: '08-25', end: '08-25', key: 'janmashtami', title: 'Krishna Janmashtami Subhakankshalu!', icons: ['🦚', '🪈', '🪔'], message: 'May joy and positivity fill your life' },
-    { start: '09-04', end: '09-04', key: 'ganesh', title: 'Ganesh Chaturthi Subhakankshalu!', icons: ['🐘', '🌺', '🪔'], message: 'Wishing you success and new beginnings' },
-    { start: '09-12', end: '09-12', key: 'onam', title: 'Happy Onam!', icons: ['🌸', '🌼', '🌺'], message: 'Wishing you joy and prosperity' },
-    { start: '10-07', end: '10-09', key: 'dussehra', title: 'Happy Dussehra!', icons: ['🏹', '🪔', '🌼'], message: 'The victory of good over evil' },
-    { start: '10-28', end: '10-29', key: 'diwali', title: 'Happy Diwali!', icons: ['🪔', '✨', '🎆'], message: 'Light • Hope • New Opportunities' }
-  ]
-
-  const events = year === 2027 ? [...annual, ...festivals2027] : annual
-  const event = events.find(item => key >= item.start && key <= item.end)
-  if (event) return event
-  return { key: 'default', title: 'Welcome to APX JOBS', icons: ['💼', '🚀', '✨'], message: 'Build Skills • Grow Careers • Find Opportunities' }
+function getFestivalTheme() {
+  return { key: 'default', title: 'Welcome to APX JOBS', icons: [], message: 'Build Skills • Grow Careers • Find Opportunities' }
 }
 
 const courses = [
@@ -257,6 +220,101 @@ const hiringServices = [
 ]
 
 const css = `
+
+/* APX HRMS premium website theme: lavender canvas, navy rail, purple accents */
+#root .apx-app .apx-admin-dashboard{background:#f1effb!important;color:#202844!important;border-radius:24px}
+#root .apx-app .apx-admin-dashboard .apx-admin-shell{background:#f1effb!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-sidebar{background:linear-gradient(180deg,#171b3b 0%,#25245a 100%)!important;color:#fff!important;border:0!important;box-shadow:8px 0 28px rgba(34,28,83,.12)}
+#root .apx-app .apx-admin-dashboard .apx-admin-sidebar *{color:#f5f3ff!important;-webkit-text-fill-color:#f5f3ff!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-sidebar button[aria-current="page"],
+#root .apx-app .apx-admin-dashboard .apx-admin-sidebar button.active{background:#6d4aff!important;color:#fff!important;border-radius:12px}
+#root .apx-app .apx-admin-dashboard .apx-admin-main{background:#f1effb!important;color:#202844!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-main h1,
+#root .apx-app .apx-admin-dashboard .apx-admin-main h2,
+#root .apx-app .apx-admin-dashboard .apx-admin-main h3,
+#root .apx-app .apx-admin-dashboard .apx-admin-main label{color:#202844!important;-webkit-text-fill-color:#202844!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-overview-panel,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-category,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-card,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-training-management details,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-module-view{
+ background:#fff!important;color:#26314f!important;border:1px solid #e5e1f3!important;border-radius:16px!important;
+ box-shadow:0 8px 24px rgba(43,35,91,.06)!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main p,
+#root .apx-app .apx-admin-dashboard .apx-admin-main span,
+#root .apx-app .apx-admin-dashboard .apx-admin-main small,
+#root .apx-app .apx-admin-dashboard .apx-admin-main td,
+#root .apx-app .apx-admin-dashboard .apx-admin-main th{color:#47516d}
+#root .apx-app .apx-admin-dashboard .apx-admin-main button:not(.apx-admin-sidebar button),
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-primary-button{background:#6d4aff;color:#fff;border-color:#6d4aff}
+#root .apx-app .apx-admin-dashboard .apx-admin-main input,
+#root .apx-app .apx-admin-dashboard .apx-admin-main select,
+#root .apx-app .apx-admin-dashboard .apx-admin-main textarea{background:#fbfaff!important;color:#26314f!important;border:1px solid #dcd6f0!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-pie:before{background:#fff}
+@media(max-width:760px){
+ #root .apx-app .apx-admin-dashboard{border-radius:0}
+ #root .apx-app .apx-admin-dashboard .apx-admin-sidebar{background:linear-gradient(90deg,#171b3b,#25245a)!important}
+}
+
+/* APX HRMS: restore readable white-theme card labels and preserve overview charts */
+#root .apx-app .apx-admin-main .apx-training-management details>summary,
+#root .apx-app .apx-admin-main .apx-training-management details>summary *,
+#root .apx-app .apx-admin-main .apx-admin-category details>summary,
+#root .apx-app .apx-admin-main .apx-admin-category details>summary *{
+  color:#263548!important;
+  -webkit-text-fill-color:#263548!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#root .apx-app .apx-admin-main .apx-training-management details>summary::marker,
+#root .apx-app .apx-admin-main .apx-admin-category details>summary::marker{
+  color:#6d3bd1!important;
+}
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-analytics-grid,
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-workforce-chart{
+  display:grid!important;
+}
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-overview-panel{
+  background:#fff!important;color:#263548!important;border:1px solid #e2e8f0!important;
+}
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-overview-panel h3,
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-overview-panel b,
+#root .apx-app .apx-admin-main[data-active-module="overview"] .apx-admin-overview-panel small{
+  color:#263548!important;-webkit-text-fill-color:#263548!important;
+}
+
+/* Responsive HRMS pie-chart cards */
+.apx-admin-pie-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.apx-admin-pie-layout{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.apx-admin-pie{width:156px;height:156px;min-width:156px;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:inset 0 0 0 1px #e7eaf0}
+.apx-admin-pie:before{content:"";position:absolute;inset:25px;background:#fff;border-radius:50%}
+.apx-admin-pie>div{z-index:1;display:flex;flex-direction:column;align-items:center;color:#263548}
+.apx-admin-pie>div b{font-size:25px}.apx-admin-pie>div small{font-size:11px;color:#64748b}
+.apx-admin-pie-legend{flex:1;min-width:145px;display:grid;gap:9px}
+.apx-admin-pie-legend>div{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;font-size:12px;color:#334155}
+.apx-admin-pie-legend i{width:10px;height:10px;border-radius:50%}
+.apx-admin-pie-legend b{color:#172033}
+@media(max-width:760px){.apx-admin-pie-grid{grid-template-columns:1fr}.apx-admin-pie-layout{gap:14px}.apx-admin-pie{width:136px;height:136px;min-width:136px}}
+/* Explicitly render the overview workspace and all dashboard visualisations. */
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"]{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;min-height:400px!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-analytics-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-overview-panel,
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-workforce-chart,
+#root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-overview-panels{
+  display:block!important;visibility:visible!important;opacity:1!important;
+}
+@media(max-width:760px){
+  #root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"] .apx-admin-analytics-grid{
+    grid-template-columns:1fr!important;
+  }
+}
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 *{box-sizing:border-box}
@@ -391,6 +449,24 @@ a{color:#1a73e8}
   box-shadow:0 3px 14px rgba(60,64,67,.045);
 }
 .apx-admin-category>h3{grid-column:1/-1;margin:0;font-size:21px;letter-spacing:-.35px}
+
+/* Sidebar navigation shows one HRMS workspace module at a time. */
+.apx-admin-main [data-apx-module]{display:none!important}
+.apx-admin-main[data-active-module="overview"] [data-apx-module="overview"]{display:block!important}
+.apx-admin-main[data-active-module="employees"] [data-apx-module="employees"],
+.apx-admin-main[data-active-module="onboarding"] [data-apx-module="onboarding"],
+.apx-admin-main[data-active-module="offers"] [data-apx-module="offers"],
+.apx-admin-main[data-active-module="reports"] [data-apx-module="reports"],
+.apx-admin-main[data-active-module="placements"] [data-apx-module="placements"],
+.apx-admin-main[data-active-module="jobs"] [data-apx-module="jobs"],
+.apx-admin-main[data-active-module="finance"] [data-apx-module="finance"],
+.apx-admin-main[data-active-module="colleges"] [data-apx-module="colleges"],
+.apx-admin-main[data-active-module="empanelment"] [data-apx-module="empanelment"],
+.apx-admin-main[data-active-module="recycle"] [data-apx-module="recycle"]{display:grid!important}
+.apx-admin-main[data-active-module="attendance"] [data-apx-module="attendance"],
+.apx-admin-main[data-active-module="training"] [data-apx-module="training"],
+.apx-admin-main[data-active-module="enquiries"] [data-apx-module="enquiries"]{display:block!important}
+.apx-admin-module-view{min-width:0}
 .apx-admin-module-grid{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
   gap:14px;align-items:start;min-width:0;
@@ -1734,6 +1810,40 @@ html,body,#root{min-height:100%;background:#f7faf8}
   #root .apx-app footer.apx-footer .apx-footer-brands{font-size:19px!important}
 }
 
+
+/* HRMS overview KPI contrast fix: labels and values stay readable in every theme */
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-grid>.apx-card{
+  background:#ffffff!important;
+  color:#202844!important;
+  border:1px solid #ded9ef!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-grid>.apx-card b,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-grid>.apx-card h2{
+  color:#202844!important;
+  -webkit-text-fill-color:#202844!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric *{
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric span,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric small{
+  color:#4b5572!important;
+  -webkit-text-fill-color:#4b5572!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric strong{
+  color:#202844!important;
+  -webkit-text-fill-color:#202844!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric{
+  background:#ffffff!important;
+  border:1px solid #ded9ef!important;
+  border-radius:16px!important;
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -1753,7 +1863,8 @@ function Field({ label, value, onChange, type = 'text', required = false, placeh
 }
 
 function App() {
-  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : 'home' })
+  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : path === '/coordinator' ? 'coordinator' : 'home' })
+  const [activeAdminModule, setActiveAdminModule] = useState('overview')
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
   const [themeMode, setThemeMode] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -1769,6 +1880,8 @@ function App() {
   const [authRole, setAuthRole] = useState('candidate')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [companyName, setCompanyName] = useState('')
@@ -1811,6 +1924,8 @@ function App() {
   const [trainingActivity, setTrainingActivity] = useState([])
   const [internalVacancies, setInternalVacancies] = useState([])
   const [companyEmpanelments, setCompanyEmpanelments] = useState([])
+  const [candidateSubmissions, setCandidateSubmissions] = useState([])
+  const [candidateSubmissionForm, setCandidateSubmissionForm] = useState({ candidate_name: '', email: '', mobile: '', partner_company: '', position_title: '', resume_url: '', submitted_on: new Date().toISOString().slice(0, 10), notes: '' })
   const [internalVacancyForm, setInternalVacancyForm] = useState({ title: '', department: '', employment_type: 'Full Time', location: '', salary_range: '', description: '', requirements: '', status: 'Open' })
   const [companyEmpanelmentForm, setCompanyEmpanelmentForm] = useState({ company_name: '', contact_person: '', official_email: '', mobile: '', website: '', industry: '', hiring_needs: '' })
   const [staffCategoryFilter, setStaffCategoryFilter] = useState('IT')
@@ -1832,6 +1947,9 @@ function App() {
   const [selectedTrainingFolder, setSelectedTrainingFolder] = useState('')
   const [trainingStudentEditForm, setTrainingStudentEditForm] = useState({})
   const [trainingPayments, setTrainingPayments] = useState([])
+  const [trainingStaffRates, setTrainingStaffRates] = useState([])
+  const [trainingStaffPayouts, setTrainingStaffPayouts] = useState([])
+  const [trainingStaffPayoutForm, setTrainingStaffPayoutForm] = useState({ staff_name: 'Srinath', salary_month: new Date().toISOString().slice(0,7)+'-01', amount_paid: '', deductions: '0', paid_date: new Date().toISOString().slice(0,10), payment_reference: '', notes: '' })
   const [trainingAttendance, setTrainingAttendance] = useState([])
   const [financeExpenses, setFinanceExpenses] = useState([])
   const [demoSessions, setDemoSessions] = useState([])
@@ -1864,7 +1982,7 @@ function App() {
   const [trainingStudentForm, setTrainingStudentForm] = useState({
     full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
     course_fee: '14999', batch_name: '', training_start_date: '',
-    training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
+    training_end_date: '', status: 'Enrolled', notes: '', reference_source: '', assigned_staff_name: ''
   })
   const [trainingPaymentForm, setTrainingPaymentForm] = useState({
     student_id: '', amount: '', payment_date: '', payment_method: 'UPI',
@@ -1974,7 +2092,7 @@ function App() {
     window.history.pushState(
       { ...(window.history.state || {}), apxJobsPage: page },
       '',
-      page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : (['/thank-you', '/enquiry'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
+      page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : page === 'coordinator' ? '/coordinator' : (['/thank-you', '/enquiry', '/coordinator'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
     )
   }, [page])
 
@@ -2000,8 +2118,16 @@ function App() {
       }
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
+      if (event === 'PASSWORD_RECOVERY') {
+        setPage('auth')
+        setAuthMode('coordinator-reset')
+        setNewPassword('')
+        setConfirmNewPassword('')
+        setMessage('Email verified. Create your new coordinator password.')
+        setIsError(false)
+      }
     })
 
     return () => {
@@ -2082,6 +2208,18 @@ function App() {
       setRole('admin')
       setPage('admin')
       await loadAdmin()
+      return
+    }
+
+    const { data: coordinatorAccount, error: coordinatorAccountError } = await supabase.from('apx_coordinator_accounts')
+      .select('email,display_name,is_active').eq('email', user.email?.toLowerCase()).maybeSingle()
+    if (coordinatorAccountError) {
+      notice('Coordinator access check failed. Please try again.', true)
+      return
+    }
+    if (coordinatorAccount?.is_active) {
+      setRole('coordinator')
+      setPage('coordinator')
       return
     }
 
@@ -2247,6 +2385,34 @@ function App() {
     }
   }
 
+  async function requestCoordinatorPasswordReset(e) {
+    e.preventDefault()
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!normalizedEmail) { notice('Enter your coordinator email address.', true); return }
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: `${window.location.origin}/coordinator?reset=1`
+    })
+    if (error) { notice(error.message, true); return }
+    notice('Password reset link sent. Check your coordinator email inbox and open the verification link on this device.')
+  }
+
+  async function saveCoordinatorPassword(e) {
+    e.preventDefault()
+    if (newPassword.length < 8) { notice('Password must be at least 8 characters.', true); return }
+    if (newPassword !== confirmNewPassword) { notice('New Password and Confirm Password do not match.', true); return }
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) { notice(error.message, true); return }
+    await supabase.auth.signOut()
+    setSession(null)
+    setRole('')
+    setPassword('')
+    setNewPassword('')
+    setConfirmNewPassword('')
+    setAuthMode('coordinator-login')
+    setPage('auth')
+    notice('Password updated successfully. Please login with your new password.')
+  }
+
   async function login(e) {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
@@ -2405,10 +2571,11 @@ function App() {
         supabase.from('apx_training_activity').select('*').order('changed_at', { ascending: false }).limit(40),
         supabase.from('apx_internal_vacancies').select('*').order('created_at', { ascending: false }),
         supabase.from('apx_company_empanelments').select('*').order('submitted_at', { ascending: false }),
+        supabase.from('apx_candidate_submissions').select('*').order('submitted_on', { ascending: false }),
         supabase.from('apx_staff_employees').select('*').order('created_at', { ascending: false }),
         supabase.from('apx_staff_payslips').select('*').order('salary_month', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingBatchData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData, staffEmployeeData, staffPayslipData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingBatchData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData, candidateSubmissionData, staffEmployeeData, staffPayslipData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -2439,8 +2606,15 @@ function App() {
       setTrainingActivity(trainingActivityData.data || [])
       setInternalVacancies(vacancyData.data || [])
       setCompanyEmpanelments(empanelmentData.data || [])
+      setCandidateSubmissions(candidateSubmissionData.data || [])
       setStaffEmployees(staffEmployeeData.data || [])
       setStaffPayslips(staffPayslipData.data || [])
+      const { data: staffRateData, error: staffRateError } = await supabase.from('apx_training_staff_rates').select('*').order('training_category', { ascending: true })
+      if (staffRateError) throw staffRateError
+      setTrainingStaffRates(staffRateData || [])
+      const { data: staffPayoutData, error: staffPayoutError } = await supabase.from('apx_training_staff_payouts').select('*').order('paid_date', { ascending: false })
+      if (staffPayoutError) throw staffPayoutError
+      setTrainingStaffPayouts(staffPayoutData || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
@@ -2587,6 +2761,80 @@ function App() {
     await loadAdmin({ silent: true })
   }
 
+  async function addCandidateSubmission(e) {
+    e.preventDefault()
+    const payload = {
+      ...candidateSubmissionForm,
+      candidate_name: candidateSubmissionForm.candidate_name.trim(),
+      email: candidateSubmissionForm.email.trim().toLowerCase() || null,
+      mobile: candidateSubmissionForm.mobile.trim() || null,
+      partner_company: candidateSubmissionForm.partner_company.trim(),
+      position_title: candidateSubmissionForm.position_title.trim(),
+      resume_url: candidateSubmissionForm.resume_url.trim() || null,
+      submitted_on: candidateSubmissionForm.submitted_on || new Date().toISOString().slice(0, 10),
+      notes: candidateSubmissionForm.notes.trim() || null,
+      created_by: session.user.id
+    }
+    if (!payload.candidate_name || !payload.partner_company || !payload.position_title) {
+      return notice('Candidate name, partner company and position are required.', true)
+    }
+    const { error } = await supabase.from('apx_candidate_submissions').insert(payload)
+    if (error) return notice(error.message, true)
+    setCandidateSubmissionForm({ candidate_name: '', email: '', mobile: '', partner_company: '', position_title: '', resume_url: '', submitted_on: new Date().toISOString().slice(0, 10), notes: '' })
+    notice('Candidate submission added to Empanelment.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function updateCandidateSubmission(id, changes) {
+    const { error } = await supabase.from('apx_candidate_submissions')
+      .update({ ...changes, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Candidate submission updated.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function updateTrainingStudentAssignment(studentId, staffName) {
+    const { error } = await supabase.from('training_students')
+      .update({ assigned_staff_name: staffName || null, updated_at: new Date().toISOString() })
+      .eq('id', studentId)
+    if (error) return notice(error.message, true)
+    setTrainingStudents(current => current.map(student => student.id === studentId ? { ...student, assigned_staff_name: staffName || null } : student))
+    notice('Student staff allocation saved.')
+  }
+
+  async function addTrainingStaffPayout(e) {
+    e.preventDefault()
+    const amountPaid = Number(trainingStaffPayoutForm.amount_paid)
+    const deductions = Number(trainingStaffPayoutForm.deductions || 0)
+    if (!trainingStaffPayoutForm.staff_name || !trainingStaffPayoutForm.salary_month || !Number.isFinite(amountPaid) || amountPaid <= 0 || !Number.isFinite(deductions) || deductions < 0) {
+      return notice('Select staff, salary month, and valid paid amount / deductions.', true)
+    }
+    const { error } = await supabase.from('apx_training_staff_payouts').insert({
+      ...trainingStaffPayoutForm,
+      amount_paid: amountPaid,
+      deductions,
+      payment_reference: trainingStaffPayoutForm.payment_reference || null,
+      notes: trainingStaffPayoutForm.notes || null,
+      recorded_by: session.user.id
+    })
+    if (error) return notice(error.message, true)
+    setTrainingStaffPayoutForm(p => ({ ...p, amount_paid: '', deductions: '0', payment_reference: '', notes: '' }))
+    notice('Staff payout recorded.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function saveTrainingStaffRate(rate) {
+    const currentRate = trainingStaffRates.find(item => item.id === rate.id) || rate
+    const amount = Number(currentRate.payout_per_student || 0)
+    if (!Number.isFinite(amount) || amount < 0) return notice('Enter a valid per-student payout amount.', true)
+    const { error } = await supabase.from('apx_training_staff_rates')
+      .update({ payout_per_student: amount, updated_at: new Date().toISOString() })
+      .eq('id', currentRate.id)
+    if (error) return notice(error.message, true)
+    notice('Per-student payout rate saved.')
+    await loadAdmin({ silent: true })
+  }
+
   async function addTrainingStudent(e) {
     e.preventDefault()
     const payload = {
@@ -2599,6 +2847,7 @@ function App() {
       training_end_date: trainingStudentForm.training_end_date || null,
       notes: trainingStudentForm.notes || null,
       reference_source: trainingStudentForm.reference_source || null,
+      assigned_staff_name: trainingStudentForm.assigned_staff_name || null,
       created_by: session.user.id
     }
     const { error } = await supabase.from('training_students').insert(payload)
@@ -2606,7 +2855,7 @@ function App() {
     setTrainingStudentForm({
       full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
       course_fee: '18999', batch_name: '', training_start_date: '',
-      training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
+      training_end_date: '', status: 'Enrolled', notes: '', reference_source: '', assigned_staff_name: ''
     })
     notice('Training student added successfully.', false, false)
     if (role === 'staff') await loadStaffData()
@@ -2667,6 +2916,7 @@ function App() {
     if (!editingTrainingStudent) return
     const payload = {
       ...trainingStudentEditForm,
+      assigned_staff_name: trainingStudentEditForm.training_category === 'Non-IT' ? 'Srinath' : trainingStudentEditForm.training_category === 'HR' ? 'Mounika' : null,
       course_fee: Number(trainingStudentEditForm.course_fee),
       email: trainingStudentEditForm.email || null,
       batch_name: trainingStudentEditForm.batch_name || null,
@@ -3344,21 +3594,47 @@ function App() {
         )) : <div className="apx-card apx-empty">No matching company openings. Try another search.</div>}
         {filteredJobs.length > 0 && <>
           <h3>Other Active Jobs</h3>
-          {filteredJobs.map(j => (
-            <div className="apx-card" key={j.id}>
-              <h3>{j.title}</h3>
-              <b>{j.company_name}</b>
-              <p className="apx-muted">{j.location || 'Location not specified'} · {j.job_type} · {j.salary || 'Salary not specified'}</p>
-              <p>{j.description}</p>
-              <button className="apx-btn" onClick={() => {
-                setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${j.title}`, qualification: '' })
-                setMessage('')
-                setIsError(false)
-                setPage('enquiry')
-              }}>Apply Now</button>
-              <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
-            </div>
-          ))}
+          {filteredJobs.map(j => {
+            const descriptionParts = String(j.description || '').split(/(?=(?:Position|Company Name|Work Mode|Training Duration|Working Hours|Salary During Training|After Training|Eligibility|Required Skills|Roles & Responsibilities|Responsibilities|Benefits)\\s*:)/i).filter(Boolean)
+            const hasStructuredDescription = descriptionParts.some(part => /^(Position|Work Mode|Training Duration|Working Hours|Salary During Training|After Training|Eligibility|Required Skills|Roles & Responsibilities|Responsibilities|Benefits)\\s*:/i.test(part))
+            return (
+              <article className="apx-card apx-job-card" key={j.id}>
+                <div className="apx-job-card-top">
+                  <span className="apx-job-type">{j.job_type || 'Job Opportunity'}</span>
+                  <span className="apx-job-location">{j.location || 'Location not specified'}</span>
+                </div>
+                <h3 className="apx-job-title">{j.title}</h3>
+                <p className="apx-job-company">Company Name: Confidential</p>
+                <div className="apx-job-salary">
+                  <span>Salary</span>
+                  <strong>{j.salary || 'As per company norms'}</strong>
+                </div>
+                {j.description && (hasStructuredDescription ? (
+                  <div className="apx-job-description">
+                    {descriptionParts.map((part, index) => {
+                      const colon = part.indexOf(':')
+                      const heading = colon > -1 ? part.slice(0, colon).trim() : ''
+                      const detail = colon > -1 ? part.slice(colon + 1).trim() : part.trim()
+                      if (/^Company Name$/i.test(heading) || !detail) return null
+                      return <section className="apx-job-detail-section" key={index}>
+                        {heading && <h4>{heading}</h4>}
+                        <p>{detail.replace(/\\s*[•·]\\s*/g, ' · ')}</p>
+                      </section>
+                    })}
+                  </div>
+                ) : <div className="apx-job-description"><p>{j.description}</p></div>)}
+                <div className="apx-job-actions">
+                  <button className="apx-btn" onClick={() => {
+                    setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `Job Interest: ${j.title}`, qualification: '' })
+                    setMessage('')
+                    setIsError(false)
+                    setPage('enquiry')
+                  }}>Apply Now</button>
+                  <button className="apx-btn2" onClick={() => saveJob(j.id)}>Save Job</button>
+                </div>
+              </article>
+            )
+          })}
         </>}
       </section>
     )
@@ -3366,19 +3642,51 @@ function App() {
 
   function AuthPage() {
     const isStaffSetup = authMode === 'staff-setup'
+    const isCoordinatorReset = authMode === 'coordinator-reset'
+    const isCoordinatorForgot = authMode === 'coordinator-forgot'
     const isStaffLogin = authMode === 'staff-login'
+    const isCoordinatorLogin = authMode === 'coordinator-login'
     const isEmployeeArea = isStaffSetup || isStaffLogin
+    if (isCoordinatorReset) return (
+      <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
+        <h2>Set New Coordinator Password</h2>
+        <p className="apx-muted">Email verification complete. Create a secure password for the coordinator account.</p>
+        {Notice()}
+        <form onSubmit={saveCoordinatorPassword}>
+          <Field label="New Password" value={newPassword} onChange={setNewPassword} type="password" required />
+          <Field label="Confirm Password" value={confirmNewPassword} onChange={setConfirmNewPassword} type="password" required />
+          <p className="apx-muted">Minimum 8 characters. Both passwords must match.</p>
+          <button className="apx-btn" type="submit" disabled={newPassword.length < 8 || newPassword !== confirmNewPassword}>Update Password</button>
+        </form>
+      </div>
+    )
+    if (isCoordinatorForgot) return (
+      <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
+        <h2>Reset Coordinator Password</h2>
+        <p className="apx-muted">Enter your coordinator email. We will send a secure password reset link.</p>
+        {Notice()}
+        <form onSubmit={requestCoordinatorPasswordReset}>
+          <Field label="Coordinator Email" value={email} onChange={setEmail} type="email" required />
+          <button className="apx-btn" type="submit">Send Reset Link</button>
+        </form>
+        <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-login'); setPassword('') }}>Back to Coordinator Login</button>
+      </div>
+    )
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>{isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : 'APX WORKS Company Portal'}</h2>
-        <p className="apx-muted">{isStaffSetup ? 'Approved employee email tho first-time password set cheskondi. Employees ki Students Form and Attendance Sheet maatrame access.' : isStaffLogin ? 'APX WORKS employees kosam separate login. Students Form and Attendance Sheet access only.' : 'For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.'}</p>
+        <h2>{isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : isCoordinatorLogin ? 'APX WORKS Coordinator Login' : 'APX WORKS Company Portal'}</h2>
+        <p className="apx-muted">{isStaffSetup ? 'Approved employee email tho first-time password set cheskondi. Employees ki Students Form and Attendance Sheet maatrame access.' : isStaffLogin ? 'APX WORKS employees kosam separate login. Students Form and Attendance Sheet access only.' : isCoordinatorLogin ? 'Authorised WFH Coordinator account tho login avvandi. Coordinator ki assigned enquiries, student follow-ups, demos, attendance and fee updates access.' : 'For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.'}</p>
         {Notice()}
         <form onSubmit={isStaffSetup ? staffSetup : login}>
-          <Field label={isEmployeeArea ? 'Employee Email' : 'Admin Email'} value={email} onChange={setEmail} type="email" required />
+          <Field label={isEmployeeArea ? 'Employee Email' : isCoordinatorLogin ? 'Coordinator Email' : 'Admin Email'} value={email} onChange={setEmail} type="email" required />
           <Field label="Password" value={password} onChange={setPassword} type="password" required />
-          <button className="apx-btn">{isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
+          <button className="apx-btn">{isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : isCoordinatorLogin ? 'Coordinator Login' : 'Login & Open Dashboard'}</button>
         </form>
         {isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal Login</button>}
+        {isCoordinatorLogin && <>
+          <button type="button" className="apx-btn2" onClick={() => { setAuthMode('coordinator-forgot'); setEmail('hr@apxworks.onmicrosoft.com'); setPassword(''); setMessage(''); }}>Forgot Password? / Set New Password</button>
+          <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Admin Login</button>
+        </>}
       </div>
     )
   }
@@ -3663,11 +3971,90 @@ function App() {
   }
 
   function AdminDashboard() {
+    const activeModule = activeAdminModule
+    const setActiveModule = setActiveAdminModule
+    const moduleTitles = { overview:'HRMS Overview', employees:'Employees', onboarding:'Employee Onboarding', offers:'Offer Letter Management', attendance:'Attendance & Leave', training:'Training Management', enquiries:'Enquiries', placements:'Placements', jobs:'Jobs & Careers', finance:'Payroll & Finance', colleges:'Colleges', empanelment:'Empanelment', reports:'Reports & Analytics', recycle:'Recycling Bin' }
+    const openModule = (module) => { setActiveModule(module); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+    const todayKey = new Date().toISOString().slice(0, 10)
+    const todayAttendance = trainingAttendance.filter(item => item.attendance_date === todayKey)
+    const activeJobCount = allJobs.filter(item => item.status === 'active').length
+    const activeEmployeeCount = staffEmployees.filter(item => item.employment_status === 'Active').length
+    const onLeaveCount = staffEmployees.filter(item => item.employment_status === 'On Leave').length
+    const todayPresentCount = todayAttendance.filter(item => item.attendance_status === 'Present').length
+    const monthKeys = Array.from({length: 6}, (_, i) => {
+      const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i))
+      return d.toISOString().slice(0, 7)
+    })
+    const revenueMonths = monthKeys.map(key => ({
+      label: new Date(key + '-01T00:00:00').toLocaleDateString('en-IN', {month:'short'}),
+      amount: trainingPayments.filter(p => String(p.payment_date || '').slice(0,7) === key).reduce((sum,p) => sum + Number(p.amount || 0), 0)
+    }))
+    const maxRevenue = Math.max(1, ...revenueMonths.map(m => m.amount))
+    const applicationStages = ['Applied','Shortlisted','Interview','Selected','Rejected']
+    const applicationCounts = applicationStages.map(stage => ({
+      stage, count: adminApplications.filter(a => String(a.status || '').toLowerCase() === stage.toLowerCase()).length
+    }))
+    const recentActivityItems = [
+      ...enquiries.slice(0, 5).map(x => ({key:'enq-'+x.id, title:'New enquiry: '+(x.full_name || x.name || 'Candidate'), detail:x.program_name || x.course_name || 'Course / service enquiry', date:x.created_at})),
+      ...adminApplications.slice(0, 5).map(x => ({key:'app-'+x.id, title:'Candidate application updated', detail:x.status || 'Application received', date:x.updated_at || x.created_at})),
+      ...trainingActivity.slice(0, 5).map(x => ({key:'act-'+x.id, title:x.action || x.activity_type || 'Training record updated', detail:x.description || x.entity_type || 'APX activity', date:x.changed_at})),
+      ...trainingPayments.slice(0, 5).map(x => ({key:'pay-'+x.id, title:'Payment received', detail:'₹'+Number(x.amount || 0).toLocaleString('en-IN'), date:x.payment_date}))
+    ].filter(x => x.date).sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 8)
+    const workforcePie = [
+      {label:'Active', value:staffEmployees.filter(x=>x.employment_status==='Active').length, color:'#16a34a'},
+      {label:'On Leave', value:staffEmployees.filter(x=>x.employment_status==='On Leave').length, color:'#f59e0b'},
+      {label:'Other / Inactive', value:staffEmployees.filter(x=>!['Active','On Leave'].includes(x.employment_status)).length, color:'#94a3b8'}
+    ]
+    const recruitmentPie = applicationCounts.map((x,i)=>({label:x.stage,value:x.count,color:['#6d3bd1','#2563eb','#0d9488','#16a34a','#e11d48'][i]}))
+    const pieBackground = items => {
+      const total = items.reduce((sum,item)=>sum+item.value,0)
+      if (!total) return 'conic-gradient(#e8edf4 0% 100%)'
+      let cursor = 0
+      return 'conic-gradient('+items.filter(x=>x.value>0).map(item=>{const start=cursor;cursor+=item.value/total*100;return item.color+' '+start+'% '+cursor+'%'}).join(',')+')'
+    }
     return (
       <section className="apx-section apx-admin-dashboard">
-        <h2>APX JOBS — Super Admin Dashboard</h2>
+        <div className="apx-admin-shell">
+          <aside className="apx-admin-sidebar">
+            <div className="apx-admin-sidebar-brand"><span className="apx-admin-brand-mark">A</span><span><b>APX WORK’S</b><small>ADMIN WORKSPACE</small></span></div>
+            <p className="apx-admin-sidebar-label">WORKSPACE</p>
+            {[
+              ['Overview','overview'],['Employees','employees'],['Onboarding','onboarding'],['Offer Letters','offers'],
+              ['Attendance & Leave','attendance'],['Payroll & Finance','finance'],['Training Management','training'],
+              ['Enquiries','enquiries'],['Placements','placements'],['Jobs & Careers','jobs'],['Colleges','colleges'],
+              ['Empanelment','empanelment'],['Reports','reports'],['Recycling Bin','recycle']
+            ].map(([label,module]) => <button type="button" key={module} className={activeModule===module?'active':''} onClick={() => openModule(module)}>{label}</button>)}
+            <div className="apx-admin-sidebar-foot">Secure Admin Access</div>
+            <button type="button" className="apx-admin-logout" onClick={logout}>↪ Log out</button>
+          </aside>
+          <div className="apx-admin-main" id="apx-admin-main" data-active-module={activeModule}>
+        <div className="apx-admin-module-title"><div><p className="apx-admin-eyebrow">APX WORK’S WORKSPACE</p><h2>{moduleTitles[activeModule]}</h2></div>{activeModule!=='overview'&&<button type="button" className="apx-admin-back" onClick={()=>openModule('overview')}>← Back to Overview</button>}</div>
+        <div className="apx-admin-module-view" data-apx-module="overview">
+        <div className="apx-admin-heading">
+          <div><p className="apx-admin-eyebrow">BUSINESS OVERVIEW</p><h2>Welcome to APX WORK’S</h2><p className="apx-muted">Your training, recruitment and workforce operations in one place.</p></div>
+          <span className="apx-admin-live">Admin Workspace</span>
+        </div>
         <p className="apx-muted">Admin: {session?.user?.email}</p>
         {Notice()}
+        <div className="apx-card" style={{ marginBottom: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <div>
+            <h3 style={{ margin: '0 0 6px' }}>Coordinator Account</h3>
+            <p className="apx-muted" style={{ margin: 0 }}>hr@apxworks.onmicrosoft.com · Separate coordinator access</p>
+          </div>
+          <button type="button" className="apx-btn" onClick={async () => {
+            const { data: account, error: accountError } = await supabase.from('apx_coordinator_accounts')
+              .select('email,is_active').eq('email', 'hr@apxworks.onmicrosoft.com').maybeSingle()
+            if (accountError || !account?.is_active) {
+              notice('Active coordinator account record was not found. Please verify the account first.', true)
+              return
+            }
+            const { error } = await supabase.auth.resetPasswordForEmail(account.email, {
+              redirectTo: window.location.origin + '/coordinator?reset=1'
+            })
+            if (error) notice('Setup email could not be sent: ' + error.message, true)
+            else notice('Coordinator password setup link requested. Check the coordinator email inbox.')
+          }}>Create / Send Setup Link</button>
+        </div>
         <div className="apx-grid">
           {[
             ['Candidates', adminStats.candidates],
@@ -3679,7 +4066,105 @@ function App() {
             <div className="apx-card" key={label}><b>{label}</b><h2>{value}</h2></div>
           ))}
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-metric-grid">
+          <div className="apx-admin-metric"><span>Total Employees</span><strong>{staffEmployees.length}</strong><small>{activeEmployeeCount} active</small></div>
+          <div className="apx-admin-metric"><span>Present Today</span><strong>—</strong><small>Employee attendance setup required</small></div>
+          <div className="apx-admin-metric"><span>On Leave</span><strong>{onLeaveCount}</strong><small>Based on employee status</small></div>
+          <div className="apx-admin-metric"><span>Active Jobs</span><strong>{activeJobCount}</strong><small>Published opportunities</small></div>
+        </div>
+        <div className="apx-admin-metric-grid apx-admin-secondary-metrics">
+          <div className="apx-admin-metric"><span>Training Students</span><strong>{trainingStudents.length}</strong><small>Across all batches</small></div>
+          <div className="apx-admin-metric"><span>Candidates</span><strong>{adminStats.candidates}</strong><small>Registered profiles</small></div>
+          <div className="apx-admin-metric"><span>Applications</span><strong>{adminStats.applications}</strong><small>Recruitment pipeline</small></div>
+          <div className="apx-admin-metric"><span>New Enquiries</span><strong>{enquiries.length}</strong><small>Course & service enquiries</small></div>
+        </div>
+        <div className="apx-admin-analytics-grid">
+          <div className="apx-admin-overview-panel">
+            <h3>Attendance Graph — Training Records</h3>
+            <p className="apx-muted">Present vs absent, based on recorded student attendance. Employee check-in tracking is not yet connected.</p>
+            <div className="apx-admin-chart-bars">{['Present','Absent','Leave'].map((status,i)=>{const count=trainingAttendance.filter(x=>x.attendance_status===status).length;const max=Math.max(1,...['Present','Absent','Leave'].map(s=>trainingAttendance.filter(x=>x.attendance_status===s).length));return <div className="apx-admin-chart-column" key={status}><b>{count}</b><i style={{height:(count/max*100)+'%'}}/><small>{status}</small></div>})}</div>
+          </div>
+          <div className="apx-admin-overview-panel">
+            <h3>Finance & Revenue — Last 6 Months</h3>
+            <p className="apx-muted">Collected training fees from saved payment records.</p>
+            <div className="apx-admin-revenue-bars">{revenueMonths.map(m=><div className="apx-admin-revenue-column" key={m.label+m.amount}><b>₹{m.amount.toLocaleString('en-IN')}</b><i style={{height:(m.amount/maxRevenue*100)+'%'}}/><small>{m.label}</small></div>)}</div>
+          </div>
+          <div className="apx-admin-overview-panel">
+            <h3>Leave Overview</h3>
+            <div className="apx-admin-leave-number">{onLeaveCount}</div>
+            <p className="apx-muted">Employees marked “On Leave”. Leave dates and approval history need a dedicated leave register.</p>
+          </div>
+          <div className="apx-admin-overview-panel">
+            <h3>Recruitment Overview</h3>
+            {applicationCounts.map(x=><div className="apx-admin-progress-row" key={x.stage}><span>{x.stage}</span><b>{x.count}</b></div>)}
+            {!adminApplications.length&&<p className="apx-muted">No candidate applications recorded yet.</p>}
+          </div>
+        </div>
+        <div className="apx-admin-pie-grid">
+          <div className="apx-admin-overview-panel">
+            <h3>Recruitment Pipeline — Pie Chart</h3>
+            <div className="apx-admin-pie-layout">
+              <div className="apx-admin-pie" style={{background:pieBackground(recruitmentPie)}}><div><b>{adminApplications.length}</b><small>Applications</small></div></div>
+              <div className="apx-admin-pie-legend">{recruitmentPie.map(x=><div key={x.label}><i style={{background:x.color}}/><span>{x.label}</span><b>{x.value}</b></div>)}</div>
+            </div>
+          </div>
+          <div className="apx-admin-overview-panel">
+            <h3>Employee Status — Pie Chart</h3>
+            <div className="apx-admin-pie-layout">
+              <div className="apx-admin-pie" style={{background:pieBackground(workforcePie)}}><div><b>{staffEmployees.length}</b><small>Employees</small></div></div>
+              <div className="apx-admin-pie-legend">{workforcePie.map(x=><div key={x.label}><i style={{background:x.color}}/><span>{x.label}</span><b>{x.value}</b></div>)}</div>
+            </div>
+          </div>
+        </div>
+        <div className="apx-admin-overview-panel apx-admin-workforce-chart">
+          <h3>Workforce Overview</h3>
+          <p className="apx-muted">Employee status distribution from saved employee records.</p>
+          {[
+            ['Active',staffEmployees.filter(x=>x.employment_status==='Active').length,'#16a34a'],
+            ['On Leave',staffEmployees.filter(x=>x.employment_status==='On Leave').length,'#d97706'],
+            ['Other / Inactive',staffEmployees.filter(x=>!['Active','On Leave'].includes(x.employment_status)).length,'#64748b']
+          ].map(([label,count,color])=><div className="apx-admin-workforce-row" key={label}><div><b>{label}</b><strong>{count}</strong></div><div className="apx-admin-workforce-track"><span style={{width:(Number(count)/Math.max(1,staffEmployees.length)*100)+'%',background:color}}/></div></div>)}
+        </div>
+        <div className="apx-admin-overview-panels">
+          <div className="apx-admin-overview-panel"><h3>Recent Enquiries</h3>{enquiries.slice(0,5).map((item,index)=><div className="apx-admin-activity" key={item.id || index}><span className="apx-admin-activity-dot"/><div><b>{item.full_name || item.name || 'New enquiry'}</b><small>{item.program_name || item.course_name || item.enquiry_type || 'Course / service enquiry'}</small></div></div>)}{!enquiries.length&&<p className="apx-muted">No enquiries recorded yet.</p>}</div>
+          <div className="apx-admin-overview-panel"><h3>Recent Activity & Payments</h3>{recentActivityItems.map(item=><div className="apx-admin-activity" key={item.key}><span className="apx-admin-activity-dot"/><div><b>{item.title}</b><small>{item.detail} · {new Date(item.date).toLocaleDateString('en-IN')}</small></div></div>)}{!recentActivityItems.length&&<p className="apx-muted">No recent activity recorded yet.</p>}</div>
+        </div>
+        </div>
+        <div className="apx-admin-category" id="apx-admin-onboarding" data-apx-module="onboarding">
+          <h3>Employee Onboarding</h3>
+          <p className="apx-muted">New joiner checklist based on saved employee profiles.</p>
+          <div className="apx-admin-metric-grid">
+            <div className="apx-admin-metric"><span>Total Profiles</span><strong>{staffEmployees.length}</strong></div>
+            <div className="apx-admin-metric"><span>Profile Complete</span><strong>{staffEmployees.filter(x=>x.full_name&&x.mobile&&x.email&&x.designation&&x.department&&x.joining_date).length}</strong></div>
+            <div className="apx-admin-metric"><span>Details Pending</span><strong>{staffEmployees.filter(x=>!x.mobile||!x.email||!x.designation||!x.department||!x.joining_date).length}</strong></div>
+            <div className="apx-admin-metric"><span>Active Employees</span><strong>{activeEmployeeCount}</strong></div>
+          </div>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Employee</th><th>Department / Role</th><th>Joining Date</th><th>Checklist</th></tr></thead><tbody>
+            {staffEmployees.map(emp=>{const missing=[!emp.mobile&&'Mobile',!emp.email&&'Email',!emp.designation&&'Designation',!emp.department&&'Department',!emp.joining_date&&'Joining date'].filter(Boolean);return <tr key={emp.id}><td><b>{emp.full_name}</b></td><td>{emp.department||'—'}<small>{emp.designation||'Role pending'}</small></td><td>{emp.joining_date||'Not set'}</td><td>{missing.length?missing.join(', ') : 'Profile complete'}</td></tr>})}
+            {!staffEmployees.length&&<tr><td colSpan="4">No employees yet. Add an employee to begin onboarding.</td></tr>}
+          </tbody></table></div>
+          <button type="button" className="apx-button" onClick={()=>openModule('employees')}>+ Add Employee</button>
+        </div>
+        <div className="apx-admin-category" id="apx-admin-offers" data-apx-module="offers">
+          <h3>Offer Letter Release</h3>
+          <p className="apx-muted">Prepare a print-ready offer draft from an employee record. Verify all details before signing and release.</p>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Employee</th><th>Designation</th><th>Monthly Salary</th><th>Joining Date</th><th>Action</th></tr></thead><tbody>
+            {staffEmployees.map(emp=><tr key={emp.id}><td><b>{emp.full_name}</b><small>{emp.email||emp.mobile||''}</small></td><td>{emp.designation||'—'}</td><td>₹{Number(emp.monthly_salary||0).toLocaleString('en-IN')}</td><td>{emp.joining_date||'—'}</td><td><button type="button" className="apx-button" onClick={()=>{const w=window.open('','_blank');if(!w)return;w.document.write('<html><head><title>APX WORKS Offer Letter</title></head><body style="font-family:Arial;max-width:760px;margin:50px auto;line-height:1.7"><h1 style="text-align:center;color:#6425a5">APX WORK’S</h1><h2 style="text-align:center">OFFER OF EMPLOYMENT</h2><p>Date: '+new Date().toLocaleDateString('en-IN')+'</p><p>Dear '+String(emp.full_name||'').replace(/[&<>]/g,'')+',</p><p>We are pleased to offer you the position of '+String(emp.designation||'').replace(/[&<>]/g,'')+' in '+String(emp.department||'').replace(/[&<>]/g,'')+'.</p><p>Your joining date is '+String(emp.joining_date||'To be confirmed')+'. Monthly gross salary: ₹'+Number(emp.monthly_salary||0).toLocaleString('en-IN')+'.</p><p>Please confirm your acceptance and complete the onboarding formalities with HR.</p><br><br><p>For APX WORK’S</p><br><p>Authorised Signatory</p><script>window.onload=()=>window.print()</script></body></html>');w.document.close();}}>Preview / Print Offer</button></td></tr>)}
+            {!staffEmployees.length&&<tr><td colSpan="5">Add an employee profile before preparing an offer letter.</td></tr>}
+          </tbody></table></div>
+          <p className="apx-muted">Print-ready draft only. Admin must verify, sign and formally issue the offer.</p>
+        </div>
+        <div className="apx-admin-category" id="apx-admin-reports" data-apx-module="reports">
+          <h3>Reports & Analytics</h3>
+          <div className="apx-admin-metric-grid">
+            <div className="apx-admin-metric"><span>Employees</span><strong>{staffEmployees.length}</strong></div>
+            <div className="apx-admin-metric"><span>Training Students</span><strong>{trainingStudents.length}</strong></div>
+            <div className="apx-admin-metric"><span>Applications</span><strong>{adminStats.applications}</strong></div>
+            <div className="apx-admin-metric"><span>Enquiries</span><strong>{enquiries.length}</strong></div>
+          </div>
+          <div className="apx-admin-overview-panel"><h3>Department Distribution</h3>{Array.from(new Set(staffEmployees.map(x=>x.department||'Unassigned'))).map(dept=>{const count=staffEmployees.filter(x=>(x.department||'Unassigned')===dept).length;return <div className="apx-admin-progress-row" key={dept}><span>{dept}</span><b>{count}</b><div><span style={{width:(count/Math.max(1,staffEmployees.length)*100)+'%'}}/></div></div>})}{!staffEmployees.length&&<p className="apx-muted">Employee data will appear here after records are added.</p>}</div>
+        </div>
+        <div className="apx-admin-category" id="apx-admin-employees" data-apx-module="employees">
           <h3>👥 Staff &amp; Employees</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
@@ -3708,7 +4193,7 @@ function App() {
                   <Field label="Salary Month" type="month" value={staffEmployeeForm.salary_month.slice(0,7)} onChange={v=>setStaffEmployeeForm(p=>({...p,salary_month:v+'-01'}))}/>
                   <Field label="Salary Paid Date" type="date" value={staffEmployeeForm.salary_paid_date} onChange={v=>setStaffEmployeeForm(p=>({...p,salary_paid_date:v}))}/>
                   <label className="apx-label">Salary Status<select className="apx-input" value={staffEmployeeForm.salary_status} onChange={e=>setStaffEmployeeForm(p=>({...p,salary_status:e.target.value}))}><option>Pending</option><option>Paid</option><option>Partially Paid</option></select></label>
-                  <label className="apx-label">Employment Status<select className="apx-input" value={staffEmployeeForm.employment_status} onChange={e=>setStaffEmployeeForm(p=>({...p,employment_status:e.target.value}))}><option>Active</option><option>Inactive</option></select></label>
+                  <label className="apx-label">Employment Status<select className="apx-input" value={staffEmployeeForm.employment_status} onChange={e=>setStaffEmployeeForm(p=>({...p,employment_status:e.target.value}))}><option>Active</option><option>On Leave</option><option>Inactive</option></select></label>
                   <label className="apx-label" style={{gridColumn:'1/-1'}}>Notes<textarea className="apx-input" rows="2" value={staffEmployeeForm.notes} onChange={e=>setStaffEmployeeForm(p=>({...p,notes:e.target.value}))}/></label>
                 </div>
                 <button className="apx-btn" type="submit">Add Employee</button>
@@ -3759,9 +4244,10 @@ function App() {
             </details>
           </div>
         </div>
-        <div className="apx-card apx-training-management">
+        <div className="apx-card apx-admin-attendance-module" data-apx-module="attendance"><h3>Attendance Overview</h3><p className="apx-muted">Training attendance records summary.</p><div className="apx-admin-metric-grid"><div className="apx-admin-metric"><span>Present</span><strong>{trainingAttendance.filter(x=>x.attendance_status==='Present').length}</strong></div><div className="apx-admin-metric"><span>Absent</span><strong>{trainingAttendance.filter(x=>x.attendance_status==='Absent').length}</strong></div><div className="apx-admin-metric"><span>Leave</span><strong>{trainingAttendance.filter(x=>x.attendance_status==='Leave').length}</strong></div></div><div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Topic</th></tr></thead><tbody>{trainingAttendance.slice(0,60).map(a=>{const st=trainingStudents.find(x=>x.id===a.student_id)||{};return <tr key={a.id}><td>{st.full_name||'Student'}</td><td>{a.attendance_date}</td><td>{a.attendance_status}</td><td>{a.topic||'—'}</td></tr>})}</tbody></table></div>{!trainingAttendance.length&&<p className="apx-muted">Attendance records inka levu.</p>}</div><div className="apx-card apx-training-management" id="apx-admin-training" data-apx-module="training">
           <h3>APX WORKS — Training Management</h3>
-          <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
+          <p className="apx-muted">Student records, course fees, instalments and attendance. Admission form lo category select chesthe allocation automatic ga set avutundi: Non-IT → Srinath, HR → Mounika, IT → Unassigned.</p>
+          
           <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module" style={{ marginTop: 0 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👤 Add Student Form — Click to Open</summary>
             <form onSubmit={addTrainingStudent}>
@@ -3770,12 +4256,19 @@ function App() {
               <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
               <Field label="Email (optional)" type="email" value={trainingStudentForm.email} onChange={v => setTrainingStudentForm(p => ({ ...p, email: v }))} />
               <label className="apx-label">Student Category
-                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category = e.target.value; setTrainingStudentForm(p => ({ ...p, training_category: category, course_name: category === 'IT' ? 'Java + AI' : category === 'HR' ? 'HR Training' : 'Non-IT Training', course_fee: category === 'IT' ? '14999' : category === 'HR' ? '9999' : '9999' })) }}>
+                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category = e.target.value; setTrainingStudentForm(p => ({ ...p, training_category: category, assigned_staff_name: category === 'Non-IT' ? 'Srinath' : category === 'HR' ? 'Mounika' : '', course_name: category === 'IT' ? 'Java + AI' : category === 'HR' ? 'HR Training' : 'Non-IT Training', course_fee: category === 'IT' ? '14999' : category === 'HR' ? '9999' : '9999' })) }}>
                   <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option><option value="HR">HR Students</option>
                 </select>
               </label>
+              <label className="apx-label">Allocation — Staff
+                <select className="apx-input" value={trainingStudentForm.assigned_staff_name} onChange={e => setTrainingStudentForm(p => ({ ...p, assigned_staff_name: e.target.value }))}>
+                  <option value="">Unassigned</option>
+                  {trainingStudentForm.training_category === 'Non-IT' && <option value="Srinath">Srinath</option>}
+                  {trainingStudentForm.training_category === 'HR' && <option value="Mounika">Mounika</option>}
+                </select>
+              </label>
               <label className="apx-label">Course
-                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course = e.target.value; const category = course === 'Java + AI' ? 'IT' : course === 'HR Training' ? 'HR' : 'Non-IT'; setTrainingStudentForm(p => ({ ...p, course_name: course, training_category: category, course_fee: course === 'Java + AI' ? '14999' : course === 'HR Training' ? '9999' : '9999' })) }}>
+                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course = e.target.value; const category = course === 'Java + AI' ? 'IT' : course === 'HR Training' ? 'HR' : 'Non-IT'; setTrainingStudentForm(p => ({ ...p, course_name: course, training_category: category, assigned_staff_name: category === 'Non-IT' ? 'Srinath' : category === 'HR' ? 'Mounika' : '', course_fee: course === 'Java + AI' ? '14999' : course === 'HR Training' ? '9999' : '9999' })) }}>
                   <option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option>
                 </select>
               </label>
@@ -3794,7 +4287,7 @@ function App() {
             <button className="apx-btn" type="submit">Add Training Student</button>
             </form>
           </details>
-          <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module">
+          <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module" id="apx-admin-training-students" data-apx-module="training">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👨‍🎓 Student Records ({trainingStudents.length} Total Students)</summary>
           {['IT', 'Non-IT', 'HR'].map(category => {
             const categoryStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === category)
@@ -3817,11 +4310,12 @@ function App() {
               {selectedBatch && <div style={{ marginTop: 16 }}>
                 <h4>📁 {selectedBatch} — {batchStudents.length} Students</h4>
                 <div className="apx-tablewrap"><table className="apx-table apx-training-fee-table">
-                  <thead><tr><th>S.No.</th><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Edit</th><th>Delete</th></tr></thead>
+                  <thead><tr><th>S.No.</th><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Assigned Staff</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Edit</th><th>Delete</th></tr></thead>
                   <tbody>{batchStudents.map((student, studentIndex) => {
                     const paid = trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0)
                     return <tr key={student.id}>
                       <td>{studentIndex + 1}</td><td>{student.full_name}</td><td>{student.mobile}</td><td>{student.course_name}</td><td>{student.reference_source || '—'}</td>
+                      <td><select value={student.assigned_staff_name || ''} onChange={e => updateTrainingStudentAssignment(student.id, e.target.value)}><option value="">Unassigned</option>{category === 'Non-IT' && <option value="Srinath">Srinath</option>}{category === 'HR' && <option value="Mounika">Mounika</option>}</select></td>
                       <td>₹{Number(student.course_fee).toLocaleString('en-IN')}</td><td>₹{paid.toLocaleString('en-IN')}</td>
                       <td>₹{Math.max(0, Number(student.course_fee) - paid).toLocaleString('en-IN')}</td>
                       <td><select value={student.status} onChange={e => updateTrainingStudentStatus(student.id, e.target.value)}>{['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(value => <option key={value}>{value}</option>)}</select></td>
@@ -3950,7 +4444,7 @@ function App() {
           </details>
   
         
-          <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module">
+          <details id="apx-admin-enquiries" data-apx-module="enquiries" onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📩 Course, Internship, Workshop & Business Enquiries — Click to Open</summary>
           <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
           <button className="apx-btn2" onClick={loadAdmin} disabled={adminLoading} aria-live="polite">
@@ -3972,7 +4466,7 @@ function App() {
           </div>
         </details>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-placements" data-apx-module="placements">
           <h3>🏆 Placements</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card" style={{ marginBottom: 18 }}>
@@ -4019,7 +4513,7 @@ function App() {
           </details>
           </div>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-jobs" data-apx-module="jobs">
           <h3>💼 Jobs & Careers</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
@@ -4079,7 +4573,7 @@ function App() {
         </details>
           </div>
         </div>
-        <div className="apx-admin-category apx-finance-protected"
+        <div className="apx-admin-category apx-finance-protected" id="apx-admin-finance" data-apx-module="finance"
           onContextMenu={event => event.preventDefault()}
           onCopy={event => event.preventDefault()}
           onCut={event => event.preventDefault()}
@@ -4199,6 +4693,54 @@ function App() {
                   </div>
                 </div>)}
               </div>
+              <h3 style={{ marginTop: 22 }}>Training Staff Allocation &amp; Payouts</h3>
+<div className="apx-card" style={{ marginTop: 14 }}>
+            <h3>Training Staff Allocation &amp; Per-Student Earnings</h3>
+            <p className="apx-muted">Earnings count once per student only after the full course fee is recorded as paid. IT stays unassigned until an IT trainer is added.</p>
+            <div className="apx-grid">
+              {trainingStaffRates.map(rate => {
+                const assigned = trainingStudents.filter(student => student.assigned_staff_name === rate.staff_name && student.training_category === rate.training_category)
+                const eligible = assigned.filter(student => trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0) >= Number(student.course_fee || 0))
+                const earned = eligible.length * Number(rate.payout_per_student || 0)
+                const staffPayouts = trainingStaffPayouts.filter(payout => payout.staff_name === rate.staff_name)
+                const paid = staffPayouts.reduce((sum, payout) => sum + Number(payout.amount_paid || 0), 0)
+                const deductions = staffPayouts.reduce((sum, payout) => sum + Number(payout.deductions || 0), 0)
+                const pending = Math.max(0, earned - paid - deductions)
+                return <div className="apx-card" key={rate.id}>
+                  <b>{rate.staff_name} · {rate.training_category}</b>
+                  <p className="apx-muted">{assigned.length} allocated · {eligible.length} fee-confirmed</p>
+                  <label className="apx-label">Payout per eligible student (₹)
+                    <input className="apx-input" type="number" min="0" step="0.01" value={rate.payout_per_student} onChange={e => setTrainingStaffRates(current => current.map(item => item.id === rate.id ? { ...item, payout_per_student: e.target.value } : item))} />
+                  </label>
+                  <p><b>Earned: ₹{earned.toLocaleString('en-IN')}</b></p>
+                  <p className="apx-muted">Paid ₹{paid.toLocaleString('en-IN')} · Deductions ₹{deductions.toLocaleString('en-IN')}</p>
+                  <p><b>Pending: ₹{pending.toLocaleString('en-IN')}</b></p>
+                  <button className="apx-btn" type="button" onClick={() => saveTrainingStaffRate(rate)}>Save Rate</button>
+                </div>
+              })}
+            </div>
+            <div className="apx-card" style={{ marginTop: 14 }}>
+              <h4>Record Staff Payout</h4>
+              <form onSubmit={addTrainingStaffPayout}>
+                <div className="apx-grid">
+                  <label className="apx-label">Staff<select className="apx-input" value={trainingStaffPayoutForm.staff_name} onChange={e => setTrainingStaffPayoutForm(p => ({ ...p, staff_name: e.target.value }))}>{trainingStaffRates.map(rate => <option key={rate.id} value={rate.staff_name}>{rate.staff_name} · {rate.training_category}</option>)}</select></label>
+                  <Field label="Salary Month" type="month" value={trainingStaffPayoutForm.salary_month.slice(0,7)} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, salary_month: v+'-01' }))} required />
+                  <Field label="Amount Paid (₹)" type="number" value={trainingStaffPayoutForm.amount_paid} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, amount_paid: v }))} required />
+                  <Field label="Deductions (₹)" type="number" value={trainingStaffPayoutForm.deductions} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, deductions: v }))} />
+                  <Field label="Paid Date" type="date" value={trainingStaffPayoutForm.paid_date} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, paid_date: v }))} required />
+                  <Field label="UPI / Transaction Reference" value={trainingStaffPayoutForm.payment_reference} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, payment_reference: v }))} />
+                </div>
+                <button className="apx-btn" type="submit">Save Payout</button>
+              </form>
+            </div>
+            <div className="apx-tablewrap">
+              <table className="apx-table">
+                <thead><tr><th>Staff</th><th>Salary Month</th><th>Paid Date</th><th>Paid</th><th>Deductions</th><th>Reference</th><th>Payslip</th></tr></thead>
+                <tbody>{trainingStaffPayouts.map(payout => <tr key={payout.id}><td>{payout.staff_name}</td><td>{String(payout.salary_month).slice(0,7)}</td><td>{payout.paid_date}</td><td>₹{Number(payout.amount_paid).toLocaleString('en-IN')}</td><td>₹{Number(payout.deductions).toLocaleString('en-IN')}</td><td>{payout.payment_reference || '—'}</td><td><button className="apx-btn2" type="button" onClick={() => window.print()}>Print</button></td></tr>)}</tbody>
+              </table>
+            </div>
+            <p className="apx-muted">Rates are Admin-controlled. Payout defaults are ₹0 until you enter the agreed per-student amount. Fee-confirmed students are counted once; partial instalments do not trigger earnings.</p>
+          </div>
               <h3 style={{ marginTop: 22 }}>Record Business Expense</h3>
               <form onSubmit={addFinanceExpense}>
                 <div className="apx-grid">
@@ -4224,7 +4766,7 @@ function App() {
         </details>
           </div>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-colleges" data-apx-module="colleges">
           <h3>🏫 Colleges</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
@@ -4356,9 +4898,40 @@ function App() {
         </details>
           </div>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-empanelment" data-apx-module="empanelment">
           <h3>🤝 Empanelment</h3>
           <div className="apx-admin-module-grid">
+            <details className="apx-card">
+              <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>➕ Add Candidate Submission</summary>
+              <p className="apx-muted">Track candidates shared with partner companies for their vacancies.</p>
+              <form onSubmit={addCandidateSubmission} className="apx-form-grid">
+                <Field label="Candidate Name" value={candidateSubmissionForm.candidate_name} onChange={v => setCandidateSubmissionForm(p => ({ ...p, candidate_name: v }))} required />
+                <Field label="Candidate Email" type="email" value={candidateSubmissionForm.email} onChange={v => setCandidateSubmissionForm(p => ({ ...p, email: v }))} />
+                <Field label="Mobile Number" value={candidateSubmissionForm.mobile} onChange={v => setCandidateSubmissionForm(p => ({ ...p, mobile: v }))} />
+                <Field label="Partner Company" value={candidateSubmissionForm.partner_company} onChange={v => setCandidateSubmissionForm(p => ({ ...p, partner_company: v }))} required placeholder="Company receiving the resume" />
+                <Field label="Position Applied" value={candidateSubmissionForm.position_title} onChange={v => setCandidateSubmissionForm(p => ({ ...p, position_title: v }))} required />
+                <Field label="Resume Link" value={candidateSubmissionForm.resume_url} onChange={v => setCandidateSubmissionForm(p => ({ ...p, resume_url: v }))} placeholder="Paste Drive / document link" />
+                <Field label="Resume Shared Date" type="date" value={candidateSubmissionForm.submitted_on} onChange={v => setCandidateSubmissionForm(p => ({ ...p, submitted_on: v }))} />
+                <label className="apx-label">Notes<textarea className="apx-input" rows="2" value={candidateSubmissionForm.notes} onChange={e => setCandidateSubmissionForm(p => ({ ...p, notes: e.target.value }))} /></label>
+                <div><button className="apx-btn" type="submit">Save Candidate Submission</button></div>
+              </form>
+            </details>
+            <details className="apx-card">
+              <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📨 Candidate Submissions ({candidateSubmissions.length})</summary>
+              <p className="apx-muted">Update the partner company's feedback, interview progress and joining outcome.</p>
+              <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Candidate</th><th>Partner Company / Position</th><th>Resume</th><th>Shared Date</th><th>Status</th><th>Company Feedback</th><th>Joining</th></tr></thead><tbody>
+                {candidateSubmissions.map(item => <tr key={item.id}>
+                  <td><b>{item.candidate_name}</b><div className="apx-muted">{item.email || '—'} · {item.mobile || '—'}</div></td>
+                  <td><b>{item.partner_company}</b><div className="apx-muted">{item.position_title}</div></td>
+                  <td>{item.resume_url ? <a href={item.resume_url} target="_blank" rel="noreferrer">Open Resume</a> : '—'}</td>
+                  <td>{item.submitted_on ? new Date(item.submitted_on + 'T00:00:00').toLocaleDateString('en-IN') : '—'}</td>
+                  <td><select className="apx-input" style={{ minWidth: 155, margin: 0 }} value={item.status} onChange={e => updateCandidateSubmission(item.id, { status: e.target.value })}>{['New','Resume Shared','Under Review','Shortlisted','Interview Scheduled','Selected','Rejected','Joined'].map(v => <option key={v}>{v}</option>)}</select></td>
+                  <td><input className="apx-input" style={{ minWidth: 150, margin: 0 }} defaultValue={item.company_feedback || ''} placeholder="Add feedback" onBlur={e => { if (e.target.value !== (item.company_feedback || '')) updateCandidateSubmission(item.id, { company_feedback: e.target.value || null }) }} /></td>
+                  <td><select className="apx-input" style={{ minWidth: 125, margin: 0 }} value={item.joining_status} onChange={e => updateCandidateSubmission(item.id, { joining_status: e.target.value })}>{['Pending','Joined','Not Joined','On Hold'].map(v => <option key={v}>{v}</option>)}</select></td>
+                </tr>)}
+                {!candidateSubmissions.length && <tr><td colSpan="7">No candidate submissions added yet.</td></tr>}
+              </tbody></table></div>
+            </details>
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🤝 Company Empanelment Requests ({companyEmpanelments.length}) — Click to Open</summary>
           <p className="apx-muted">Review company partner requests and update their approval status.</p>
@@ -4369,7 +4942,7 @@ function App() {
         </details>
           </div>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-recycle" data-apx-module="recycle">
           <h3>🗑️ Recycling Bin</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
@@ -4383,6 +4956,8 @@ function App() {
           </div>
 
         </div>
+          </div>
+        </div>
       </section>
     )
   }
@@ -4394,7 +4969,7 @@ function App() {
       <style>{css}</style>
       <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
       {festivalTheme.key === "christmas" && <div className="apx-christmas-snow" aria-hidden="true" />}
-      {Header()}
+      {!(page === 'admin' && role === 'admin') && page !== 'coordinator' && Header()}
       {(festivalTheme.key === 'christmas' || festivalTheme.key === 'new-year') && (
         <section className="apx-festive-banner" aria-label="Christmas and New Year celebration">
           <div className="apx-festive-inner">
@@ -4430,7 +5005,7 @@ function App() {
         </section>
       )}
 
-      <main className="apx-main">
+      <main className={`apx-main ${page === 'admin' && role === 'admin' ? 'apx-admin-main-layout' : ''}`}>
         {page === 'home' && <>
           <section className="apx-home-hero">
             <div className="apx-home-hero-copy">
@@ -4613,6 +5188,10 @@ function App() {
         {page === 'recruiter' && role === 'recruiter' && RecruiterDashboard()}
         {page === 'admin' && role === 'admin' && AdminDashboard()}
         {page === 'staff' && role === 'staff' && StaffDashboard()}
+        {page === 'coordinator' && role === 'coordinator' && <CoordinatorPortal session={session} onLogout={logout} />}
+        {page === 'coordinator' && role !== 'coordinator' && (
+          <div className="apx-card"><h2>Coordinator Access Restricted</h2><p>Authorized APX WORKS coordinator account tho login avvali.</p><button className="apx-btn" onClick={() => { setPage('auth'); setAuthMode('coordinator-login'); setEmail('hr@apxworks.onmicrosoft.com'); setPassword('') }}>Coordinator Login</button></div>
+        )}
 
         {page === 'admin' && role !== 'admin' && (
           <div className="apx-card">
@@ -4623,11 +5202,11 @@ function App() {
         )}
       </main>
 
-      <footer className="apx-footer">
+      {page !== 'coordinator' && <footer className="apx-footer">
         <div className="apx-footer-brands"><strong className="apx-footer-works">APX WORKS</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
         <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
         <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
-      </footer>
+      </footer>}
       </div>
     </>
   )

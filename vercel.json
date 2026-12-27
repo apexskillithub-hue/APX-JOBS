@@ -7,6 +7,10 @@
     {
       "source": "/enquiry",
       "destination": "/"
+    },
+    {
+      "source": "/coordinator",
+      "destination": "/"
     }
   ]
 }
