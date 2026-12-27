@@ -124,6 +124,10 @@ export default function App() {
   const [enquiryRows, setEnquiryRows] = useState([]);
   const [coordinatorCallRows, setCoordinatorCallRows] = useState([]);
   const [staffRows, setStaffRows] = useState([]);
+  const [hrmsSection, setHrmsSection] = useState('attendance');
+  const [attendanceRows, setAttendanceRows] = useState([]);
+  const [leaveRows, setLeaveRows] = useState([]);
+  const [payslipRows, setPayslipRows] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
@@ -249,6 +253,41 @@ export default function App() {
     else setStaffRows(data || []);
   }, [roleOk]);
 
+  const loadHRMS = useCallback(async () => {
+    if (!supabase || !roleOk) return;
+    setLoadingData(true); setError('');
+    const today = localDateString(new Date());
+    const [attendanceRes, leaveRes, payslipRes] = await Promise.all([
+      supabase.from('apx_staff_attendance').select('*').eq('attendance_date', today).order('created_at', { ascending: false }),
+      supabase.from('apx_staff_leave_requests').select('*').order('created_at', { ascending: false }).limit(100),
+      supabase.from('apx_staff_payslips').select('*').order('salary_month', { ascending: false }).limit(100)
+    ]);
+    const firstError = [attendanceRes, leaveRes, payslipRes].find(x => x.error);
+    if (firstError) setError(firstError.error.message);
+    setAttendanceRows(attendanceRes.data || []);
+    setLeaveRows(leaveRes.data || []);
+    setPayslipRows(payslipRes.data || []);
+    setLoadingData(false);
+  }, [roleOk]);
+
+  async function markStaffAttendance(employee, status) {
+    const today = localDateString(new Date());
+    const { error: saveError } = await supabase.from('apx_staff_attendance').upsert({
+      employee_id: employee.id, attendance_date: today, status,
+      marked_by: session?.user?.id, updated_at: new Date().toISOString()
+    }, { onConflict: 'employee_id,attendance_date' });
+    if (saveError) { Alert.alert('Attendance not saved', saveError.message); return; }
+    await loadHRMS();
+  }
+
+  async function reviewLeaveRequest(item, status) {
+    const { error: reviewError } = await supabase.from('apx_staff_leave_requests').update({
+      status, reviewed_by: session?.user?.id, reviewed_at: new Date().toISOString()
+    }).eq('id', item.id);
+    if (reviewError) { Alert.alert('Leave status not updated', reviewError.message); return; }
+    await loadHRMS();
+  }
+
   const loadEnquiries = useCallback(async () => {
     if (!supabase || !roleOk) return;
     const { data, error: enquiryError } = await supabase.from('course_enquiries').select('*').order('created_at', { ascending: false }).limit(12);
@@ -329,9 +368,10 @@ export default function App() {
     if (!roleOk) return;
     if (tab === 'overview') { loadOverview(); loadStaff(); loadEnquiries(); loadCoordinatorCalls(); }
     else if (tab === 'staff') loadStaff();
+    else if (tab === 'hrms') { loadStaff(); loadHRMS(); }
     else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
     else loadTable(tab);
-  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff, loadEnquiries, loadCoordinatorCalls]);
+  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff, loadEnquiries, loadCoordinatorCalls, loadHRMS]);
 
   // Keep the mobile workspace in sync with changes made in the web Admin Dashboard.
   useEffect(() => {
@@ -344,7 +384,7 @@ export default function App() {
       'apx_college_workshops', 'apx_workshop_registrations',
       'apx_training_activity', 'apx_internal_vacancies',
       'apx_company_empanelments', 'apx_staff_employees',
-      'apx_staff_payslips', 'payment_records', 'apx_coordinator_accounts',
+      'apx_staff_payslips', 'apx_staff_attendance', 'apx_staff_leave_requests', 'payment_records', 'apx_coordinator_accounts',
       'apx_coordinator_assignments', 'apx_coordinator_call_logs'
     ];
     let refreshTimer;
@@ -355,6 +395,7 @@ export default function App() {
         loadStaff();
         loadEnquiries();
         loadCoordinatorCalls();
+        if (tab === 'hrms') loadHRMS();
         if (tab === 'finance' && financeUnlocked) loadFinance();
         else if (tab !== 'overview') loadTable(tab);
       }, 250);
@@ -368,7 +409,7 @@ export default function App() {
       clearTimeout(refreshTimer);
       supabase.removeChannel(channel);
     };
-  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff, loadEnquiries, loadCoordinatorCalls]);
+  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff, loadEnquiries, loadCoordinatorCalls, loadHRMS]);
 
   // Android system Back should return from a detail tab to Home instead of closing APX Admin.
   useEffect(() => {
@@ -559,8 +600,8 @@ export default function App() {
     </SafeAreaView>
   );
 
-  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries()]) : tab === 'staff' ? loadStaff() : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
-  const title = tab === 'overview' ? 'Overview' : tab === 'staff' ? 'Staff' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
+  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries()]) : tab === 'staff' ? loadStaff() : tab === 'hrms' ? Promise.all([loadStaff(), loadHRMS()]) : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
+  const title = tab === 'overview' ? 'Overview' : tab === 'staff' ? 'Staff' : tab === 'hrms' ? 'HRMS' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
   const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
   const filteredRows = rows.filter(item => {
     if (listFilter === 'All' || !listFilterOptions.length) return true;
@@ -659,6 +700,11 @@ export default function App() {
                 {!!item.follow_up_at && <Text style={styles.financeListSub}>Follow-up: {new Date(item.follow_up_at).toLocaleString('en-IN')}</Text>}
               </View>
             )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No coordinator calls logged yet</Text><Text style={styles.emptyText}>Coordinator call records will appear here automatically.</Text></View>}
+            <Pressable onPress={() => { setTab('hrms'); setHrmsSection('attendance'); }} style={[styles.infoCard, { backgroundColor: '#EAF1FF' }]}>
+              <View style={styles.infoIcon}><Text style={styles.infoIconText}>HR</Text></View>
+              <View style={styles.infoCopy}><Text style={styles.infoTitle}>HRMS · Staff workspace</Text><Text style={styles.infoText}>Open employee records, attendance, leave approvals and payslips.</Text></View>
+              <Text style={styles.statOpenHint}>Open →</Text>
+            </Pressable>
             <View style={styles.infoCard}>
               <View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View>
               <View style={styles.infoCopy}><Text style={styles.infoTitle}>Connected to APX-JOBS</Text><Text style={styles.infoText}>Dashboard counts are read live from your existing APX database.</Text></View>
@@ -680,6 +726,57 @@ export default function App() {
                 </View>
               </View>
             )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading staff…' : 'No staff records yet'}</Text></View>}
+          </>
+        ) : tab === 'hrms' ? (
+          <>
+            <View style={styles.filterRow}>
+              {[
+                ['attendance','Attendance'], ['leaves','Leaves'], ['payroll','Payroll']
+              ].map(([key,label]) => <Pressable key={key} onPress={() => setHrmsSection(key)} style={[styles.filterChip, hrmsSection === key && styles.filterChipActive]}><Text style={[styles.filterChipText, hrmsSection === key && styles.filterChipTextActive]}>{label}</Text></Pressable>)}
+            </View>
+            {hrmsSection === 'attendance' ? (
+              <>
+                <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Today's attendance</Text><Text style={styles.sectionHint}>{localDateString(new Date())}</Text></View>
+                {staffRows.filter(e => e.employment_status === 'Active').map(employee => {
+                  const record = attendanceRows.find(a => a.employee_id === employee.id);
+                  return <View key={employee.id} style={styles.record}>
+                    <Text style={styles.financeListTitle}>{employee.full_name}</Text>
+                    <Text style={styles.financeListSub}>{employee.employee_code || employee.designation || 'APX Staff'}</Text>
+                    <View style={styles.filterRow}>
+                      {['Present','Absent','Half Day','Leave'].map(status => <Pressable key={status} onPress={() => markStaffAttendance(employee,status)} style={[styles.filterChip, record?.status === status && styles.filterChipActive, { paddingHorizontal: 9 }]}><Text style={[styles.filterChipText, record?.status === status && styles.filterChipTextActive]}>{status}</Text></Pressable>)}
+                    </View>
+                  </View>;
+                })}
+                {!staffRows.some(e => e.employment_status === 'Active') && <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No active employees</Text><Text style={styles.emptyText}>Add employees in the Staff tab first.</Text></View>}
+              </>
+            ) : hrmsSection === 'leaves' ? (
+              <>
+                <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Leave requests</Text><Text style={styles.sectionHint}>{leaveRows.filter(x => x.status === 'Pending').length} pending</Text></View>
+                {leaveRows.length ? leaveRows.map(item => {
+                  const employee = staffRows.find(e => e.id === item.employee_id);
+                  return <View key={item.id} style={styles.record}>
+                    <Text style={styles.financeListTitle}>{employee?.full_name || 'Employee'} · {item.leave_type}</Text>
+                    <Text style={styles.financeListSub}>{item.start_date} to {item.end_date} · {item.status}</Text>
+                    {!!item.reason && <Text style={styles.fieldValue}>{item.reason}</Text>}
+                    {item.status === 'Pending' && <View style={styles.financeActions}>
+                      <Pressable style={styles.financeActionPrimary} onPress={() => reviewLeaveRequest(item,'Approved')}><Text style={styles.financeActionPrimaryText}>Approve</Text></Pressable>
+                      <Pressable style={styles.financeActionSecondary} onPress={() => reviewLeaveRequest(item,'Rejected')}><Text style={styles.financeActionSecondaryText}>Reject</Text></Pressable>
+                    </View>}
+                  </View>;
+                }) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No leave requests</Text><Text style={styles.emptyText}>Employee leave requests will appear here for admin review.</Text></View>}
+              </>
+            ) : (
+              <>
+                <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Payroll & payslips</Text><Text style={styles.sectionHint}>{payslipRows.length} records</Text></View>
+                {payslipRows.length ? payslipRows.map(item => <View key={item.id} style={styles.record}>
+                  <Text style={styles.financeListTitle}>{item.employee_name} · ₹{Number(item.net_salary || 0).toLocaleString('en-IN')}</Text>
+                  <Text style={styles.financeListSub}>{item.salary_month} · {item.status}</Text>
+                  <View style={styles.fieldRow}><Text style={styles.fieldName}>Gross salary</Text><Text style={styles.fieldValue}>₹{Number(item.gross_salary || 0).toLocaleString('en-IN')}</Text></View>
+                  <View style={styles.fieldRow}><Text style={styles.fieldName}>Deductions</Text><Text style={styles.fieldValue}>₹{Number(item.deductions || 0).toLocaleString('en-IN')}</Text></View>
+                </View>) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No payslips generated</Text><Text style={styles.emptyText}>Payroll records saved from the APX Admin website will sync here.</Text></View>}
+              </>
+            )}
+            <View style={styles.infoCard}><View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View><View style={styles.infoCopy}><Text style={styles.infoTitle}>Admin-only HRMS</Text><Text style={styles.infoText}>Attendance, leave approvals and payslips sync through the APX database.</Text></View></View>
           </>
         ) : tab === 'finance' ? (
           !financeUnlocked ? (
