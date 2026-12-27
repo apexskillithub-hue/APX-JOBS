@@ -617,6 +617,9 @@ body {
 #apx-admin-main[data-active-module="overview"]>[data-apx-module]{display:none!important}
 #apx-admin-main:not([data-active-module="overview"])>*:not(.apx-admin-module-title):not([data-apx-module]){display:none!important}
 #apx-admin-main[data-active-module="employees"]>[data-apx-module]:not([data-apx-module="employees"]),
+#apx-admin-main[data-active-module="onboarding"]>[data-apx-module]:not([data-apx-module="onboarding"]),
+#apx-admin-main[data-active-module="offers"]>[data-apx-module]:not([data-apx-module="offers"]),
+#apx-admin-main[data-active-module="reports"]>[data-apx-module]:not([data-apx-module="reports"]),
 #apx-admin-main[data-active-module="attendance"]>[data-apx-module]:not([data-apx-module="attendance"]),
 #apx-admin-main[data-active-module="training"]>[data-apx-module]:not([data-apx-module="training"]),
 #apx-admin-main[data-active-module="enquiries"]>[data-apx-module]:not([data-apx-module="enquiries"]),
@@ -766,3 +769,12 @@ body {
   .apx-admin-sidebar { margin-bottom:8px; }
 }
 
+
+/* APX HRMS navigation and workflow cards */
+.apx-admin-quick-actions { margin-top:16px; }
+.apx-admin-quick-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px; }
+.apx-admin-quick-grid button { display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border:1px solid rgba(177,108,255,.3);border-radius:12px;background:linear-gradient(120deg,#26183d,#171126);color:#f7efff;font-weight:700;text-align:left;cursor:pointer; }
+.apx-admin-quick-grid button span { color:#c084fc;font-size:20px; }
+.apx-admin-pending { color:#fbbf24;font-weight:700; }
+.apx-admin-complete { color:#34d399;font-weight:700; }
+@media(max-width:700px){.apx-admin-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apx-admin-quick-grid button{padding:12px;font-size:13px}}
