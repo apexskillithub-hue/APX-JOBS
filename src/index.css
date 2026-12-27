@@ -248,3 +248,111 @@ body {
   .apx-job-actions { gap: 8px; }
   .apx-job-actions button { min-width: 0; padding: 11px 8px; font-size: 13px; }
 }
+
+
+/* APX preview corrections: neutral corporate theme, readable brand and job cards */
+#root .apx-app .apx-christmas-snow,
+#root .apx-app .apx-festival-banner { display: none !important; }
+
+#root .apx-app .apx-clean-nav {
+  min-height: 0 !important;
+  padding: 12px 22px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  background: #101d2d !important;
+  border-bottom: 1px solid #31445d !important;
+}
+#root .apx-app .apx-clean-brand {
+  width: auto !important;
+  min-height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+#root .apx-app .apx-brand-stack {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  line-height: 1.1 !important;
+}
+#root .apx-app .apx-clean-brand .apx-brand-mark {
+  width: 42px !important;
+  height: 42px !important;
+  max-height: 42px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  object-fit: contain !important;
+}
+#root .apx-app .apx-brand-name {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  letter-spacing: .2px !important;
+}
+#root .apx-app .apx-brand-tagline {
+  color: #b9c9dc !important;
+  -webkit-text-fill-color: #b9c9dc !important;
+  font-size: 8px !important;
+  letter-spacing: 1.4px !important;
+}
+#root .apx-app .apx-clean-links {
+  width: 100% !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  gap: 7px !important;
+  overflow-x: auto !important;
+  padding: 0 0 3px !important;
+}
+#root .apx-app .apx-clean-links button {
+  flex: 0 0 auto !important;
+  min-height: 40px !important;
+  padding: 9px 13px !important;
+  color: #eaf1fa !important;
+  background: #1c2d43 !important;
+  border: 1px solid #3b506b !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+}
+#root .apx-app .apx-job-card {
+  background: #14243a !important;
+  color: #eef4fb !important;
+  border: 1px solid #344b66 !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.18) !important;
+}
+#root .apx-app .apx-job-title,
+#root .apx-app .apx-job-detail-section h4 {
+  color: #f4f7fc !important;
+}
+#root .apx-app .apx-job-company,
+#root .apx-app .apx-job-location,
+#root .apx-app .apx-job-detail-section p,
+#root .apx-app .apx-job-description > p {
+  color: #c5d2e2 !important;
+}
+#root .apx-app .apx-job-salary {
+  background: #203650 !important;
+  border: 1px solid #45617f !important;
+}
+#root .apx-app .apx-job-salary span { color: #c7d5e6 !important; }
+#root .apx-app .apx-job-salary strong {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+}
+#root .apx-app .apx-job-detail-section { border-color: #30445d !important; }
+@media(max-width:600px) {
+  #root .apx-app .apx-clean-nav { padding: 10px 14px !important; gap: 10px !important; }
+  #root .apx-app .apx-brand-name { font-size: 18px !important; }
+  #root .apx-app .apx-brand-tagline { font-size: 7px !important; }
+  #root .apx-app .apx-clean-links button { min-height: 38px !important; padding: 8px 11px !important; }
+}
