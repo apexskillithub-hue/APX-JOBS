@@ -126,6 +126,8 @@ export default function App() {
   const [staffRows, setStaffRows] = useState([]);
   const [hrmsSection, setHrmsSection] = useState('attendance');
   const [attendanceRows, setAttendanceRows] = useState([]);
+  const [attendanceDrafts, setAttendanceDrafts] = useState({});
+  const [attendanceSaving, setAttendanceSaving] = useState({});
   const [leaveRows, setLeaveRows] = useState([]);
   const [payslipRows, setPayslipRows] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
@@ -270,14 +272,24 @@ export default function App() {
     setLoadingData(false);
   }, [roleOk]);
 
-  async function markStaffAttendance(employee, status) {
+  function chooseStaffAttendance(employee, status) {
+    setAttendanceDrafts(current => ({ ...current, [employee.id]: status }));
+  }
+
+  async function saveStaffAttendance(employee) {
+    const status = attendanceDrafts[employee.id];
+    if (!status) { Alert.alert('Select attendance', 'Choose Present, Absent, Half Day or Leave first.'); return; }
+    setAttendanceSaving(current => ({ ...current, [employee.id]: true }));
     const today = localDateString(new Date());
     const { error: saveError } = await supabase.from('apx_staff_attendance').upsert({
       employee_id: employee.id, attendance_date: today, status,
       marked_by: session?.user?.id, updated_at: new Date().toISOString()
     }, { onConflict: 'employee_id,attendance_date' });
+    setAttendanceSaving(current => ({ ...current, [employee.id]: false }));
     if (saveError) { Alert.alert('Attendance not saved', saveError.message); return; }
+    setAttendanceDrafts(current => { const next = { ...current }; delete next[employee.id]; return next; });
     await loadHRMS();
+    Alert.alert('Saved', employee.full_name + ' marked ' + status + '.');
   }
 
   async function reviewLeaveRequest(item, status) {
@@ -642,6 +654,22 @@ export default function App() {
 
         {tab === 'overview' ? (
           <>
+            <View style={styles.dashboardHero}>
+              <Text style={styles.dashboardHeroEyebrow}>APX WORK'S · MANAGEMENT</Text>
+              <Text style={styles.dashboardHeroTitle}>Your workspace, at a glance.</Text>
+              <Text style={styles.dashboardHeroSub}>Monitor hiring, training, staff and business activity from one place.</Text>
+              <View style={styles.dashboardQuickRow}>
+                <Pressable style={styles.dashboardQuickButton} onPress={() => { setTab('hrms'); setHrmsSection('attendance'); }}>
+                  <Text style={styles.dashboardQuickIcon}>HR</Text><Text style={styles.dashboardQuickText}>HRMS</Text>
+                </Pressable>
+                <Pressable style={styles.dashboardQuickButton} onPress={() => setTab('staff')}>
+                  <Text style={styles.dashboardQuickIcon}>♙</Text><Text style={styles.dashboardQuickText}>Staff</Text>
+                </Pressable>
+                <Pressable style={styles.dashboardQuickButton} onPress={() => setTab('finance')}>
+                  <Text style={styles.dashboardQuickIcon}>₹</Text><Text style={styles.dashboardQuickText}>Finance</Text>
+                </Pressable>
+              </View>
+            </View>
             <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Business overview</Text><Text style={styles.sectionHint}>Live counts</Text></View>
             <View style={styles.statGrid}>
               {STAT_ITEMS.map(item => {
@@ -737,14 +765,29 @@ export default function App() {
             {hrmsSection === 'attendance' ? (
               <>
                 <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Today's attendance</Text><Text style={styles.sectionHint}>{localDateString(new Date())}</Text></View>
+                <View style={styles.attendanceSummary}>
+                  <Text style={styles.attendanceSummaryTitle}>Mark attendance for today</Text>
+                  <Text style={styles.attendanceSummarySub}>Select a status for each staff member, then tap Save Attendance.</Text>
+                </View>
                 {staffRows.filter(e => e.employment_status === 'Active').map(employee => {
                   const record = attendanceRows.find(a => a.employee_id === employee.id);
+                  const selectedStatus = attendanceDrafts[employee.id] || record?.status || '';
+                  const hasDraft = !!attendanceDrafts[employee.id];
+                  const saving = !!attendanceSaving[employee.id];
                   return <View key={employee.id} style={styles.record}>
-                    <Text style={styles.financeListTitle}>{employee.full_name}</Text>
-                    <Text style={styles.financeListSub}>{employee.employee_code || employee.designation || 'APX Staff'}</Text>
-                    <View style={styles.filterRow}>
-                      {['Present','Absent','Half Day','Leave'].map(status => <Pressable key={status} onPress={() => markStaffAttendance(employee,status)} style={[styles.filterChip, record?.status === status && styles.filterChipActive, { paddingHorizontal: 9 }]}><Text style={[styles.filterChipText, record?.status === status && styles.filterChipTextActive]}>{status}</Text></Pressable>)}
+                    <View style={styles.attendanceEmployeeTop}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.financeListTitle}>{employee.full_name}</Text>
+                        <Text style={styles.financeListSub}>{employee.employee_code || employee.designation || 'APX Staff'}</Text>
+                      </View>
+                      <Text style={[styles.attendanceCurrentStatus, selectedStatus ? styles.attendanceStatusSelected : null]}>{selectedStatus || 'Not marked'}</Text>
                     </View>
+                    <View style={styles.filterRow}>
+                      {['Present','Absent','Half Day','Leave'].map(status => <Pressable key={status} onPress={() => chooseStaffAttendance(employee,status)} style={[styles.filterChip, selectedStatus === status && styles.filterChipActive, { paddingHorizontal: 9 }]}><Text style={[styles.filterChipText, selectedStatus === status && styles.filterChipTextActive]}>{status}</Text></Pressable>)}
+                    </View>
+                    <Pressable style={[styles.attendanceSaveButton, (!hasDraft || saving) && styles.disabled]} onPress={() => saveStaffAttendance(employee)} disabled={!hasDraft || saving}>
+                      {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.attendanceSaveText}>Save Attendance</Text>}
+                    </Pressable>
                   </View>;
                 })}
                 {!staffRows.some(e => e.employment_status === 'Active') && <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No active employees</Text><Text style={styles.emptyText}>Add employees in the Staff tab first.</Text></View>}
@@ -1035,6 +1078,22 @@ const styles = StyleSheet.create({
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#16A34A' },
   liveText: { color: '#168044', fontSize: 8, fontWeight: '900', letterSpacing: 0.7 },
   welcomeCard: { backgroundColor: '#132846', borderRadius: 16, padding: 15, flexDirection: 'row', alignItems: 'center', marginBottom: 22 },
+  dashboardHero: { backgroundColor: '#10243E', borderRadius: 20, padding: 18, marginBottom: 22, overflow: 'hidden' },
+  dashboardHeroEyebrow: { color: '#A8BEDA', fontSize: 9, fontWeight: '900', letterSpacing: 1.6 },
+  dashboardHeroTitle: { color: '#FFFFFF', fontSize: 21, fontWeight: '900', marginTop: 9, letterSpacing: -0.4 },
+  dashboardHeroSub: { color: '#C1D0E2', fontSize: 11, lineHeight: 17, marginTop: 6, maxWidth: 280 },
+  dashboardQuickRow: { flexDirection: 'row', gap: 9, marginTop: 17 },
+  dashboardQuickButton: { flex: 1, backgroundColor: '#203B5E', borderWidth: 1, borderColor: '#365477', borderRadius: 12, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  dashboardQuickIcon: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  dashboardQuickText: { color: '#DCE8F7', fontSize: 9, fontWeight: '800' },
+  attendanceSummary: { backgroundColor: '#EAF1FF', borderRadius: 14, padding: 13, marginBottom: 12 },
+  attendanceSummaryTitle: { color: '#244675', fontSize: 12, fontWeight: '900' },
+  attendanceSummarySub: { color: '#587397', fontSize: 10, lineHeight: 15, marginTop: 4 },
+  attendanceEmployeeTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
+  attendanceCurrentStatus: { color: '#8A96A7', fontSize: 9, fontWeight: '800', backgroundColor: '#F1F4F8', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 6, overflow: 'hidden' },
+  attendanceStatusSelected: { color: '#2459C5', backgroundColor: '#EAF1FF' },
+  attendanceSaveButton: { backgroundColor: '#2459C5', borderRadius: 11, paddingVertical: 12, alignItems: 'center', justifyContent: 'center', minHeight: 42, marginTop: 2 },
+  attendanceSaveText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
   welcomeIcon: { width: 37, height: 37, borderRadius: 12, backgroundColor: '#254B7D', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   welcomeIconText: { color: '#FFFFFF', fontSize: 20 },
   welcomeCopy: { flex: 1 },
