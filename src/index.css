@@ -594,3 +594,37 @@ body {
   #root .apx-admin-overview-panels { grid-template-columns:minmax(0,1fr) !important; }
   #root .apx-admin-heading { width:100% !important; }
 }
+
+/* APX WORK'S clean HRMS-style admin workspace */
+.apx-admin-main{background:#f4f7fb;border-radius:18px;padding:22px;min-width:0;color:#15243a}
+.apx-admin-heading{background:#fff;border:1px solid #e2eaf3;border-radius:18px;padding:24px;box-shadow:0 8px 24px rgba(18,43,70,.05);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.apx-admin-heading h2,.apx-admin-module-title h2{color:#14243a!important;font-size:clamp(22px,2.2vw,30px);margin:4px 0 8px}
+.apx-admin-heading .apx-muted,.apx-admin-main>.apx-muted{color:#607086!important}
+.apx-admin-eyebrow{color:#0c9e9a!important;font-weight:800;letter-spacing:2px;font-size:11px}
+.apx-admin-live{background:#e4f7f5;color:#087f7c;border-radius:999px;padding:10px 14px;font-weight:700;white-space:nowrap}
+.apx-admin-main>.apx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.apx-admin-main>.apx-grid .apx-card{background:#142338!important;color:#f5f8ff!important;border:1px solid #263c56;border-radius:12px;padding:18px;min-height:96px}
+.apx-admin-main>.apx-grid .apx-card h2{color:#fff!important;font-size:28px;margin:6px 0 0}
+.apx-admin-metric{background:#fff;border:1px solid #e3ebf4;border-radius:14px;padding:16px;min-width:0;box-shadow:0 5px 16px rgba(18,43,70,.04)}
+.apx-admin-metric span{color:#71839a;font-size:12px}.apx-admin-metric strong{display:block;color:#142b45;font-size:28px;margin:7px 0}.apx-admin-metric small{color:#71839a;line-height:1.5}
+.apx-admin-overview-panel{background:#fff;border:1px solid #e3ebf4;border-radius:14px;padding:18px;min-width:0;box-shadow:0 5px 16px rgba(18,43,70,.04)}
+.apx-admin-overview-panel h3{color:#294765;margin:0 0 12px;font-size:15px}.apx-admin-overview-panel .apx-muted{color:#71839a!important}
+.apx-admin-sidebar button.active{background:#1d4666;color:#fff;box-shadow:inset 3px 0 #16b6ae}
+.apx-admin-module-title{display:none;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #e3ebf4;border-radius:16px;padding:18px 22px;margin-bottom:16px}
+.apx-admin-module-title h2{margin-bottom:0}.apx-admin-back{border:1px solid #d5e2ee;background:#f4fafc;color:#176b78;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+#apx-admin-main[data-active-module="overview"]>.apx-admin-module-title{display:none}
+#apx-admin-main:not([data-active-module="overview"])>.apx-admin-module-title{display:flex}
+#apx-admin-main[data-active-module="overview"]>[data-apx-module]{display:none!important}
+#apx-admin-main:not([data-active-module="overview"])>*:not(.apx-admin-module-title):not([data-apx-module]){display:none!important}
+#apx-admin-main[data-active-module="employees"]>[data-apx-module]:not([data-apx-module="employees"]),
+#apx-admin-main[data-active-module="attendance"]>[data-apx-module]:not([data-apx-module="attendance"]),
+#apx-admin-main[data-active-module="training"]>[data-apx-module]:not([data-apx-module="training"]),
+#apx-admin-main[data-active-module="enquiries"]>[data-apx-module]:not([data-apx-module="enquiries"]),
+#apx-admin-main[data-active-module="placements"]>[data-apx-module]:not([data-apx-module="placements"]),
+#apx-admin-main[data-active-module="jobs"]>[data-apx-module]:not([data-apx-module="jobs"]),
+#apx-admin-main[data-active-module="finance"]>[data-apx-module]:not([data-apx-module="finance"]),
+#apx-admin-main[data-active-module="colleges"]>[data-apx-module]:not([data-apx-module="colleges"]),
+#apx-admin-main[data-active-module="empanelment"]>[data-apx-module]:not([data-apx-module="empanelment"]),
+#apx-admin-main[data-active-module="recycle"]>[data-apx-module]:not([data-apx-module="recycle"]){display:none!important}
+@media(max-width:900px){.apx-admin-main{padding:14px}.apx-admin-heading{padding:18px}}
+@media(max-width:600px){.apx-admin-main{padding:10px;border-radius:12px}.apx-admin-heading{align-items:flex-start;flex-direction:column}.apx-admin-main>.apx-grid{grid-template-columns:1fr}.apx-admin-module-title{padding:14px;align-items:flex-start;flex-direction:column}.apx-admin-metric-grid,.apx-admin-analytics-grid,.apx-admin-overview-panels{grid-template-columns:1fr!important}.apx-admin-metric{padding:13px}}
