@@ -20,8 +20,16 @@ const supabase = supabaseUrl && supabaseKey
 
 const NAV = [
   { key: 'overview', label: 'Home', icon: '⌂' },
-  { key: 'staff', label: 'Staff', icon: '♙' },
-  { key: 'finance', label: 'Finance', icon: '₹' }
+  { key: 'staff', label: 'Employees', icon: '♙' },
+  { key: 'hrms', label: 'HRMS Portal', icon: 'HR' },
+  { key: 'finance', label: 'Finance', icon: '₹' },
+  { key: 'jobs', label: 'Jobs', icon: 'J' },
+  { key: 'applications', label: 'Applications', icon: 'A' },
+  { key: 'course_enquiries', label: 'Course Enquiries', icon: 'E' },
+  { key: 'training_students', label: 'Training Students', icon: 'T' },
+  { key: 'candidate_profiles', label: 'Candidates', icon: 'C' },
+  { key: 'company_profiles', label: 'Companies', icon: 'Co' },
+  { key: 'apx_colleges', label: 'Colleges', icon: 'Cl' }
 ];
 
 const TABLES = {
@@ -59,6 +67,13 @@ function matchesJobFilter(item, filter) {
   const isFresher = /fresh(er|ers)?|0\s*[-–to]+\s*1\s*years?|entry.level|no experience|202[5-9]\s*pass.?outs?/i.test(text);
   const isExperienced = /experienced|[2-9]\+?\s*years?|\d+\s*[-–to]+\s*\d+\s*years?|minimum\s+\d+\s*years?/i.test(text);
   return filter === 'Freshers' ? isFresher : filter === 'Experienced' ? isExperienced : true;
+}
+
+function classifyJobCategory(item) {
+  const text = [item.category, item.job_category, item.department, item.industry, item.title, item.description, item.skills, item.qualification].filter(Boolean).join(' ');
+  if (/non[\s-]?it|voice process|customer support|bpo|telecaller|hr recruiter|human resources|sales executive|operations executive|digital marketing|accountant/i.test(text)) return 'Non-IT';
+  if (/\bit\b|software|developer|engineer|programmer|java|python|react|node|cloud|cyber|data analyst|technical support|qa tester|devops|full.?stack/i.test(text)) return 'IT';
+  return 'Other';
 }
 
 function pretty(value) {
@@ -117,6 +132,7 @@ export default function App() {
   const [passwordDraft, setPasswordDraft] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const [tab, setTab] = useState('overview');
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [listFilter, setListFilter] = useState('All');
   useEffect(() => { setListFilter('All'); }, [tab]);
   const [stats, setStats] = useState({});
@@ -614,10 +630,11 @@ export default function App() {
 
   const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries()]) : tab === 'staff' ? loadStaff() : tab === 'hrms' ? Promise.all([loadStaff(), loadHRMS()]) : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
   const title = tab === 'overview' ? 'Overview' : tab === 'staff' ? 'Staff' : tab === 'hrms' ? 'HRMS' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
-  const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
+  const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' || tab === 'jobs' ? ['All', 'IT', 'Non-IT'] : [];
   const filteredRows = rows.filter(item => {
     if (listFilter === 'All' || !listFilterOptions.length) return true;
-    if (tab === 'jobs') return matchesJobFilter(item, listFilter);
+    if (tab === 'jobs') return classifyJobCategory(item) === listFilter;
+    
     return classifyCourseRecord(item) === listFilter;
   });
   const firstName = userName.split(' ')[0];
@@ -627,6 +644,7 @@ export default function App() {
       <StatusBar barStyle="light-content" backgroundColor="#0B1424" translucent={false} />
       <View style={styles.header}>
         <View style={styles.headerBrandRow}>
+          <Pressable onPress={() => setDrawerOpen(true)} style={styles.menuButton} accessibilityRole="button" accessibilityLabel="Open navigation menu"><Text style={styles.menuButtonText}>☰</Text></Pressable>
           <View style={styles.headerLogo}><Text style={styles.headerLogoText}>A</Text></View>
           <View><Text style={styles.headerBrand}>APX WORK'S</Text><Text style={styles.headerSub}>ADMIN WORKSPACE</Text></View>
         </View>
@@ -844,6 +862,21 @@ export default function App() {
           ) : (
           <View style={styles.financeWrap}>
             <View style={styles.financeHero}><Text style={styles.financeEyebrow}>APX FINANCIAL SNAPSHOT</Text><Text style={styles.financeHeroValue}>₹{finance.received.toLocaleString('en-IN')}</Text><Text style={styles.financeHeroLabel}>Recorded payments received</Text></View>
+            <View style={styles.financeChartCard}>
+              <Text style={styles.financeListTitle}>Financial overview</Text>
+              {[
+                { label: 'Payments received', value: finance.received, tone: '#2459C5' },
+                { label: 'Outstanding fees', value: finance.outstanding, tone: '#D97706' },
+                { label: 'Expenses', value: finance.expenses, tone: '#B54747' }
+              ].map((item, index, all) => {
+                const maxValue = Math.max(1, ...all.map(x => x.value));
+                return <View key={item.label} style={styles.chartRow}>
+                  <View style={styles.chartLabelRow}><Text style={styles.financeLabel}>{item.label}</Text><Text style={styles.chartAmount}>₹{item.value.toLocaleString('en-IN')}</Text></View>
+                  <View style={styles.chartTrack}><View style={[styles.chartBar, { width: `${Math.max(item.value > 0 ? 3 : 0, item.value / maxValue * 100)}%`, backgroundColor: item.tone }]} /></View>
+                </View>;
+              })}
+              <Text style={styles.financeHint}>Live totals from recorded APX payments, outstanding fees and expenses.</Text>
+            </View>
             <View style={styles.financeGrid}>
               <View style={styles.financeCard}><Text style={styles.financeLabel}>Enrolled course fees</Text><Text style={styles.financeValue}>₹{finance.enrolledFees.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>{finance.students} enrolled students · fees billed, not cash received</Text></View>
               <View style={styles.financeCard}><Text style={styles.financeLabel}>Outstanding course fees</Text><Text style={styles.financeValue}>₹{finance.outstanding.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>Calculated from student fees minus recorded instalments</Text></View>
@@ -878,14 +911,28 @@ export default function App() {
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
 
-      <View style={styles.bottomNav}>
-        {NAV.map(item => (
-          <Pressable key={item.key} onPress={() => setTab(item.key)} style={styles.navButton}>
-            <View style={[styles.navIconWrap, tab === item.key && styles.navIconActive]}><Text style={[styles.navIcon, tab === item.key && styles.navIconSelected]}>{item.icon}</Text></View>
-            <Text numberOfLines={1} style={[styles.navText, tab === item.key && styles.navTextActive]}>{item.label}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <Modal visible={drawerOpen} transparent animationType="fade" onRequestClose={() => setDrawerOpen(false)}>
+        <View style={styles.drawerBackdrop}>
+          <Pressable style={styles.drawerScrim} onPress={() => setDrawerOpen(false)} />
+          <View style={styles.drawerPanel}>
+            <View style={styles.drawerHeader}>
+              <View style={styles.headerLogo}><Text style={styles.headerLogoText}>A</Text></View>
+              <View style={{ flex: 1 }}><Text style={styles.drawerBrand}>APX WORK'S</Text><Text style={styles.drawerSub}>ADMIN MENU</Text></View>
+              <Pressable onPress={() => setDrawerOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {NAV.map(item => (
+                <Pressable key={item.key} onPress={() => { setTab(item.key); setDrawerOpen(false); }} style={[styles.drawerItem, tab === item.key && styles.drawerItemActive]}>
+                  <Text style={[styles.drawerIcon, tab === item.key && styles.drawerTextActive]}>{item.icon}</Text>
+                  <Text style={[styles.drawerLabel, tab === item.key && styles.drawerTextActive]}>{item.label}</Text>
+                  {tab === item.key && <Text style={styles.drawerChevron}>›</Text>}
+                </Pressable>
+              ))}
+            </ScrollView>
+            <Text style={styles.drawerFooter}>APX WORK'S · PRIVATE ADMIN</Text>
+          </View>
+        </View>
+      </Modal>
 
       <Modal visible={profileOpen} transparent animationType="fade" onRequestClose={() => setProfileOpen(false)}>
         <View style={styles.modalBackdrop}>
@@ -1023,6 +1070,12 @@ const styles = StyleSheet.create({
   financeEyebrow: { color: '#A8BEDA', fontSize: 9, fontWeight: '900', letterSpacing: 1.4 },
   financeHeroValue: { color: '#FFFFFF', fontSize: 31, fontWeight: '900', marginTop: 12 },
   financeHeroLabel: { color: '#C1D0E2', fontSize: 11, marginTop: 4 },
+  financeChartCard: { backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#E8EDF4', padding: 15 },
+  chartRow: { marginTop: 14 },
+  chartLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 7 },
+  chartAmount: { color: '#253349', fontSize: 10, fontWeight: '900' },
+  chartTrack: { height: 9, backgroundColor: '#EDF1F6', borderRadius: 8, overflow: 'hidden' },
+  chartBar: { height: 9, borderRadius: 8 },
   financeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   financeCard: { width: '48.5%', minHeight: 118, backgroundColor: '#FFFFFF', borderRadius: 15, padding: 13, borderWidth: 1, borderColor: '#E8EDF4' },
   financeLabel: { color: '#738196', fontSize: 10, fontWeight: '800' },
@@ -1058,6 +1111,21 @@ const styles = StyleSheet.create({
   loginFooter: { color: '#718096', textAlign: 'center', fontSize: 9, fontWeight: '800', letterSpacing: 1.5, marginTop: 23 },
   header: { backgroundColor: '#0B1424', paddingHorizontal: 19, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 13 : 13, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  menuButton: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center', marginRight: 2 },
+  menuButtonText: { color: '#FFFFFF', fontSize: 22, fontWeight: '800' },
+  drawerBackdrop: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(5, 13, 25, 0.48)' },
+  drawerScrim: { flex: 1 },
+  drawerPanel: { width: '82%', maxWidth: 330, backgroundColor: '#FFFFFF', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 14 : 44, paddingHorizontal: 17, paddingBottom: 16 },
+  drawerHeader: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingBottom: 18, marginBottom: 10, borderBottomWidth: 1, borderBottomColor: '#E8EDF4' },
+  drawerBrand: { color: '#142238', fontSize: 15, fontWeight: '900' },
+  drawerSub: { color: '#8491A3', fontSize: 9, fontWeight: '800', letterSpacing: 1.3, marginTop: 3 },
+  drawerItem: { minHeight: 49, borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, marginVertical: 3 },
+  drawerItemActive: { backgroundColor: '#EAF1FF' },
+  drawerIcon: { width: 34, color: '#64748B', fontSize: 16, fontWeight: '900' },
+  drawerLabel: { flex: 1, color: '#34445C', fontSize: 13, fontWeight: '700' },
+  drawerTextActive: { color: '#2459C5', fontWeight: '900' },
+  drawerChevron: { color: '#2459C5', fontSize: 22, fontWeight: '800' },
+  drawerFooter: { color: '#98A3B3', fontSize: 9, fontWeight: '800', letterSpacing: 1, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#E8EDF4' },
   headerLogo: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#1B3558', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#385A85' },
   headerLogoText: { color: '#FFFFFF', fontSize: 19, fontWeight: '900' },
   headerBrand: { color: '#FFFFFF', fontSize: 15, fontWeight: '900', letterSpacing: 0.8 },
