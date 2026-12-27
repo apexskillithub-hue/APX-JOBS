@@ -353,6 +353,24 @@ a{color:#1a73e8}
   box-shadow:0 3px 14px rgba(60,64,67,.045);
 }
 .apx-admin-category>h3{grid-column:1/-1;margin:0;font-size:21px;letter-spacing:-.35px}
+
+/* Sidebar navigation shows one HRMS workspace module at a time. */
+.apx-admin-main [data-apx-module]{display:none!important}
+.apx-admin-main[data-active-module="overview"] [data-apx-module="overview"]{display:block!important}
+.apx-admin-main[data-active-module="employees"] [data-apx-module="employees"],
+.apx-admin-main[data-active-module="onboarding"] [data-apx-module="onboarding"],
+.apx-admin-main[data-active-module="offers"] [data-apx-module="offers"],
+.apx-admin-main[data-active-module="reports"] [data-apx-module="reports"],
+.apx-admin-main[data-active-module="placements"] [data-apx-module="placements"],
+.apx-admin-main[data-active-module="jobs"] [data-apx-module="jobs"],
+.apx-admin-main[data-active-module="finance"] [data-apx-module="finance"],
+.apx-admin-main[data-active-module="colleges"] [data-apx-module="colleges"],
+.apx-admin-main[data-active-module="empanelment"] [data-apx-module="empanelment"],
+.apx-admin-main[data-active-module="recycle"] [data-apx-module="recycle"]{display:grid!important}
+.apx-admin-main[data-active-module="attendance"] [data-apx-module="attendance"],
+.apx-admin-main[data-active-module="training"] [data-apx-module="training"],
+.apx-admin-main[data-active-module="enquiries"] [data-apx-module="enquiries"]{display:block!important}
+.apx-admin-module-view{min-width:0}
 .apx-admin-module-grid{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
   gap:14px;align-items:start;min-width:0;
@@ -3750,6 +3768,7 @@ function App() {
           </aside>
           <div className="apx-admin-main" id="apx-admin-main" data-active-module={activeModule}>
         <div className="apx-admin-module-title"><div><p className="apx-admin-eyebrow">APX WORK’S WORKSPACE</p><h2>{moduleTitles[activeModule]}</h2></div>{activeModule!=='overview'&&<button type="button" className="apx-admin-back" onClick={()=>openModule('overview')}>← Back to Overview</button>}</div>
+        <div className="apx-admin-module-view" data-apx-module="overview">
         <div className="apx-admin-heading">
           <div><p className="apx-admin-eyebrow">BUSINESS OVERVIEW</p><h2>Welcome to APX WORK’S</h2><p className="apx-muted">Your training, recruitment and workforce operations in one place.</p></div>
           <span className="apx-admin-live">Admin Workspace</span>
@@ -3813,6 +3832,7 @@ function App() {
         <div className="apx-admin-overview-panels">
           <div className="apx-admin-overview-panel"><h3>Recent Enquiries</h3>{enquiries.slice(0,5).map((item,index)=><div className="apx-admin-activity" key={item.id || index}><span className="apx-admin-activity-dot"/><div><b>{item.full_name || item.name || 'New enquiry'}</b><small>{item.program_name || item.course_name || item.enquiry_type || 'Course / service enquiry'}</small></div></div>)}{!enquiries.length&&<p className="apx-muted">No enquiries recorded yet.</p>}</div>
           <div className="apx-admin-overview-panel"><h3>Recent Activity & Payments</h3>{recentActivityItems.map(item=><div className="apx-admin-activity" key={item.key}><span className="apx-admin-activity-dot"/><div><b>{item.title}</b><small>{item.detail} · {new Date(item.date).toLocaleDateString('en-IN')}</small></div></div>)}{!recentActivityItems.length&&<p className="apx-muted">No recent activity recorded yet.</p>}</div>
+        </div>
         </div>
         <div className="apx-admin-category" id="apx-admin-onboarding" data-apx-module="onboarding">
           <h3>Employee Onboarding</h3>
@@ -4128,7 +4148,7 @@ function App() {
           </details>
   
         
-          <details id="apx-admin-enquiries" onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module">
+          <details id="apx-admin-enquiries" data-apx-module="enquiries" onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📩 Course, Internship, Workshop & Business Enquiries — Click to Open</summary>
           <button className="apx-btn" onClick={downloadExcel}>Download Excel (.xls)</button>
           <button className="apx-btn2" onClick={loadAdmin} disabled={adminLoading} aria-live="polite">
