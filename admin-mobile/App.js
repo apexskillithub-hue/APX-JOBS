@@ -348,7 +348,7 @@ export default function App() {
     else if (tab === 'staff') loadStaff();
     else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
     else loadTable(tab);
-  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff, loadEnquiries, loadCoordinatorCalls]);
+  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff, loadEnquiries, loadCoordinatorCalls, loadCandidateSubmissions]);
 
   // Keep the mobile workspace in sync with changes made in the web Admin Dashboard.
   useEffect(() => {
