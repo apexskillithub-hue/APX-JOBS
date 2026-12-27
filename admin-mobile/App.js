@@ -20,8 +20,16 @@ const supabase = supabaseUrl && supabaseKey
 
 const NAV = [
   { key: 'overview', label: 'Home', icon: '⌂' },
-  { key: 'staff', label: 'Staff', icon: '♙' },
-  { key: 'finance', label: 'Finance', icon: '₹' }
+  { key: 'staff', label: 'Employees', icon: '♙' },
+  { key: 'hrms', label: 'HRMS Portal', icon: 'HR' },
+  { key: 'finance', label: 'Finance', icon: '₹' },
+  { key: 'jobs', label: 'Jobs', icon: 'J' },
+  { key: 'applications', label: 'Applications', icon: 'A' },
+  { key: 'course_enquiries', label: 'Course Enquiries', icon: 'E' },
+  { key: 'training_students', label: 'Training Students', icon: 'T' },
+  { key: 'candidate_profiles', label: 'Candidates', icon: 'C' },
+  { key: 'company_profiles', label: 'Companies', icon: 'Co' },
+  { key: 'apx_colleges', label: 'Colleges', icon: 'Cl' }
 ];
 
 const TABLES = {
@@ -59,6 +67,13 @@ function matchesJobFilter(item, filter) {
   const isFresher = /fresh(er|ers)?|0\s*[-–to]+\s*1\s*years?|entry.level|no experience|202[5-9]\s*pass.?outs?/i.test(text);
   const isExperienced = /experienced|[2-9]\+?\s*years?|\d+\s*[-–to]+\s*\d+\s*years?|minimum\s+\d+\s*years?/i.test(text);
   return filter === 'Freshers' ? isFresher : filter === 'Experienced' ? isExperienced : true;
+}
+
+function classifyJobCategory(item) {
+  const text = [item.category, item.job_category, item.department, item.industry, item.title, item.description, item.skills, item.qualification].filter(Boolean).join(' ');
+  if (/non[\s-]?it|voice process|customer support|bpo|telecaller|hr recruiter|human resources|sales executive|operations executive|digital marketing|accountant/i.test(text)) return 'Non-IT';
+  if (/\bit\b|software|developer|engineer|programmer|java|python|react|node|cloud|cyber|data analyst|technical support|qa tester|devops|full.?stack/i.test(text)) return 'IT';
+  return 'Other';
 }
 
 function pretty(value) {
@@ -117,6 +132,7 @@ export default function App() {
   const [passwordDraft, setPasswordDraft] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const [tab, setTab] = useState('overview');
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [listFilter, setListFilter] = useState('All');
   useEffect(() => { setListFilter('All'); }, [tab]);
   const [stats, setStats] = useState({});
@@ -124,6 +140,12 @@ export default function App() {
   const [enquiryRows, setEnquiryRows] = useState([]);
   const [coordinatorCallRows, setCoordinatorCallRows] = useState([]);
   const [staffRows, setStaffRows] = useState([]);
+  const [hrmsSection, setHrmsSection] = useState('attendance');
+  const [attendanceRows, setAttendanceRows] = useState([]);
+  const [attendanceDrafts, setAttendanceDrafts] = useState({});
+  const [attendanceSaving, setAttendanceSaving] = useState({});
+  const [leaveRows, setLeaveRows] = useState([]);
+  const [payslipRows, setPayslipRows] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
@@ -249,6 +271,51 @@ export default function App() {
     else setStaffRows(data || []);
   }, [roleOk]);
 
+  const loadHRMS = useCallback(async () => {
+    if (!supabase || !roleOk) return;
+    setLoadingData(true); setError('');
+    const today = localDateString(new Date());
+    const [attendanceRes, leaveRes, payslipRes] = await Promise.all([
+      supabase.from('apx_staff_attendance').select('*').eq('attendance_date', today).order('created_at', { ascending: false }),
+      supabase.from('apx_staff_leave_requests').select('*').order('created_at', { ascending: false }).limit(100),
+      supabase.from('apx_staff_payslips').select('*').order('salary_month', { ascending: false }).limit(100)
+    ]);
+    const firstError = [attendanceRes, leaveRes, payslipRes].find(x => x.error);
+    if (firstError) setError(firstError.error.message);
+    setAttendanceRows(attendanceRes.data || []);
+    setLeaveRows(leaveRes.data || []);
+    setPayslipRows(payslipRes.data || []);
+    setLoadingData(false);
+  }, [roleOk]);
+
+  function chooseStaffAttendance(employee, status) {
+    setAttendanceDrafts(current => ({ ...current, [employee.id]: status }));
+  }
+
+  async function saveStaffAttendance(employee) {
+    const status = attendanceDrafts[employee.id];
+    if (!status) { Alert.alert('Select attendance', 'Choose Present, Absent, Half Day or Leave first.'); return; }
+    setAttendanceSaving(current => ({ ...current, [employee.id]: true }));
+    const today = localDateString(new Date());
+    const { error: saveError } = await supabase.from('apx_staff_attendance').upsert({
+      employee_id: employee.id, attendance_date: today, status,
+      marked_by: session?.user?.id, updated_at: new Date().toISOString()
+    }, { onConflict: 'employee_id,attendance_date' });
+    setAttendanceSaving(current => ({ ...current, [employee.id]: false }));
+    if (saveError) { Alert.alert('Attendance not saved', saveError.message); return; }
+    setAttendanceDrafts(current => { const next = { ...current }; delete next[employee.id]; return next; });
+    await loadHRMS();
+    Alert.alert('Saved', employee.full_name + ' marked ' + status + '.');
+  }
+
+  async function reviewLeaveRequest(item, status) {
+    const { error: reviewError } = await supabase.from('apx_staff_leave_requests').update({
+      status, reviewed_by: session?.user?.id, reviewed_at: new Date().toISOString()
+    }).eq('id', item.id);
+    if (reviewError) { Alert.alert('Leave status not updated', reviewError.message); return; }
+    await loadHRMS();
+  }
+
   const loadEnquiries = useCallback(async () => {
     if (!supabase || !roleOk) return;
     const { data, error: enquiryError } = await supabase.from('course_enquiries').select('*').order('created_at', { ascending: false }).limit(12);
@@ -329,9 +396,10 @@ export default function App() {
     if (!roleOk) return;
     if (tab === 'overview') { loadOverview(); loadStaff(); loadEnquiries(); loadCoordinatorCalls(); }
     else if (tab === 'staff') loadStaff();
+    else if (tab === 'hrms') { loadStaff(); loadHRMS(); }
     else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
     else loadTable(tab);
-  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff, loadEnquiries, loadCoordinatorCalls]);
+  }, [tab, roleOk, financeUnlocked, loadOverview, loadTable, loadFinance, loadStaff, loadEnquiries, loadCoordinatorCalls, loadHRMS]);
 
   // Keep the mobile workspace in sync with changes made in the web Admin Dashboard.
   useEffect(() => {
@@ -344,7 +412,7 @@ export default function App() {
       'apx_college_workshops', 'apx_workshop_registrations',
       'apx_training_activity', 'apx_internal_vacancies',
       'apx_company_empanelments', 'apx_staff_employees',
-      'apx_staff_payslips', 'payment_records', 'apx_coordinator_accounts',
+      'apx_staff_payslips', 'apx_staff_attendance', 'apx_staff_leave_requests', 'payment_records', 'apx_coordinator_accounts',
       'apx_coordinator_assignments', 'apx_coordinator_call_logs'
     ];
     let refreshTimer;
@@ -355,6 +423,7 @@ export default function App() {
         loadStaff();
         loadEnquiries();
         loadCoordinatorCalls();
+        if (tab === 'hrms') loadHRMS();
         if (tab === 'finance' && financeUnlocked) loadFinance();
         else if (tab !== 'overview') loadTable(tab);
       }, 250);
@@ -368,7 +437,7 @@ export default function App() {
       clearTimeout(refreshTimer);
       supabase.removeChannel(channel);
     };
-  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff, loadEnquiries, loadCoordinatorCalls]);
+  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff, loadEnquiries, loadCoordinatorCalls, loadHRMS]);
 
   // Android system Back should return from a detail tab to Home instead of closing APX Admin.
   useEffect(() => {
@@ -559,12 +628,13 @@ export default function App() {
     </SafeAreaView>
   );
 
-  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries()]) : tab === 'staff' ? loadStaff() : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
-  const title = tab === 'overview' ? 'Overview' : tab === 'staff' ? 'Staff' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
-  const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
+  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries()]) : tab === 'staff' ? loadStaff() : tab === 'hrms' ? Promise.all([loadStaff(), loadHRMS()]) : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
+  const title = tab === 'overview' ? 'Overview' : tab === 'staff' ? 'Staff' : tab === 'hrms' ? 'HRMS' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
+  const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' || tab === 'jobs' ? ['All', 'IT', 'Non-IT'] : [];
   const filteredRows = rows.filter(item => {
     if (listFilter === 'All' || !listFilterOptions.length) return true;
-    if (tab === 'jobs') return matchesJobFilter(item, listFilter);
+    if (tab === 'jobs') return classifyJobCategory(item) === listFilter;
+    
     return classifyCourseRecord(item) === listFilter;
   });
   const firstName = userName.split(' ')[0];
@@ -574,6 +644,7 @@ export default function App() {
       <StatusBar barStyle="light-content" backgroundColor="#0B1424" translucent={false} />
       <View style={styles.header}>
         <View style={styles.headerBrandRow}>
+          <Pressable onPress={() => setDrawerOpen(true)} style={styles.menuButton} accessibilityRole="button" accessibilityLabel="Open navigation menu"><Text style={styles.menuButtonText}>☰</Text></Pressable>
           <View style={styles.headerLogo}><Text style={styles.headerLogoText}>A</Text></View>
           <View><Text style={styles.headerBrand}>APX WORK'S</Text><Text style={styles.headerSub}>ADMIN WORKSPACE</Text></View>
         </View>
@@ -601,6 +672,19 @@ export default function App() {
 
         {tab === 'overview' ? (
           <>
+            <View style={styles.dashboardHero}>
+              <Text style={styles.dashboardHeroEyebrow}>APX WORK'S · MANAGEMENT</Text>
+              <Text style={styles.dashboardHeroTitle}>Your workspace, at a glance.</Text>
+              <Text style={styles.dashboardHeroSub}>Monitor hiring, training, staff and business activity from one place.</Text>
+              <View style={styles.dashboardQuickRow}>
+                <Pressable style={styles.dashboardQuickButton} onPress={() => setTab('staff')}>
+                  <Text style={styles.dashboardQuickIcon}>♙</Text><Text style={styles.dashboardQuickText}>Staff</Text>
+                </Pressable>
+                <Pressable style={styles.dashboardQuickButton} onPress={() => setTab('finance')}>
+                  <Text style={styles.dashboardQuickIcon}>₹</Text><Text style={styles.dashboardQuickText}>Finance</Text>
+                </Pressable>
+              </View>
+            </View>
             <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Business overview</Text><Text style={styles.sectionHint}>Live counts</Text></View>
             <View style={styles.statGrid}>
               {STAT_ITEMS.map(item => {
@@ -659,6 +743,11 @@ export default function App() {
                 {!!item.follow_up_at && <Text style={styles.financeListSub}>Follow-up: {new Date(item.follow_up_at).toLocaleString('en-IN')}</Text>}
               </View>
             )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No coordinator calls logged yet</Text><Text style={styles.emptyText}>Coordinator call records will appear here automatically.</Text></View>}
+            <Pressable onPress={() => { setTab('hrms'); setHrmsSection('attendance'); }} style={[styles.infoCard, { backgroundColor: '#EAF1FF' }]}>
+              <View style={styles.infoIcon}><Text style={styles.infoIconText}>HR</Text></View>
+              <View style={styles.infoCopy}><Text style={styles.infoTitle}>HRMS · Staff workspace</Text><Text style={styles.infoText}>Open employee records, attendance, leave approvals and payslips.</Text></View>
+              <Text style={styles.statOpenHint}>Open →</Text>
+            </Pressable>
             <View style={styles.infoCard}>
               <View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View>
               <View style={styles.infoCopy}><Text style={styles.infoTitle}>Connected to APX-JOBS</Text><Text style={styles.infoText}>Dashboard counts are read live from your existing APX database.</Text></View>
@@ -680,6 +769,72 @@ export default function App() {
                 </View>
               </View>
             )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading staff…' : 'No staff records yet'}</Text></View>}
+          </>
+        ) : tab === 'hrms' ? (
+          <>
+            <View style={styles.filterRow}>
+              {[
+                ['attendance','Attendance'], ['leaves','Leaves'], ['payroll','Payroll']
+              ].map(([key,label]) => <Pressable key={key} onPress={() => setHrmsSection(key)} style={[styles.filterChip, hrmsSection === key && styles.filterChipActive]}><Text style={[styles.filterChipText, hrmsSection === key && styles.filterChipTextActive]}>{label}</Text></Pressable>)}
+            </View>
+            {hrmsSection === 'attendance' ? (
+              <>
+                <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Today's attendance</Text><Text style={styles.sectionHint}>{localDateString(new Date())}</Text></View>
+                <View style={styles.attendanceSummary}>
+                  <Text style={styles.attendanceSummaryTitle}>Mark attendance for today</Text>
+                  <Text style={styles.attendanceSummarySub}>Select a status for each staff member, then tap Save Attendance.</Text>
+                </View>
+                {staffRows.filter(e => e.employment_status === 'Active').map(employee => {
+                  const record = attendanceRows.find(a => a.employee_id === employee.id);
+                  const selectedStatus = attendanceDrafts[employee.id] || record?.status || '';
+                  const hasDraft = !!attendanceDrafts[employee.id];
+                  const saving = !!attendanceSaving[employee.id];
+                  return <View key={employee.id} style={styles.record}>
+                    <View style={styles.attendanceEmployeeTop}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.financeListTitle}>{employee.full_name}</Text>
+                        <Text style={styles.financeListSub}>{employee.employee_code || employee.designation || 'APX Staff'}</Text>
+                      </View>
+                      <Text style={[styles.attendanceCurrentStatus, selectedStatus ? styles.attendanceStatusSelected : null]}>{selectedStatus || 'Not marked'}</Text>
+                    </View>
+                    <View style={styles.filterRow}>
+                      {['Present','Absent','Half Day','Leave'].map(status => <Pressable key={status} onPress={() => chooseStaffAttendance(employee,status)} style={[styles.filterChip, selectedStatus === status && styles.filterChipActive, { paddingHorizontal: 9 }]}><Text style={[styles.filterChipText, selectedStatus === status && styles.filterChipTextActive]}>{status}</Text></Pressable>)}
+                    </View>
+                    <Pressable style={[styles.attendanceSaveButton, (!hasDraft || saving) && styles.disabled]} onPress={() => saveStaffAttendance(employee)} disabled={!hasDraft || saving}>
+                      {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.attendanceSaveText}>Save Attendance</Text>}
+                    </Pressable>
+                  </View>;
+                })}
+                {!staffRows.some(e => e.employment_status === 'Active') && <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No active employees</Text><Text style={styles.emptyText}>Add employees in the Staff tab first.</Text></View>}
+              </>
+            ) : hrmsSection === 'leaves' ? (
+              <>
+                <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Leave requests</Text><Text style={styles.sectionHint}>{leaveRows.filter(x => x.status === 'Pending').length} pending</Text></View>
+                {leaveRows.length ? leaveRows.map(item => {
+                  const employee = staffRows.find(e => e.id === item.employee_id);
+                  return <View key={item.id} style={styles.record}>
+                    <Text style={styles.financeListTitle}>{employee?.full_name || 'Employee'} · {item.leave_type}</Text>
+                    <Text style={styles.financeListSub}>{item.start_date} to {item.end_date} · {item.status}</Text>
+                    {!!item.reason && <Text style={styles.fieldValue}>{item.reason}</Text>}
+                    {item.status === 'Pending' && <View style={styles.financeActions}>
+                      <Pressable style={styles.financeActionPrimary} onPress={() => reviewLeaveRequest(item,'Approved')}><Text style={styles.financeActionPrimaryText}>Approve</Text></Pressable>
+                      <Pressable style={styles.financeActionSecondary} onPress={() => reviewLeaveRequest(item,'Rejected')}><Text style={styles.financeActionSecondaryText}>Reject</Text></Pressable>
+                    </View>}
+                  </View>;
+                }) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No leave requests</Text><Text style={styles.emptyText}>Employee leave requests will appear here for admin review.</Text></View>}
+              </>
+            ) : (
+              <>
+                <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Payroll & payslips</Text><Text style={styles.sectionHint}>{payslipRows.length} records</Text></View>
+                {payslipRows.length ? payslipRows.map(item => <View key={item.id} style={styles.record}>
+                  <Text style={styles.financeListTitle}>{item.employee_name} · ₹{Number(item.net_salary || 0).toLocaleString('en-IN')}</Text>
+                  <Text style={styles.financeListSub}>{item.salary_month} · {item.status}</Text>
+                  <View style={styles.fieldRow}><Text style={styles.fieldName}>Gross salary</Text><Text style={styles.fieldValue}>₹{Number(item.gross_salary || 0).toLocaleString('en-IN')}</Text></View>
+                  <View style={styles.fieldRow}><Text style={styles.fieldName}>Deductions</Text><Text style={styles.fieldValue}>₹{Number(item.deductions || 0).toLocaleString('en-IN')}</Text></View>
+                </View>) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No payslips generated</Text><Text style={styles.emptyText}>Payroll records saved from the APX Admin website will sync here.</Text></View>}
+              </>
+            )}
+            <View style={styles.infoCard}><View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View><View style={styles.infoCopy}><Text style={styles.infoTitle}>Admin-only HRMS</Text><Text style={styles.infoText}>Attendance, leave approvals and payslips sync through the APX database.</Text></View></View>
           </>
         ) : tab === 'finance' ? (
           !financeUnlocked ? (
@@ -707,6 +862,21 @@ export default function App() {
           ) : (
           <View style={styles.financeWrap}>
             <View style={styles.financeHero}><Text style={styles.financeEyebrow}>APX FINANCIAL SNAPSHOT</Text><Text style={styles.financeHeroValue}>₹{finance.received.toLocaleString('en-IN')}</Text><Text style={styles.financeHeroLabel}>Recorded payments received</Text></View>
+            <View style={styles.financeChartCard}>
+              <Text style={styles.financeListTitle}>Financial overview</Text>
+              {[
+                { label: 'Payments received', value: finance.received, tone: '#2459C5' },
+                { label: 'Outstanding fees', value: finance.outstanding, tone: '#D97706' },
+                { label: 'Expenses', value: finance.expenses, tone: '#B54747' }
+              ].map((item, index, all) => {
+                const maxValue = Math.max(1, ...all.map(x => x.value));
+                return <View key={item.label} style={styles.chartRow}>
+                  <View style={styles.chartLabelRow}><Text style={styles.financeLabel}>{item.label}</Text><Text style={styles.chartAmount}>₹{item.value.toLocaleString('en-IN')}</Text></View>
+                  <View style={styles.chartTrack}><View style={[styles.chartBar, { width: `${Math.max(item.value > 0 ? 3 : 0, item.value / maxValue * 100)}%`, backgroundColor: item.tone }]} /></View>
+                </View>;
+              })}
+              <Text style={styles.financeHint}>Live totals from recorded APX payments, outstanding fees and expenses.</Text>
+            </View>
             <View style={styles.financeGrid}>
               <View style={styles.financeCard}><Text style={styles.financeLabel}>Enrolled course fees</Text><Text style={styles.financeValue}>₹{finance.enrolledFees.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>{finance.students} enrolled students · fees billed, not cash received</Text></View>
               <View style={styles.financeCard}><Text style={styles.financeLabel}>Outstanding course fees</Text><Text style={styles.financeValue}>₹{finance.outstanding.toLocaleString('en-IN')}</Text><Text style={styles.financeHint}>Calculated from student fees minus recorded instalments</Text></View>
@@ -741,14 +911,28 @@ export default function App() {
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
 
-      <View style={styles.bottomNav}>
-        {NAV.map(item => (
-          <Pressable key={item.key} onPress={() => setTab(item.key)} style={styles.navButton}>
-            <View style={[styles.navIconWrap, tab === item.key && styles.navIconActive]}><Text style={[styles.navIcon, tab === item.key && styles.navIconSelected]}>{item.icon}</Text></View>
-            <Text numberOfLines={1} style={[styles.navText, tab === item.key && styles.navTextActive]}>{item.label}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <Modal visible={drawerOpen} transparent animationType="fade" onRequestClose={() => setDrawerOpen(false)}>
+        <View style={styles.drawerBackdrop}>
+          <Pressable style={styles.drawerScrim} onPress={() => setDrawerOpen(false)} />
+          <View style={styles.drawerPanel}>
+            <View style={styles.drawerHeader}>
+              <View style={styles.headerLogo}><Text style={styles.headerLogoText}>A</Text></View>
+              <View style={{ flex: 1 }}><Text style={styles.drawerBrand}>APX WORK'S</Text><Text style={styles.drawerSub}>ADMIN MENU</Text></View>
+              <Pressable onPress={() => setDrawerOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {NAV.map(item => (
+                <Pressable key={item.key} onPress={() => { setTab(item.key); setDrawerOpen(false); }} style={[styles.drawerItem, tab === item.key && styles.drawerItemActive]}>
+                  <Text style={[styles.drawerIcon, tab === item.key && styles.drawerTextActive]}>{item.icon}</Text>
+                  <Text style={[styles.drawerLabel, tab === item.key && styles.drawerTextActive]}>{item.label}</Text>
+                  {tab === item.key && <Text style={styles.drawerChevron}>›</Text>}
+                </Pressable>
+              ))}
+            </ScrollView>
+            <Text style={styles.drawerFooter}>APX WORK'S · PRIVATE ADMIN</Text>
+          </View>
+        </View>
+      </Modal>
 
       <Modal visible={profileOpen} transparent animationType="fade" onRequestClose={() => setProfileOpen(false)}>
         <View style={styles.modalBackdrop}>
@@ -886,6 +1070,12 @@ const styles = StyleSheet.create({
   financeEyebrow: { color: '#A8BEDA', fontSize: 9, fontWeight: '900', letterSpacing: 1.4 },
   financeHeroValue: { color: '#FFFFFF', fontSize: 31, fontWeight: '900', marginTop: 12 },
   financeHeroLabel: { color: '#C1D0E2', fontSize: 11, marginTop: 4 },
+  financeChartCard: { backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#E8EDF4', padding: 15 },
+  chartRow: { marginTop: 14 },
+  chartLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 7 },
+  chartAmount: { color: '#253349', fontSize: 10, fontWeight: '900' },
+  chartTrack: { height: 9, backgroundColor: '#EDF1F6', borderRadius: 8, overflow: 'hidden' },
+  chartBar: { height: 9, borderRadius: 8 },
   financeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   financeCard: { width: '48.5%', minHeight: 118, backgroundColor: '#FFFFFF', borderRadius: 15, padding: 13, borderWidth: 1, borderColor: '#E8EDF4' },
   financeLabel: { color: '#738196', fontSize: 10, fontWeight: '800' },
@@ -921,6 +1111,21 @@ const styles = StyleSheet.create({
   loginFooter: { color: '#718096', textAlign: 'center', fontSize: 9, fontWeight: '800', letterSpacing: 1.5, marginTop: 23 },
   header: { backgroundColor: '#0B1424', paddingHorizontal: 19, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 13 : 13, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  menuButton: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center', marginRight: 2 },
+  menuButtonText: { color: '#FFFFFF', fontSize: 22, fontWeight: '800' },
+  drawerBackdrop: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(5, 13, 25, 0.48)' },
+  drawerScrim: { flex: 1 },
+  drawerPanel: { width: '82%', maxWidth: 330, backgroundColor: '#FFFFFF', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 14 : 44, paddingHorizontal: 17, paddingBottom: 16 },
+  drawerHeader: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingBottom: 18, marginBottom: 10, borderBottomWidth: 1, borderBottomColor: '#E8EDF4' },
+  drawerBrand: { color: '#142238', fontSize: 15, fontWeight: '900' },
+  drawerSub: { color: '#8491A3', fontSize: 9, fontWeight: '800', letterSpacing: 1.3, marginTop: 3 },
+  drawerItem: { minHeight: 49, borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, marginVertical: 3 },
+  drawerItemActive: { backgroundColor: '#EAF1FF' },
+  drawerIcon: { width: 34, color: '#64748B', fontSize: 16, fontWeight: '900' },
+  drawerLabel: { flex: 1, color: '#34445C', fontSize: 13, fontWeight: '700' },
+  drawerTextActive: { color: '#2459C5', fontWeight: '900' },
+  drawerChevron: { color: '#2459C5', fontSize: 22, fontWeight: '800' },
+  drawerFooter: { color: '#98A3B3', fontSize: 9, fontWeight: '800', letterSpacing: 1, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#E8EDF4' },
   headerLogo: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#1B3558', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#385A85' },
   headerLogoText: { color: '#FFFFFF', fontSize: 19, fontWeight: '900' },
   headerBrand: { color: '#FFFFFF', fontSize: 15, fontWeight: '900', letterSpacing: 0.8 },
@@ -938,6 +1143,22 @@ const styles = StyleSheet.create({
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#16A34A' },
   liveText: { color: '#168044', fontSize: 8, fontWeight: '900', letterSpacing: 0.7 },
   welcomeCard: { backgroundColor: '#132846', borderRadius: 16, padding: 15, flexDirection: 'row', alignItems: 'center', marginBottom: 22 },
+  dashboardHero: { backgroundColor: '#10243E', borderRadius: 20, padding: 18, marginBottom: 22, overflow: 'hidden' },
+  dashboardHeroEyebrow: { color: '#A8BEDA', fontSize: 9, fontWeight: '900', letterSpacing: 1.6 },
+  dashboardHeroTitle: { color: '#FFFFFF', fontSize: 21, fontWeight: '900', marginTop: 9, letterSpacing: -0.4 },
+  dashboardHeroSub: { color: '#C1D0E2', fontSize: 11, lineHeight: 17, marginTop: 6, maxWidth: 280 },
+  dashboardQuickRow: { flexDirection: 'row', gap: 9, marginTop: 17 },
+  dashboardQuickButton: { flex: 1, backgroundColor: '#203B5E', borderWidth: 1, borderColor: '#365477', borderRadius: 12, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  dashboardQuickIcon: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  dashboardQuickText: { color: '#DCE8F7', fontSize: 9, fontWeight: '800' },
+  attendanceSummary: { backgroundColor: '#EAF1FF', borderRadius: 14, padding: 13, marginBottom: 12 },
+  attendanceSummaryTitle: { color: '#244675', fontSize: 12, fontWeight: '900' },
+  attendanceSummarySub: { color: '#587397', fontSize: 10, lineHeight: 15, marginTop: 4 },
+  attendanceEmployeeTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
+  attendanceCurrentStatus: { color: '#8A96A7', fontSize: 9, fontWeight: '800', backgroundColor: '#F1F4F8', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 6, overflow: 'hidden' },
+  attendanceStatusSelected: { color: '#2459C5', backgroundColor: '#EAF1FF' },
+  attendanceSaveButton: { backgroundColor: '#2459C5', borderRadius: 11, paddingVertical: 12, alignItems: 'center', justifyContent: 'center', minHeight: 42, marginTop: 2 },
+  attendanceSaveText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
   welcomeIcon: { width: 37, height: 37, borderRadius: 12, backgroundColor: '#254B7D', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   welcomeIconText: { color: '#FFFFFF', fontSize: 20 },
   welcomeCopy: { flex: 1 },
