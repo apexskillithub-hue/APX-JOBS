@@ -33,7 +33,15 @@ const TABLES = {
   company_profiles: { title: 'Companies', table: 'company_profiles', fields: ['company_name', 'contact_person', 'official_email', 'email', 'mobile', 'industry', 'website', 'created_at'] },
   apx_colleges: { title: 'Colleges', table: 'apx_colleges', fields: ['college_name', 'contact_person', 'official_email', 'mobile', 'email', 'location', 'city', 'created_at'], orderBy: 'college_name' },
   apx_staff_employees: { title: 'Staff', table: 'apx_staff_employees', fields: ['employee_code', 'full_name', 'mobile', 'email', 'designation', 'department', 'employment_status', 'monthly_salary', 'created_at'] },
-  apx_candidate_submissions: { title: 'Candidate Submissions', table: 'apx_candidate_submissions', fields: ['candidate_name', 'email', 'mobile', 'partner_company', 'position_title', 'submitted_on', 'status', 'company_feedback', 'joining_status'], orderBy: 'submitted_on' }
+  apx_candidate_submissions: { title: 'Candidate Submissions', table: 'apx_candidate_submissions', fields: ['candidate_name', 'email', 'mobile', 'partner_company', 'position_title', 'submitted_on', 'status', 'company_feedback', 'joining_status'], orderBy: 'submitted_on' },
+  onboarding: { title: 'Employee Onboarding', table: 'apx_staff_employees', fields: ['employee_code', 'full_name', 'email', 'mobile', 'designation', 'department', 'joining_date', 'employment_status'] },
+  offers: { title: 'Offer Letter Management', table: 'apx_staff_employees', fields: ['full_name', 'email', 'designation', 'department', 'joining_date', 'monthly_salary', 'employment_status'] },
+  attendance: { title: 'Attendance & Leave', table: 'training_attendance', fields: ['student_id', 'attendance_date', 'attendance_status', 'topic', 'notes'], orderBy: 'attendance_date' },
+  training: { title: 'Training Management', table: 'training_students', fields: ['full_name', 'mobile', 'course_name', 'batch_name', 'status'] },
+  course_enquiries: { title: 'Enquiries', table: 'course_enquiries', fields: ['full_name', 'mobile', 'email', 'program_name', 'status', 'created_at'] },
+  applications: { title: 'Placements', table: 'job_applications', fields: ['id', 'job_id', 'candidate_user_id', 'application_status', 'status', 'created_at'] },
+  recycle: { title: 'Recycling Bin', table: 'apx_recycle_bin', fields: ['entity_type', 'record_label', 'deleted_at', 'deleted_by'], orderBy: 'deleted_at' },
+  reports: { title: 'Reports & Analytics', table: 'apx_training_activity', fields: ['action', 'activity_type', 'description', 'entity_type', 'changed_at'], orderBy: 'changed_at' }
 };
 
 const STAT_ITEMS = [
@@ -119,6 +127,8 @@ export default function App() {
   const [passwordDraft, setPasswordDraft] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const [tab, setTab] = useState('overview');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [analytics, setAnalytics] = useState({ attendance: [], payments: [], applications: [], employees: [], activity: [] });
   const [listFilter, setListFilter] = useState('All');
   useEffect(() => { setListFilter('All'); }, [tab]);
   const [stats, setStats] = useState({});
@@ -246,6 +256,17 @@ export default function App() {
       else next[resources[index]] = result.count ?? 0;
     });
     setStats(next);
+    const [attendanceRes, paymentsRes, applicationsRes, employeesRes, activityRes] = await Promise.all([
+      supabase.from('training_attendance').select('attendance_status,attendance_date').order('attendance_date', { ascending: false }).limit(500),
+      supabase.from('training_payments').select('amount,payment_date').order('payment_date', { ascending: false }).limit(500),
+      supabase.from('job_applications').select('status,application_status,created_at').order('created_at', { ascending: false }).limit(500),
+      supabase.from('apx_staff_employees').select('employment_status').limit(500),
+      supabase.from('apx_training_activity').select('action,activity_type,description,entity_type,changed_at').order('changed_at', { ascending: false }).limit(8)
+    ]);
+    setAnalytics({
+      attendance: attendanceRes.data || [], payments: paymentsRes.data || [],
+      applications: applicationsRes.data || [], employees: employeesRes.data || [], activity: activityRes.data || []
+    });
     setLoadingData(false);
   }, [roleOk]);
 
@@ -638,12 +659,37 @@ export default function App() {
     return classifyCourseRecord(item) === listFilter;
   });
   const firstName = userName.split(' ')[0];
+  const dashboardMonths = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i));
+    const key = String(d.getFullYear()) + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    return { key, label: d.toLocaleDateString('en-IN', { month: 'short' }), amount: analytics.payments.filter(p => String(p.payment_date || '').slice(0, 7) === key).reduce((sum, p) => sum + Number(p.amount || 0), 0) };
+  });
+  const maxDashboardRevenue = Math.max(1, ...dashboardMonths.map(m => m.amount));
+  const attendanceSummary = ['Present', 'Absent', 'Leave'].map(label => ({ label, count: analytics.attendance.filter(x => String(x.attendance_status || '').toLowerCase() === label.toLowerCase()).length }));
+  const maxAttendance = Math.max(1, ...attendanceSummary.map(x => x.count));
+  const recruitmentSummary = ['Applied', 'Shortlisted', 'Interview', 'Selected', 'Rejected'].map(label => ({ label, count: analytics.applications.filter(x => String(x.status || x.application_status || '').toLowerCase() === label.toLowerCase()).length }));
+  const workforceSummary = [
+    { label: 'Active', count: analytics.employees.filter(x => x.employment_status === 'Active').length },
+    { label: 'On Leave', count: analytics.employees.filter(x => x.employment_status === 'On Leave').length },
+    { label: 'Other / Inactive', count: analytics.employees.filter(x => !['Active', 'On Leave'].includes(x.employment_status)).length }
+  ];
+  const totalWorkforce = Math.max(1, analytics.employees.length);
+  const hrmsMenu = [
+    { key: 'overview', label: 'Overview', icon: '⌂' }, { key: 'staff', label: 'Employees', icon: '♙' },
+    { key: 'onboarding', label: 'Onboarding', icon: '＋' }, { key: 'offers', label: 'Offer Letters', icon: '✉' },
+    { key: 'attendance', label: 'Attendance & Leave', icon: '◷' }, { key: 'finance', label: 'Payroll & Finance', icon: '₹' },
+    { key: 'training', label: 'Training Management', icon: '▤' }, { key: 'course_enquiries', label: 'Enquiries', icon: '✉' },
+    { key: 'applications', label: 'Placements', icon: '↗' }, { key: 'jobs', label: 'Jobs & Careers', icon: 'J' },
+    { key: 'apx_colleges', label: 'Colleges', icon: '▥' }, { key: 'empanelment', label: 'Empanelment', icon: '⌁' },
+    { key: 'reports', label: 'Reports', icon: '▦' }, { key: 'recycle', label: 'Recycling Bin', icon: '♲' }
+  ];
 
   return (
     <SafeAreaView style={styles.screen}>
       <StatusBar barStyle="light-content" backgroundColor="#0B1424" translucent={false} />
       <View style={styles.header}>
         <View style={styles.headerBrandRow}>
+          <Pressable style={styles.menuButton} onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="Open workspace menu"><Text style={styles.menuButtonText}>☰</Text></Pressable>
           <View style={styles.headerLogo}><Text style={styles.headerLogoText}>A</Text></View>
           <View><Text style={styles.headerBrand}>APX WORK'S</Text><Text style={styles.headerSub}>ADMIN WORKSPACE</Text></View>
         </View>
@@ -697,6 +743,27 @@ export default function App() {
                   </Pressable>
                 ) : <View key={item.key} style={styles.statCardSlot}>{Card}</View>;
               })}
+            </View>
+            <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>HRMS Analytics</Text><Text style={styles.sectionHint}>Live dashboard</Text></View>
+            <View style={styles.analyticsCard}>
+              <Text style={styles.analyticsTitle}>Attendance Graph — Training Records</Text>
+              <Text style={styles.analyticsSub}>Present vs absent vs leave, from saved attendance records.</Text>
+              {attendanceSummary.map(item => <View key={item.label} style={styles.analyticsBarRow}><Text style={styles.analyticsLabel}>{item.label}</Text><View style={styles.analyticsTrack}><View style={[styles.analyticsFill, { width: (item.count / maxAttendance * 100) + '%' }]} /></View><Text style={styles.analyticsCount}>{item.count}</Text></View>)}
+            </View>
+            <View style={styles.analyticsCard}>
+              <Text style={styles.analyticsTitle}>Finance & Revenue — Last 6 Months</Text>
+              <Text style={styles.analyticsSub}>Collected training fees from saved payment records.</Text>
+              <View style={styles.revenueChart}>{dashboardMonths.map(item => <View key={item.key} style={styles.revenueColumn}><Text style={styles.revenueValue}>{item.amount ? '₹' + (Math.round(item.amount / 100) / 10) + 'k' : '₹0'}</Text><View style={styles.revenueTrack}><View style={[styles.revenueFill, { height: (item.amount / maxDashboardRevenue * 100) + '%' }]} /></View><Text style={styles.revenueMonth}>{item.label}</Text></View>)}</View>
+            </View>
+            <View style={styles.analyticsCard}>
+              <Text style={styles.analyticsTitle}>Recruitment Overview</Text>
+              {recruitmentSummary.map(item => <View key={item.label} style={styles.analyticsBarRow}><Text style={styles.analyticsLabel}>{item.label}</Text><View style={styles.analyticsTrack}><View style={[styles.analyticsFill, { width: (item.count / Math.max(1, ...recruitmentSummary.map(x => x.count)) * 100) + '%' }]} /></View><Text style={styles.analyticsCount}>{item.count}</Text></View>)}
+              {!analytics.applications.length && <Text style={styles.analyticsSub}>No candidate applications recorded yet.</Text>}
+            </View>
+            <View style={styles.analyticsCard}>
+              <Text style={styles.analyticsTitle}>Employee Status — Workforce Overview</Text>
+              <Text style={styles.analyticsSub}>{analytics.employees.length} employee records</Text>
+              {workforceSummary.map(item => <View key={item.label} style={styles.analyticsBarRow}><Text style={styles.analyticsLabel}>{item.label}</Text><View style={styles.analyticsTrack}><View style={[styles.analyticsFill, { width: (item.count / totalWorkforce * 100) + '%' }]} /></View><Text style={styles.analyticsCount}>{item.count}</Text></View>)}
             </View>
             <View style={styles.sectionHeadingRow}>
               <Text style={styles.sectionTitle}>Recent Enquiries</Text>
@@ -839,6 +906,20 @@ export default function App() {
           </Pressable>
         ))}
       </View>
+
+      <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
+        <View style={styles.drawerBackdrop}>
+          <Pressable style={styles.drawerDismiss} onPress={() => setMenuOpen(false)} />
+          <View style={styles.drawerPanel}>
+            <View style={styles.drawerBrand}><View style={styles.drawerLogo}><Text style={styles.drawerLogoText}>A</Text></View><View><Text style={styles.drawerBrandName}>APX WORK’S</Text><Text style={styles.drawerBrandSub}>ADMIN WORKSPACE</Text></View><Pressable style={styles.drawerClose} onPress={() => setMenuOpen(false)}><Text style={styles.drawerCloseText}>×</Text></Pressable></View>
+            <Text style={styles.drawerSection}>WORKSPACE</Text>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
+              {hrmsMenu.map(item => <Pressable key={item.key} onPress={() => { setTab(item.key); setMenuOpen(false); }} style={[styles.drawerItem, tab === item.key && styles.drawerItemActive]}><Text style={[styles.drawerIcon, tab === item.key && styles.drawerItemTextActive]}>{item.icon}</Text><Text style={[styles.drawerItemText, tab === item.key && styles.drawerItemTextActive]}>{item.label}</Text></Pressable>)}
+            </ScrollView>
+            <Text style={styles.drawerFooter}>Secure Admin Access</Text>
+          </View>
+        </View>
+      </Modal>
 
       <Modal visible={candidateModalOpen} transparent animationType="slide" onRequestClose={() => setCandidateModalOpen(false)}>
         <View style={styles.modalBackdrop}><View style={[styles.profilePanel, { width: '100%', maxHeight: '94%' }]}>
@@ -1029,6 +1110,39 @@ const styles = StyleSheet.create({
   loginFooter: { color: '#718096', textAlign: 'center', fontSize: 9, fontWeight: '800', letterSpacing: 1.5, marginTop: 23 },
   header: { backgroundColor: '#0B1424', paddingHorizontal: 19, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 13 : 13, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  menuButton: { width: 34, height: 36, borderRadius: 10, backgroundColor: '#1B3558', alignItems: 'center', justifyContent: 'center', marginRight: 1 },
+  menuButtonText: { color: '#FFFFFF', fontSize: 19, fontWeight: '900' },
+  drawerBackdrop: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(8, 14, 30, 0.55)' },
+  drawerDismiss: { flex: 1 },
+  drawerPanel: { width: '82%', maxWidth: 340, backgroundColor: '#171B3B', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 14 : 18, paddingHorizontal: 16, paddingBottom: 18 },
+  drawerBrand: { flexDirection: 'row', alignItems: 'center', paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: '#35375E' },
+  drawerLogo: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#6D3BD1', alignItems: 'center', justifyContent: 'center', marginRight: 10 },
+  drawerLogoText: { color: '#FFFFFF', fontSize: 20, fontWeight: '900' },
+  drawerBrandName: { color: '#FFFFFF', fontSize: 13, fontWeight: '900', letterSpacing: 0.6 },
+  drawerBrandSub: { color: '#C6B9F2', fontSize: 8, fontWeight: '800', letterSpacing: 1.2, marginTop: 3 },
+  drawerClose: { marginLeft: 'auto', width: 30, height: 30, borderRadius: 15, backgroundColor: '#30345D', alignItems: 'center', justifyContent: 'center' },
+  drawerCloseText: { color: '#FFFFFF', fontSize: 22, lineHeight: 24 },
+  drawerSection: { color: '#AFA5D8', fontSize: 9, fontWeight: '900', letterSpacing: 1.5, marginTop: 22, marginBottom: 10 },
+  drawerItem: { minHeight: 44, borderRadius: 11, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11, marginBottom: 4 },
+  drawerItemActive: { backgroundColor: '#6D3BD1' },
+  drawerIcon: { color: '#D9D5F1', fontSize: 16, fontWeight: '800', width: 30 },
+  drawerItemText: { color: '#F5F3FF', fontSize: 12, fontWeight: '700' },
+  drawerItemTextActive: { color: '#FFFFFF', fontWeight: '900' },
+  drawerFooter: { color: '#B8B4D5', fontSize: 10, textAlign: 'center', paddingTop: 13, borderTopWidth: 1, borderTopColor: '#35375E' },
+  analyticsCard: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 15, borderWidth: 1, borderColor: '#E5E1F3', marginBottom: 12 },
+  analyticsTitle: { color: '#202844', fontSize: 13, fontWeight: '900' },
+  analyticsSub: { color: '#7A8498', fontSize: 10, lineHeight: 15, marginTop: 5, marginBottom: 9 },
+  analyticsBarRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
+  analyticsLabel: { color: '#56627A', fontSize: 10, fontWeight: '700', width: 76 },
+  analyticsTrack: { flex: 1, height: 9, borderRadius: 6, backgroundColor: '#EEEAF8', overflow: 'hidden' },
+  analyticsFill: { height: 9, borderRadius: 6, backgroundColor: '#6D3BD1' },
+  analyticsCount: { color: '#26314F', fontSize: 10, fontWeight: '900', width: 22, textAlign: 'right' },
+  revenueChart: { height: 150, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 7, paddingTop: 8 },
+  revenueColumn: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
+  revenueValue: { color: '#69758B', fontSize: 8, fontWeight: '700', marginBottom: 5 },
+  revenueTrack: { width: '72%', flex: 1, borderRadius: 7, backgroundColor: '#F0ECF9', justifyContent: 'flex-end', overflow: 'hidden' },
+  revenueFill: { width: '100%', minHeight: 2, borderRadius: 7, backgroundColor: '#6D3BD1' },
+  revenueMonth: { color: '#758197', fontSize: 9, fontWeight: '800', marginTop: 6 },
   headerLogo: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#1B3558', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#385A85' },
   headerLogoText: { color: '#FFFFFF', fontSize: 19, fontWeight: '900' },
   headerBrand: { color: '#FFFFFF', fontSize: 15, fontWeight: '900', letterSpacing: 0.8 },
