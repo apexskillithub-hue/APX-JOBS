@@ -1716,6 +1716,7 @@ function Field({ label, value, onChange, type = 'text', required = false, placeh
 
 function App() {
   const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : 'home' })
+  const [activeAdminModule, setActiveAdminModule] = useState('overview')
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
   const [themeMode, setThemeMode] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -3651,7 +3652,8 @@ function App() {
   }
 
   function AdminDashboard() {
-    const [activeModule, setActiveModule] = useState('overview')
+    const activeModule = activeAdminModule
+    const setActiveModule = setActiveAdminModule
     const moduleTitles = { overview:'Business Overview', employees:'Employees & Payroll', attendance:'Attendance', training:'Training Management', enquiries:'Enquiries', placements:'Placements', jobs:'Jobs & Careers', finance:'Finance & Revenue', colleges:'Colleges', empanelment:'Empanelment', recycle:'Recycling Bin' }
     const openModule = (module) => { setActiveModule(module); window.scrollTo({ top: 0, behavior: 'smooth' }) }
     const todayKey = new Date().toISOString().slice(0, 10)
