@@ -863,3 +863,88 @@ body {
   .apx-admin-main-layout .apx-admin-heading { padding:14px !important; }
   .apx-admin-main-layout .apx-admin-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
 }
+
+
+/* APX HRMS — restore clean light workspace theme */
+.apx-app:has(.apx-admin-main-layout) { background:#f4f6fb !important; }
+.apx-app:has(.apx-admin-main-layout) .apx-main.apx-admin-main-layout {
+  background:#f4f6fb !important; color:#1f2937 !important;
+}
+.apx-admin-main-layout .apx-admin-dashboard {
+  background:#f4f6fb !important; color:#1f2937 !important;
+}
+.apx-admin-main-layout .apx-admin-shell { background:transparent !important; }
+.apx-admin-main-layout .apx-admin-sidebar {
+  background:#fff !important; border:1px solid #e5e7eb !important;
+  box-shadow:0 8px 26px rgba(15,23,42,.06) !important;
+}
+.apx-admin-main-layout .apx-admin-sidebar-brand { border-color:#e5e7eb !important; }
+.apx-admin-main-layout .apx-admin-brand-mark {
+  background:linear-gradient(145deg,#7c3aed,#5b21b6) !important;
+  box-shadow:0 3px 10px rgba(124,58,237,.18) !important;
+}
+.apx-admin-main-layout .apx-admin-sidebar-label { color:#8b5cf6 !important; }
+.apx-admin-main-layout .apx-admin-sidebar button {
+  color:#475569 !important; background:transparent !important;
+}
+.apx-admin-main-layout .apx-admin-sidebar button:hover,
+.apx-admin-main-layout .apx-admin-sidebar button.active {
+  color:#5b21b6 !important; background:#f3e8ff !important;
+  box-shadow:inset 3px 0 #8b5cf6 !important;
+}
+.apx-admin-main-layout .apx-admin-sidebar-foot { color:#64748b !important; border-color:#e5e7eb !important; }
+.apx-admin-main-layout .apx-admin-main { color:#1f2937 !important; }
+.apx-admin-main-layout .apx-admin-module-title,
+.apx-admin-main-layout .apx-admin-heading,
+.apx-admin-main-layout .apx-admin-metric,
+.apx-admin-main-layout .apx-admin-overview-panel,
+.apx-admin-main-layout .apx-admin-category,
+.apx-admin-main-layout .apx-admin-dashboard .apx-card,
+.apx-admin-main-layout .apx-admin-dashboard details.apx-card {
+  color:#1f2937 !important; background:#fff !important;
+  border:1px solid #e5eaf1 !important;
+  box-shadow:0 4px 18px rgba(15,23,42,.045) !important;
+}
+.apx-admin-main-layout .apx-admin-module-title { border-radius:14px !important; }
+.apx-admin-main-layout .apx-admin-module-title h2,
+.apx-admin-main-layout .apx-admin-heading h2,
+.apx-admin-main-layout .apx-admin-overview-panel h3,
+.apx-admin-main-layout .apx-admin-category h3,
+.apx-admin-main-layout .apx-admin-metric strong,
+.apx-admin-main-layout .apx-admin-metric b { color:#172033 !important; }
+.apx-admin-main-layout .apx-admin-eyebrow { color:#7c3aed !important; }
+.apx-admin-main-layout .apx-admin-heading .apx-muted,
+.apx-admin-main-layout .apx-admin-overview-panel .apx-muted,
+.apx-admin-main-layout .apx-admin-category .apx-muted,
+.apx-admin-main-layout .apx-admin-metric span,
+.apx-admin-main-layout .apx-admin-metric small { color:#64748b !important; }
+.apx-admin-main-layout .apx-admin-live {
+  color:#6d28d9 !important; background:#f3e8ff !important; border-color:#e9d5ff !important;
+}
+.apx-admin-main-layout .apx-tablewrap { border:1px solid #e5eaf1 !important; border-radius:12px !important; }
+.apx-admin-main-layout .apx-table { color:#334155 !important; }
+.apx-admin-main-layout .apx-table th { color:#334155 !important; background:#f1f5f9 !important; border-color:#e2e8f0 !important; }
+.apx-admin-main-layout .apx-table td { color:#475569 !important; background:#fff !important; border-color:#edf0f5 !important; }
+.apx-admin-main-layout .apx-admin-main input,
+.apx-admin-main-layout .apx-admin-main select,
+.apx-admin-main-layout .apx-admin-main textarea {
+  color:#1f2937 !important; background:#fff !important; border:1px solid #cbd5e1 !important;
+}
+.apx-admin-main-layout .apx-admin-back,
+.apx-admin-main-layout .apx-button,
+.apx-admin-main-layout button[type="submit"] {
+  color:#fff !important; background:#7c3aed !important; border-color:#7c3aed !important;
+}
+.apx-admin-main-layout .apx-admin-chart-column i,
+.apx-admin-main-layout .apx-admin-revenue-column i { background:linear-gradient(180deg,#a78bfa,#7c3aed) !important; }
+.apx-admin-main-layout .apx-admin-progress-row > div { background:#e9d5ff !important; }
+.apx-admin-main-layout .apx-admin-progress-row > div > span { background:#8b5cf6 !important; }
+.apx-admin-main-layout .apx-admin-workforce-chart { margin-top:14px !important; }
+.apx-admin-main-layout .apx-admin-workforce-row { margin:14px 0; }
+.apx-admin-main-layout .apx-admin-workforce-row>div:first-child { display:flex; justify-content:space-between; margin-bottom:7px; color:#475569; }
+.apx-admin-main-layout .apx-admin-workforce-row strong { color:#172033; }
+.apx-admin-main-layout .apx-admin-workforce-track { height:10px; border-radius:99px; background:#eef2f7; overflow:hidden; }
+.apx-admin-main-layout .apx-admin-workforce-track span { display:block; height:100%; border-radius:99px; }
+@media(max-width:900px) {
+  .apx-admin-main-layout .apx-admin-sidebar { background:#fff !important; }
+}
