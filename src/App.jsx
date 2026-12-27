@@ -246,6 +246,18 @@ const css = `
   color:#263548!important;-webkit-text-fill-color:#263548!important;
 }
 
+/* Responsive HRMS pie-chart cards */
+.apx-admin-pie-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.apx-admin-pie-layout{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.apx-admin-pie{width:156px;height:156px;min-width:156px;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:inset 0 0 0 1px #e7eaf0}
+.apx-admin-pie:before{content:"";position:absolute;inset:25px;background:#fff;border-radius:50%}
+.apx-admin-pie>div{z-index:1;display:flex;flex-direction:column;align-items:center;color:#263548}
+.apx-admin-pie>div b{font-size:25px}.apx-admin-pie>div small{font-size:11px;color:#64748b}
+.apx-admin-pie-legend{flex:1;min-width:145px;display:grid;gap:9px}
+.apx-admin-pie-legend>div{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;font-size:12px;color:#334155}
+.apx-admin-pie-legend i{width:10px;height:10px;border-radius:50%}
+.apx-admin-pie-legend b{color:#172033}
+@media(max-width:760px){.apx-admin-pie-grid{grid-template-columns:1fr}.apx-admin-pie-layout{gap:14px}.apx-admin-pie{width:136px;height:136px;min-width:136px}}
 /* Explicitly render the overview workspace and all dashboard visualisations. */
 #root .apx-app .apx-admin-dashboard .apx-admin-shell .apx-admin-main[data-active-module="overview"]>.apx-admin-module-view[data-apx-module="overview"]{
   display:block!important;visibility:visible!important;opacity:1!important;
@@ -3798,6 +3810,18 @@ function App() {
       ...trainingActivity.slice(0, 5).map(x => ({key:'act-'+x.id, title:x.action || x.activity_type || 'Training record updated', detail:x.description || x.entity_type || 'APX activity', date:x.changed_at})),
       ...trainingPayments.slice(0, 5).map(x => ({key:'pay-'+x.id, title:'Payment received', detail:'₹'+Number(x.amount || 0).toLocaleString('en-IN'), date:x.payment_date}))
     ].filter(x => x.date).sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 8)
+    const workforcePie = [
+      {label:'Active', value:staffEmployees.filter(x=>x.employment_status==='Active').length, color:'#16a34a'},
+      {label:'On Leave', value:staffEmployees.filter(x=>x.employment_status==='On Leave').length, color:'#f59e0b'},
+      {label:'Other / Inactive', value:staffEmployees.filter(x=>!['Active','On Leave'].includes(x.employment_status)).length, color:'#94a3b8'}
+    ]
+    const recruitmentPie = applicationCounts.map((x,i)=>({label:x.stage,value:x.count,color:['#6d3bd1','#2563eb','#0d9488','#16a34a','#e11d48'][i]}))
+    const pieBackground = items => {
+      const total = items.reduce((sum,item)=>sum+item.value,0)
+      if (!total) return 'conic-gradient(#e8edf4 0% 100%)'
+      let cursor = 0
+      return 'conic-gradient('+items.filter(x=>x.value>0).map(item=>{const start=cursor;cursor+=item.value/total*100;return item.color+' '+start+'% '+cursor+'%'}).join(',')+')'
+    }
     return (
       <section className="apx-section apx-admin-dashboard">
         <div className="apx-admin-shell">
@@ -3864,6 +3888,22 @@ function App() {
             <h3>Recruitment Overview</h3>
             {applicationCounts.map(x=><div className="apx-admin-progress-row" key={x.stage}><span>{x.stage}</span><b>{x.count}</b></div>)}
             {!adminApplications.length&&<p className="apx-muted">No candidate applications recorded yet.</p>}
+          </div>
+        </div>
+        <div className="apx-admin-pie-grid">
+          <div className="apx-admin-overview-panel">
+            <h3>Recruitment Pipeline — Pie Chart</h3>
+            <div className="apx-admin-pie-layout">
+              <div className="apx-admin-pie" style={{background:pieBackground(recruitmentPie)}}><div><b>{adminApplications.length}</b><small>Applications</small></div></div>
+              <div className="apx-admin-pie-legend">{recruitmentPie.map(x=><div key={x.label}><i style={{background:x.color}}/><span>{x.label}</span><b>{x.value}</b></div>)}</div>
+            </div>
+          </div>
+          <div className="apx-admin-overview-panel">
+            <h3>Employee Status — Pie Chart</h3>
+            <div className="apx-admin-pie-layout">
+              <div className="apx-admin-pie" style={{background:pieBackground(workforcePie)}}><div><b>{staffEmployees.length}</b><small>Employees</small></div></div>
+              <div className="apx-admin-pie-legend">{workforcePie.map(x=><div key={x.label}><i style={{background:x.color}}/><span>{x.label}</span><b>{x.value}</b></div>)}</div>
+            </div>
           </div>
         </div>
         <div className="apx-admin-overview-panel apx-admin-workforce-chart">
