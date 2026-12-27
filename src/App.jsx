@@ -1796,6 +1796,8 @@ function App() {
   const [trainingStudentEditForm, setTrainingStudentEditForm] = useState({})
   const [trainingPayments, setTrainingPayments] = useState([])
   const [trainingStaffRates, setTrainingStaffRates] = useState([])
+  const [trainingStaffPayouts, setTrainingStaffPayouts] = useState([])
+  const [trainingStaffPayoutForm, setTrainingStaffPayoutForm] = useState({ staff_name: 'Srinath', salary_month: new Date().toISOString().slice(0,7)+'-01', amount_paid: '', deductions: '0', paid_date: new Date().toISOString().slice(0,10), payment_reference: '', notes: '' })
   const [trainingAttendance, setTrainingAttendance] = useState([])
   const [financeExpenses, setFinanceExpenses] = useState([])
   const [demoSessions, setDemoSessions] = useState([])
@@ -2408,6 +2410,9 @@ function App() {
       const { data: staffRateData, error: staffRateError } = await supabase.from('apx_training_staff_rates').select('*').order('training_category', { ascending: true })
       if (staffRateError) throw staffRateError
       setTrainingStaffRates(staffRateData || [])
+      const { data: staffPayoutData, error: staffPayoutError } = await supabase.from('apx_training_staff_payouts').select('*').order('paid_date', { ascending: false })
+      if (staffPayoutError) throw staffPayoutError
+      setTrainingStaffPayouts(staffPayoutData || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
@@ -2561,6 +2566,27 @@ function App() {
     if (error) return notice(error.message, true)
     setTrainingStudents(current => current.map(student => student.id === studentId ? { ...student, assigned_staff_name: staffName || null } : student))
     notice('Student staff allocation saved.')
+  }
+
+  async function addTrainingStaffPayout(e) {
+    e.preventDefault()
+    const amountPaid = Number(trainingStaffPayoutForm.amount_paid)
+    const deductions = Number(trainingStaffPayoutForm.deductions || 0)
+    if (!trainingStaffPayoutForm.staff_name || !trainingStaffPayoutForm.salary_month || !Number.isFinite(amountPaid) || amountPaid <= 0 || !Number.isFinite(deductions) || deductions < 0) {
+      return notice('Select staff, salary month, and valid paid amount / deductions.', true)
+    }
+    const { error } = await supabase.from('apx_training_staff_payouts').insert({
+      ...trainingStaffPayoutForm,
+      amount_paid: amountPaid,
+      deductions,
+      payment_reference: trainingStaffPayoutForm.payment_reference || null,
+      notes: trainingStaffPayoutForm.notes || null,
+      recorded_by: session.user.id
+    })
+    if (error) return notice(error.message, true)
+    setTrainingStaffPayoutForm(p => ({ ...p, amount_paid: '', deductions: '0', payment_reference: '', notes: '' }))
+    notice('Staff payout recorded.')
+    await loadAdmin({ silent: true })
   }
 
   async function saveTrainingStaffRate(rate) {
@@ -3868,18 +3894,44 @@ function App() {
                 const assigned = trainingStudents.filter(student => student.assigned_staff_name === rate.staff_name && student.training_category === rate.training_category)
                 const eligible = assigned.filter(student => trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0) >= Number(student.course_fee || 0))
                 const earned = eligible.length * Number(rate.payout_per_student || 0)
+                const staffPayouts = trainingStaffPayouts.filter(payout => payout.staff_name === rate.staff_name)
+                const paid = staffPayouts.reduce((sum, payout) => sum + Number(payout.amount_paid || 0), 0)
+                const deductions = staffPayouts.reduce((sum, payout) => sum + Number(payout.deductions || 0), 0)
+                const pending = Math.max(0, earned - paid - deductions)
                 return <div className="apx-card" key={rate.id}>
                   <b>{rate.staff_name} · {rate.training_category}</b>
                   <p className="apx-muted">{assigned.length} allocated · {eligible.length} fee-confirmed</p>
                   <label className="apx-label">Payout per eligible student (₹)
                     <input className="apx-input" type="number" min="0" step="0.01" value={rate.payout_per_student} onChange={e => setTrainingStaffRates(current => current.map(item => item.id === rate.id ? { ...item, payout_per_student: e.target.value } : item))} />
                   </label>
-                  <p><b>Accrued earnings: ₹{earned.toLocaleString('en-IN')}</b></p>
+                  <p><b>Earned: ₹{earned.toLocaleString('en-IN')}</b></p>
+                  <p className="apx-muted">Paid ₹{paid.toLocaleString('en-IN')} · Deductions ₹{deductions.toLocaleString('en-IN')}</p>
+                  <p><b>Pending: ₹{pending.toLocaleString('en-IN')}</b></p>
                   <button className="apx-btn" type="button" onClick={() => saveTrainingStaffRate(rate)}>Save Rate</button>
                 </div>
               })}
             </div>
-            <p className="apx-muted">Rates are set by Admin. No payout amount has been assumed; the current default is ₹0 until you enter the agreed rate.</p>
+            <div className="apx-card" style={{ marginTop: 14 }}>
+              <h4>Record Staff Payout</h4>
+              <form onSubmit={addTrainingStaffPayout}>
+                <div className="apx-grid">
+                  <label className="apx-label">Staff<select className="apx-input" value={trainingStaffPayoutForm.staff_name} onChange={e => setTrainingStaffPayoutForm(p => ({ ...p, staff_name: e.target.value }))}>{trainingStaffRates.map(rate => <option key={rate.id} value={rate.staff_name}>{rate.staff_name} · {rate.training_category}</option>)}</select></label>
+                  <Field label="Salary Month" type="month" value={trainingStaffPayoutForm.salary_month.slice(0,7)} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, salary_month: v+'-01' }))} required />
+                  <Field label="Amount Paid (₹)" type="number" value={trainingStaffPayoutForm.amount_paid} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, amount_paid: v }))} required />
+                  <Field label="Deductions (₹)" type="number" value={trainingStaffPayoutForm.deductions} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, deductions: v }))} />
+                  <Field label="Paid Date" type="date" value={trainingStaffPayoutForm.paid_date} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, paid_date: v }))} required />
+                  <Field label="UPI / Transaction Reference" value={trainingStaffPayoutForm.payment_reference} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, payment_reference: v }))} />
+                </div>
+                <button className="apx-btn" type="submit">Save Payout</button>
+              </form>
+            </div>
+            <div className="apx-tablewrap">
+              <table className="apx-table">
+                <thead><tr><th>Staff</th><th>Salary Month</th><th>Paid Date</th><th>Paid</th><th>Deductions</th><th>Reference</th><th>Payslip</th></tr></thead>
+                <tbody>{trainingStaffPayouts.map(payout => <tr key={payout.id}><td>{payout.staff_name}</td><td>{String(payout.salary_month).slice(0,7)}</td><td>{payout.paid_date}</td><td>₹{Number(payout.amount_paid).toLocaleString('en-IN')}</td><td>₹{Number(payout.deductions).toLocaleString('en-IN')}</td><td>{payout.payment_reference || '—'}</td><td><button className="apx-btn2" type="button" onClick={() => window.print()}>Print</button></td></tr>)}</tbody>
+              </table>
+            </div>
+            <p className="apx-muted">Rates are Admin-controlled. Payout defaults are ₹0 until you enter the agreed per-student amount. Fee-confirmed students are counted once; partial instalments do not trigger earnings.</p>
           </div>
           <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module" style={{ marginTop: 0 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👤 Add Student Form — Click to Open</summary>
