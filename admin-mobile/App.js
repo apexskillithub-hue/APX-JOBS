@@ -51,7 +51,9 @@ const STAT_ITEMS = [
   { key: 'company_profiles', label: 'Companies', icon: 'Co', tone: '#EAF8F1' },
   { key: 'training_students', label: 'Training students', icon: 'T', tone: '#FCEEF3' },
   { key: 'apx_colleges', label: 'Colleges', icon: 'Cl', tone: '#F1F5E9' },
-  { key: 'apx_candidate_submissions', label: 'Candidate submissions', icon: '↗', tone: '#EAF8F1' }
+  { key: 'apx_candidate_submissions', label: 'Candidate submissions', icon: '↗', tone: '#EAF8F1' },
+  { key: 'apx_staff_employees', label: 'Employees', icon: 'S', tone: '#F0ECF9' },
+  { key: 'course_enquiries', label: 'New enquiries', icon: 'E', tone: '#FFF4E5' }
 ];
 
 function classifyCourseRecord(item) {
@@ -761,6 +763,11 @@ export default function App() {
               {!analytics.applications.length && <Text style={styles.analyticsSub}>No candidate applications recorded yet.</Text>}
             </View>
             <View style={styles.analyticsCard}>
+              <Text style={styles.analyticsTitle}>Leave Overview</Text>
+              <Text style={styles.leaveCount}>{workforceSummary.find(x => x.label === 'On Leave')?.count || 0}</Text>
+              <Text style={styles.analyticsSub}>Employees marked “On Leave”. Leave approval history remains in the attendance register.</Text>
+            </View>
+            <View style={styles.analyticsCard}>
               <Text style={styles.analyticsTitle}>Employee Status — Workforce Overview</Text>
               <Text style={styles.analyticsSub}>{analytics.employees.length} employee records</Text>
               {workforceSummary.map(item => <View key={item.label} style={styles.analyticsBarRow}><Text style={styles.analyticsLabel}>{item.label}</Text><View style={styles.analyticsTrack}><View style={[styles.analyticsFill, { width: (item.count / totalWorkforce * 100) + '%' }]} /></View><Text style={styles.analyticsCount}>{item.count}</Text></View>)}
@@ -797,6 +804,10 @@ export default function App() {
                 {!!item.follow_up_at && <Text style={styles.financeListSub}>Follow-up: {new Date(item.follow_up_at).toLocaleString('en-IN')}</Text>}
               </View>
             )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No coordinator calls logged yet</Text><Text style={styles.emptyText}>Coordinator call records will appear here automatically.</Text></View>}
+            <View style={styles.analyticsCard}>
+              <Text style={styles.analyticsTitle}>Recent Activity & Payments</Text>
+              {analytics.activity.length ? analytics.activity.map((item, index) => <View key={item.id || item.changed_at || index} style={styles.activityRow}><View style={styles.activityDot} /><View style={{ flex: 1 }}><Text style={styles.activityTitle}>{item.action || item.activity_type || 'APX record updated'}</Text><Text style={styles.analyticsSub}>{item.description || item.entity_type || 'Workspace activity'}{item.changed_at ? ' · ' + new Date(item.changed_at).toLocaleDateString('en-IN') : ''}</Text></View></View>) : <Text style={styles.analyticsSub}>No recent activity recorded yet.</Text>}
+            </View>
             <View style={styles.infoCard}>
               <View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View>
               <View style={styles.infoCopy}><Text style={styles.infoTitle}>Connected to APX-JOBS</Text><Text style={styles.infoText}>Dashboard counts are read live from your existing APX database.</Text></View>
@@ -1131,6 +1142,10 @@ const styles = StyleSheet.create({
   drawerFooter: { color: '#B8B4D5', fontSize: 10, textAlign: 'center', paddingTop: 13, borderTopWidth: 1, borderTopColor: '#35375E' },
   analyticsCard: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 15, borderWidth: 1, borderColor: '#E5E1F3', marginBottom: 12 },
   analyticsTitle: { color: '#202844', fontSize: 13, fontWeight: '900' },
+  leaveCount: { color: '#6D3BD1', fontSize: 32, fontWeight: '900', marginTop: 9 },
+  activityRow: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#F0EDF7' },
+  activityDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#6D3BD1', marginTop: 4, marginRight: 10 },
+  activityTitle: { color: '#26314F', fontSize: 11, fontWeight: '800' },
   analyticsSub: { color: '#7A8498', fontSize: 10, lineHeight: 15, marginTop: 5, marginBottom: 9 },
   analyticsBarRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
   analyticsLabel: { color: '#56627A', fontSize: 10, fontWeight: '700', width: 76 },
