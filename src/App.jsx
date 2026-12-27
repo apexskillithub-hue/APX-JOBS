@@ -3569,18 +3569,20 @@ function App() {
   function AuthPage() {
     const isStaffSetup = authMode === 'staff-setup'
     const isStaffLogin = authMode === 'staff-login'
+    const isCoordinatorLogin = authMode === 'coordinator-login'
     const isEmployeeArea = isStaffSetup || isStaffLogin
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>{isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : 'APX WORKS Company Portal'}</h2>
-        <p className="apx-muted">{isStaffSetup ? 'Approved employee email tho first-time password set cheskondi. Employees ki Students Form and Attendance Sheet maatrame access.' : isStaffLogin ? 'APX WORKS employees kosam separate login. Students Form and Attendance Sheet access only.' : 'For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.'}</p>
+        <h2>{isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : isCoordinatorLogin ? 'APX WORKS Coordinator Login' : 'APX WORKS Company Portal'}</h2>
+        <p className="apx-muted">{isStaffSetup ? 'Approved employee email tho first-time password set cheskondi. Employees ki Students Form and Attendance Sheet maatrame access.' : isStaffLogin ? 'APX WORKS employees kosam separate login. Students Form and Attendance Sheet access only.' : isCoordinatorLogin ? 'Authorised WFH Coordinator account tho login avvandi. Coordinator ki assigned enquiries, student follow-ups, demos, attendance and fee updates access.' : 'For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.'}</p>
         {Notice()}
         <form onSubmit={isStaffSetup ? staffSetup : login}>
-          <Field label={isEmployeeArea ? 'Employee Email' : 'Admin Email'} value={email} onChange={setEmail} type="email" required />
+          <Field label={isEmployeeArea ? 'Employee Email' : isCoordinatorLogin ? 'Coordinator Email' : 'Admin Email'} value={email} onChange={setEmail} type="email" required />
           <Field label="Password" value={password} onChange={setPassword} type="password" required />
-          <button className="apx-btn">{isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : 'Login & Open Dashboard'}</button>
+          <button className="apx-btn">{isStaffSetup ? 'Create Employee Login' : isStaffLogin ? 'Employee Login' : isCoordinatorLogin ? 'Coordinator Login' : 'Login & Open Dashboard'}</button>
         </form>
         {isEmployeeArea && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal Login</button>}
+        {isCoordinatorLogin && <button type="button" className="apx-btn2" onClick={() => { setAuthMode('login'); setEmail(''); setPassword('') }}>Admin Login</button>}
       </div>
     )
   }
@@ -5034,7 +5036,7 @@ function App() {
         {page === 'staff' && role === 'staff' && StaffDashboard()}
         {page === 'coordinator' && role === 'coordinator' && <CoordinatorPortal session={session} onLogout={logout} />}
         {page === 'coordinator' && role !== 'coordinator' && (
-          <div className="apx-card"><h2>Coordinator Access Restricted</h2><p>Authorized APX WORKS coordinator account tho login avvali.</p><button className="apx-btn" onClick={() => { setPage('auth'); setAuthMode('login') }}>Coordinator Login</button></div>
+          <div className="apx-card"><h2>Coordinator Access Restricted</h2><p>Authorized APX WORKS coordinator account tho login avvali.</p><button className="apx-btn" onClick={() => { setPage('auth'); setAuthMode('coordinator-login'); setEmail('hr@apxworks.onmicrosoft.com'); setPassword('') }}>Coordinator Login</button></div>
         )}
 
         {page === 'admin' && role !== 'admin' && (
