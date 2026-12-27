@@ -4000,6 +4000,25 @@ function App() {
         </div>
         <p className="apx-muted">Admin: {session?.user?.email}</p>
         {Notice()}
+        <div className="apx-card" style={{ marginBottom: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <div>
+            <h3 style={{ margin: '0 0 6px' }}>Coordinator Account</h3>
+            <p className="apx-muted" style={{ margin: 0 }}>hr@apxworks.onmicrosoft.com · Separate coordinator access</p>
+          </div>
+          <button type="button" className="apx-btn" onClick={async () => {
+            const { data: account, error: accountError } = await supabase.from('apx_coordinator_accounts')
+              .select('email,is_active').eq('email', 'hr@apxworks.onmicrosoft.com').maybeSingle()
+            if (accountError || !account?.is_active) {
+              notice('Active coordinator account record was not found. Please verify the account first.', true)
+              return
+            }
+            const { error } = await supabase.auth.resetPasswordForEmail(account.email, {
+              redirectTo: window.location.origin + '/coordinator?reset=1'
+            })
+            if (error) notice('Setup email could not be sent: ' + error.message, true)
+            else notice('Coordinator password setup link requested. Check the coordinator email inbox.')
+          }}>Create / Send Setup Link</button>
+        </div>
         <div className="apx-grid">
           {[
             ['Candidates', adminStats.candidates],
