@@ -219,6 +219,43 @@ const hiringServices = [
 ]
 
 const css = `
+
+/* APX HRMS premium website theme: lavender canvas, navy rail, purple accents */
+#root .apx-app .apx-admin-dashboard{background:#f1effb!important;color:#202844!important;border-radius:24px}
+#root .apx-app .apx-admin-dashboard .apx-admin-shell{background:#f1effb!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-sidebar{background:linear-gradient(180deg,#171b3b 0%,#25245a 100%)!important;color:#fff!important;border:0!important;box-shadow:8px 0 28px rgba(34,28,83,.12)}
+#root .apx-app .apx-admin-dashboard .apx-admin-sidebar *{color:#f5f3ff!important;-webkit-text-fill-color:#f5f3ff!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-sidebar button[aria-current="page"],
+#root .apx-app .apx-admin-dashboard .apx-admin-sidebar button.active{background:#6d4aff!important;color:#fff!important;border-radius:12px}
+#root .apx-app .apx-admin-dashboard .apx-admin-main{background:#f1effb!important;color:#202844!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-main h1,
+#root .apx-app .apx-admin-dashboard .apx-admin-main h2,
+#root .apx-app .apx-admin-dashboard .apx-admin-main h3,
+#root .apx-app .apx-admin-dashboard .apx-admin-main label{color:#202844!important;-webkit-text-fill-color:#202844!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-overview-panel,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-category,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-card,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-training-management details,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-module-view{
+ background:#fff!important;color:#26314f!important;border:1px solid #e5e1f3!important;border-radius:16px!important;
+ box-shadow:0 8px 24px rgba(43,35,91,.06)!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main p,
+#root .apx-app .apx-admin-dashboard .apx-admin-main span,
+#root .apx-app .apx-admin-dashboard .apx-admin-main small,
+#root .apx-app .apx-admin-dashboard .apx-admin-main td,
+#root .apx-app .apx-admin-dashboard .apx-admin-main th{color:#47516d}
+#root .apx-app .apx-admin-dashboard .apx-admin-main button:not(.apx-admin-sidebar button),
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-primary-button{background:#6d4aff;color:#fff;border-color:#6d4aff}
+#root .apx-app .apx-admin-dashboard .apx-admin-main input,
+#root .apx-app .apx-admin-dashboard .apx-admin-main select,
+#root .apx-app .apx-admin-dashboard .apx-admin-main textarea{background:#fbfaff!important;color:#26314f!important;border:1px solid #dcd6f0!important}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-pie:before{background:#fff}
+@media(max-width:760px){
+ #root .apx-app .apx-admin-dashboard{border-radius:0}
+ #root .apx-app .apx-admin-dashboard .apx-admin-sidebar{background:linear-gradient(90deg,#171b3b,#25245a)!important}
+}
+
 /* APX HRMS: restore readable white-theme card labels and preserve overview charts */
 #root .apx-app .apx-admin-main .apx-training-management details>summary,
 #root .apx-app .apx-admin-main .apx-training-management details>summary *,
