@@ -261,7 +261,7 @@ export default function App() {
     const [attendanceRes, paymentsRes, applicationsRes, employeesRes, activityRes] = await Promise.all([
       supabase.from('training_attendance').select('attendance_status,attendance_date').order('attendance_date', { ascending: false }).limit(500),
       supabase.from('training_payments').select('amount,payment_date').order('payment_date', { ascending: false }).limit(500),
-      supabase.from('job_applications').select('status,application_status,created_at').order('created_at', { ascending: false }).limit(500),
+      supabase.from('job_applications').select('*').order('created_at', { ascending: false }).limit(500),
       supabase.from('apx_staff_employees').select('employment_status').limit(500),
       supabase.from('apx_training_activity').select('action,activity_type,description,entity_type,changed_at').order('changed_at', { ascending: false }).limit(8)
     ]);
@@ -730,6 +730,8 @@ export default function App() {
                   company_profiles: 'company_profiles',
                   apx_colleges: 'apx_colleges',
                   apx_candidate_submissions: 'empanelment',
+                  apx_staff_employees: 'staff',
+                  course_enquiries: 'course_enquiries',
                 }[item.key];
                 const Card = (
                   <View style={styles.statCard}>
