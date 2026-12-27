@@ -2590,11 +2590,12 @@ function App() {
   }
 
   async function saveTrainingStaffRate(rate) {
-    const amount = Number(rate.payout_per_student || 0)
+    const currentRate = trainingStaffRates.find(item => item.id === rate.id) || rate
+    const amount = Number(currentRate.payout_per_student || 0)
     if (!Number.isFinite(amount) || amount < 0) return notice('Enter a valid per-student payout amount.', true)
     const { error } = await supabase.from('apx_training_staff_rates')
       .update({ payout_per_student: amount, updated_at: new Date().toISOString() })
-      .eq('id', rate.id)
+      .eq('id', currentRate.id)
     if (error) return notice(error.message, true)
     notice('Per-student payout rate saved.')
     await loadAdmin({ silent: true })
@@ -3886,54 +3887,8 @@ function App() {
         </div>
         <div className="apx-card apx-admin-attendance-module" data-apx-module="attendance"><h3>Attendance Overview</h3><p className="apx-muted">Training attendance records summary.</p><div className="apx-admin-metric-grid"><div className="apx-admin-metric"><span>Present</span><strong>{trainingAttendance.filter(x=>x.attendance_status==='Present').length}</strong></div><div className="apx-admin-metric"><span>Absent</span><strong>{trainingAttendance.filter(x=>x.attendance_status==='Absent').length}</strong></div><div className="apx-admin-metric"><span>Leave</span><strong>{trainingAttendance.filter(x=>x.attendance_status==='Leave').length}</strong></div></div><div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Topic</th></tr></thead><tbody>{trainingAttendance.slice(0,60).map(a=>{const st=trainingStudents.find(x=>x.id===a.student_id)||{};return <tr key={a.id}><td>{st.full_name||'Student'}</td><td>{a.attendance_date}</td><td>{a.attendance_status}</td><td>{a.topic||'—'}</td></tr>})}</tbody></table></div>{!trainingAttendance.length&&<p className="apx-muted">Attendance records inka levu.</p>}</div><div className="apx-card apx-training-management" id="apx-admin-training" data-apx-module="training">
           <h3>APX WORKS — Training Management</h3>
-          <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
-          <div className="apx-card" style={{ marginTop: 14 }}>
-            <h3>Staff Allocation &amp; Per-Student Earnings</h3>
-            <p className="apx-muted">Earnings count once per student only after the full course fee is recorded as paid. IT stays unassigned until an IT trainer is added.</p>
-            <div className="apx-grid">
-              {trainingStaffRates.map(rate => {
-                const assigned = trainingStudents.filter(student => student.assigned_staff_name === rate.staff_name && student.training_category === rate.training_category)
-                const eligible = assigned.filter(student => trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0) >= Number(student.course_fee || 0))
-                const earned = eligible.length * Number(rate.payout_per_student || 0)
-                const staffPayouts = trainingStaffPayouts.filter(payout => payout.staff_name === rate.staff_name)
-                const paid = staffPayouts.reduce((sum, payout) => sum + Number(payout.amount_paid || 0), 0)
-                const deductions = staffPayouts.reduce((sum, payout) => sum + Number(payout.deductions || 0), 0)
-                const pending = Math.max(0, earned - paid - deductions)
-                return <div className="apx-card" key={rate.id}>
-                  <b>{rate.staff_name} · {rate.training_category}</b>
-                  <p className="apx-muted">{assigned.length} allocated · {eligible.length} fee-confirmed</p>
-                  <label className="apx-label">Payout per eligible student (₹)
-                    <input className="apx-input" type="number" min="0" step="0.01" value={rate.payout_per_student} onChange={e => setTrainingStaffRates(current => current.map(item => item.id === rate.id ? { ...item, payout_per_student: e.target.value } : item))} />
-                  </label>
-                  <p><b>Earned: ₹{earned.toLocaleString('en-IN')}</b></p>
-                  <p className="apx-muted">Paid ₹{paid.toLocaleString('en-IN')} · Deductions ₹{deductions.toLocaleString('en-IN')}</p>
-                  <p><b>Pending: ₹{pending.toLocaleString('en-IN')}</b></p>
-                  <button className="apx-btn" type="button" onClick={() => saveTrainingStaffRate(rate)}>Save Rate</button>
-                </div>
-              })}
-            </div>
-            <div className="apx-card" style={{ marginTop: 14 }}>
-              <h4>Record Staff Payout</h4>
-              <form onSubmit={addTrainingStaffPayout}>
-                <div className="apx-grid">
-                  <label className="apx-label">Staff<select className="apx-input" value={trainingStaffPayoutForm.staff_name} onChange={e => setTrainingStaffPayoutForm(p => ({ ...p, staff_name: e.target.value }))}>{trainingStaffRates.map(rate => <option key={rate.id} value={rate.staff_name}>{rate.staff_name} · {rate.training_category}</option>)}</select></label>
-                  <Field label="Salary Month" type="month" value={trainingStaffPayoutForm.salary_month.slice(0,7)} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, salary_month: v+'-01' }))} required />
-                  <Field label="Amount Paid (₹)" type="number" value={trainingStaffPayoutForm.amount_paid} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, amount_paid: v }))} required />
-                  <Field label="Deductions (₹)" type="number" value={trainingStaffPayoutForm.deductions} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, deductions: v }))} />
-                  <Field label="Paid Date" type="date" value={trainingStaffPayoutForm.paid_date} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, paid_date: v }))} required />
-                  <Field label="UPI / Transaction Reference" value={trainingStaffPayoutForm.payment_reference} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, payment_reference: v }))} />
-                </div>
-                <button className="apx-btn" type="submit">Save Payout</button>
-              </form>
-            </div>
-            <div className="apx-tablewrap">
-              <table className="apx-table">
-                <thead><tr><th>Staff</th><th>Salary Month</th><th>Paid Date</th><th>Paid</th><th>Deductions</th><th>Reference</th><th>Payslip</th></tr></thead>
-                <tbody>{trainingStaffPayouts.map(payout => <tr key={payout.id}><td>{payout.staff_name}</td><td>{String(payout.salary_month).slice(0,7)}</td><td>{payout.paid_date}</td><td>₹{Number(payout.amount_paid).toLocaleString('en-IN')}</td><td>₹{Number(payout.deductions).toLocaleString('en-IN')}</td><td>{payout.payment_reference || '—'}</td><td><button className="apx-btn2" type="button" onClick={() => window.print()}>Print</button></td></tr>)}</tbody>
-              </table>
-            </div>
-            <p className="apx-muted">Rates are Admin-controlled. Payout defaults are ₹0 until you enter the agreed per-student amount. Fee-confirmed students are counted once; partial instalments do not trigger earnings.</p>
-          </div>
+          <p className="apx-muted">Student records, course fees, instalments and attendance. Admission form lo category select chesthe allocation automatic ga set avutundi: Non-IT → Srinath, HR → Mounika, IT → Unassigned.</p>
+          
           <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module" style={{ marginTop: 0 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👤 Add Student Form — Click to Open</summary>
             <form onSubmit={addTrainingStudent}>
@@ -3946,7 +3901,7 @@ function App() {
                   <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option><option value="HR">HR Students</option>
                 </select>
               </label>
-              <label className="apx-label">Assign Staff
+              <label className="apx-label">Allocation — Staff
                 <select className="apx-input" value={trainingStudentForm.assigned_staff_name} onChange={e => setTrainingStudentForm(p => ({ ...p, assigned_staff_name: e.target.value }))}>
                   <option value="">Unassigned</option>
                   {trainingStudentForm.training_category === 'Non-IT' && <option value="Srinath">Srinath</option>}
@@ -4379,6 +4334,54 @@ function App() {
                   </div>
                 </div>)}
               </div>
+              <h3 style={{ marginTop: 22 }}>Training Staff Allocation &amp; Payouts</h3>
+<div className="apx-card" style={{ marginTop: 14 }}>
+            <h3>Training Staff Allocation &amp; Per-Student Earnings</h3>
+            <p className="apx-muted">Earnings count once per student only after the full course fee is recorded as paid. IT stays unassigned until an IT trainer is added.</p>
+            <div className="apx-grid">
+              {trainingStaffRates.map(rate => {
+                const assigned = trainingStudents.filter(student => student.assigned_staff_name === rate.staff_name && student.training_category === rate.training_category)
+                const eligible = assigned.filter(student => trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0) >= Number(student.course_fee || 0))
+                const earned = eligible.length * Number(rate.payout_per_student || 0)
+                const staffPayouts = trainingStaffPayouts.filter(payout => payout.staff_name === rate.staff_name)
+                const paid = staffPayouts.reduce((sum, payout) => sum + Number(payout.amount_paid || 0), 0)
+                const deductions = staffPayouts.reduce((sum, payout) => sum + Number(payout.deductions || 0), 0)
+                const pending = Math.max(0, earned - paid - deductions)
+                return <div className="apx-card" key={rate.id}>
+                  <b>{rate.staff_name} · {rate.training_category}</b>
+                  <p className="apx-muted">{assigned.length} allocated · {eligible.length} fee-confirmed</p>
+                  <label className="apx-label">Payout per eligible student (₹)
+                    <input className="apx-input" type="number" min="0" step="0.01" value={rate.payout_per_student} onChange={e => setTrainingStaffRates(current => current.map(item => item.id === rate.id ? { ...item, payout_per_student: e.target.value } : item))} />
+                  </label>
+                  <p><b>Earned: ₹{earned.toLocaleString('en-IN')}</b></p>
+                  <p className="apx-muted">Paid ₹{paid.toLocaleString('en-IN')} · Deductions ₹{deductions.toLocaleString('en-IN')}</p>
+                  <p><b>Pending: ₹{pending.toLocaleString('en-IN')}</b></p>
+                  <button className="apx-btn" type="button" onClick={() => saveTrainingStaffRate(rate)}>Save Rate</button>
+                </div>
+              })}
+            </div>
+            <div className="apx-card" style={{ marginTop: 14 }}>
+              <h4>Record Staff Payout</h4>
+              <form onSubmit={addTrainingStaffPayout}>
+                <div className="apx-grid">
+                  <label className="apx-label">Staff<select className="apx-input" value={trainingStaffPayoutForm.staff_name} onChange={e => setTrainingStaffPayoutForm(p => ({ ...p, staff_name: e.target.value }))}>{trainingStaffRates.map(rate => <option key={rate.id} value={rate.staff_name}>{rate.staff_name} · {rate.training_category}</option>)}</select></label>
+                  <Field label="Salary Month" type="month" value={trainingStaffPayoutForm.salary_month.slice(0,7)} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, salary_month: v+'-01' }))} required />
+                  <Field label="Amount Paid (₹)" type="number" value={trainingStaffPayoutForm.amount_paid} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, amount_paid: v }))} required />
+                  <Field label="Deductions (₹)" type="number" value={trainingStaffPayoutForm.deductions} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, deductions: v }))} />
+                  <Field label="Paid Date" type="date" value={trainingStaffPayoutForm.paid_date} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, paid_date: v }))} required />
+                  <Field label="UPI / Transaction Reference" value={trainingStaffPayoutForm.payment_reference} onChange={v => setTrainingStaffPayoutForm(p => ({ ...p, payment_reference: v }))} />
+                </div>
+                <button className="apx-btn" type="submit">Save Payout</button>
+              </form>
+            </div>
+            <div className="apx-tablewrap">
+              <table className="apx-table">
+                <thead><tr><th>Staff</th><th>Salary Month</th><th>Paid Date</th><th>Paid</th><th>Deductions</th><th>Reference</th><th>Payslip</th></tr></thead>
+                <tbody>{trainingStaffPayouts.map(payout => <tr key={payout.id}><td>{payout.staff_name}</td><td>{String(payout.salary_month).slice(0,7)}</td><td>{payout.paid_date}</td><td>₹{Number(payout.amount_paid).toLocaleString('en-IN')}</td><td>₹{Number(payout.deductions).toLocaleString('en-IN')}</td><td>{payout.payment_reference || '—'}</td><td><button className="apx-btn2" type="button" onClick={() => window.print()}>Print</button></td></tr>)}</tbody>
+              </table>
+            </div>
+            <p className="apx-muted">Rates are Admin-controlled. Payout defaults are ₹0 until you enter the agreed per-student amount. Fee-confirmed students are counted once; partial instalments do not trigger earnings.</p>
+          </div>
               <h3 style={{ marginTop: 22 }}>Record Business Expense</h3>
               <form onSubmit={addFinanceExpense}>
                 <div className="apx-grid">
