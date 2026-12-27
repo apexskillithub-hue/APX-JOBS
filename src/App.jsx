@@ -16,46 +16,8 @@ function getNewYearCountdown(now) {
   ]
 }
 
-function getFestivalTheme(date = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(date)
-  const p = Object.fromEntries(parts.map(part => [part.type, part.value]))
-  const key = `${p.month}-${p.day}`
-  const year = Number(p.year)
-
-  const annual = [
-    { start: '01-01', end: '01-03', key: 'new-year', title: 'Happy New Year!', icons: ['🎆', '✨', '🥳'], message: 'New Year • New Goals • New Careers' },
-    { start: '01-26', end: '01-26', key: 'republic', title: 'Happy Republic Day!', icons: ['🇮🇳', '🧡', '💚'], message: 'Celebrating the spirit of India' },
-    { start: '02-14', end: '02-14', key: 'valentine', title: 'Happy Valentine’s Day!', icons: ['❤️', '💝', '🌹'], message: 'Celebrate connection and kindness' },
-    { start: '08-15', end: '08-15', key: 'independence', title: 'Happy Independence Day!', icons: ['🇮🇳', '🕊️', '✨'], message: 'Freedom • Unity • Progress' },
-    { start: '10-02', end: '10-02', key: 'gandhi', title: 'Gandhi Jayanti', icons: ['🕊️', '🇮🇳', '🌼'], message: 'Truth • Peace • Non-violence' },
-    { start: '12-20', end: '12-31', key: 'christmas', title: 'Merry Christmas from APX WORKS!', icons: ['🎄', '🦌', '⛄', '🎁'], message: 'Christmas Wishes • New Opportunities • Bright Careers' }
-  ]
-
-  const festivals2027 = [
-    { start: '01-14', end: '01-16', key: 'sankranti', title: 'Happy Sankranti!', icons: ['🪁', '🌾', '☀️'], message: 'Bhogi • Sankranti • Kanuma' },
-    { start: '02-11', end: '02-11', key: 'vasant', title: 'Happy Vasant Panchami!', icons: ['🌼', '📚', '🌞'], message: 'A celebration of learning and new beginnings' },
-    { start: '03-06', end: '03-06', key: 'shivaratri', title: 'Maha Shivaratri', icons: ['🔱', '🪔', '🙏'], message: 'May peace and positivity be with you' },
-    { start: '03-10', end: '03-10', key: 'eid', title: 'Eid Mubarak!', icons: ['🌙', '⭐', '🕌'], message: 'Wishing you peace, happiness and prosperity' },
-    { start: '03-22', end: '03-23', key: 'holi', title: 'Happy Holi!', icons: ['🎨', '🌈', '💐'], message: 'Colours • Joy • New Beginnings' },
-    { start: '04-07', end: '04-07', key: 'ugadi', title: 'Ugadi Subhakankshalu!', icons: ['🌿', '🥭', '🪔'], message: 'A new year filled with hope and opportunity' },
-    { start: '04-15', end: '04-15', key: 'ramnavami', title: 'Sri Rama Navami Subhakankshalu!', icons: ['🏹', '🪷', '🙏'], message: 'Wishing everyone peace and happiness' },
-    { start: '05-17', end: '05-17', key: 'eid', title: 'Eid al-Adha Mubarak!', icons: ['🌙', '⭐', '🕌'], message: 'Wishing you peace and prosperity' },
-    { start: '06-16', end: '06-16', key: 'eid', title: 'Muharram', icons: ['🌙', '⭐', '🕊️'], message: 'A day of reflection, peace and compassion' },
-    { start: '08-13', end: '08-13', key: 'varalakshmi', title: 'Varalakshmi Vratham Subhakankshalu!', icons: ['🪷', '🪔', '🌺'], message: 'Wishing you happiness and prosperity' },
-    { start: '08-17', end: '08-17', key: 'rakhi', title: 'Happy Raksha Bandhan!', icons: ['🧵', '❤️', '🎁'], message: 'Celebrating the bond of care and love' },
-    { start: '08-25', end: '08-25', key: 'janmashtami', title: 'Krishna Janmashtami Subhakankshalu!', icons: ['🦚', '🪈', '🪔'], message: 'May joy and positivity fill your life' },
-    { start: '09-04', end: '09-04', key: 'ganesh', title: 'Ganesh Chaturthi Subhakankshalu!', icons: ['🐘', '🌺', '🪔'], message: 'Wishing you success and new beginnings' },
-    { start: '09-12', end: '09-12', key: 'onam', title: 'Happy Onam!', icons: ['🌸', '🌼', '🌺'], message: 'Wishing you joy and prosperity' },
-    { start: '10-07', end: '10-09', key: 'dussehra', title: 'Happy Dussehra!', icons: ['🏹', '🪔', '🌼'], message: 'The victory of good over evil' },
-    { start: '10-28', end: '10-29', key: 'diwali', title: 'Happy Diwali!', icons: ['🪔', '✨', '🎆'], message: 'Light • Hope • New Opportunities' }
-  ]
-
-  const events = year === 2027 ? [...annual, ...festivals2027] : annual
-  const event = events.find(item => key >= item.start && key <= item.end)
-  if (event) return event
-  return { key: 'default', title: 'Welcome to APX JOBS', icons: ['💼', '🚀', '✨'], message: 'Build Skills • Grow Careers • Find Opportunities' }
+function getFestivalTheme() {
+  return { key: 'default', title: 'Welcome to APX JOBS', icons: [], message: 'Build Skills • Grow Careers • Find Opportunities' }
 }
 
 const courses = [
