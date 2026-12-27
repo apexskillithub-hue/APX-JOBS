@@ -3651,9 +3651,37 @@ function App() {
   }
 
   function AdminDashboard() {
+    const jumpToModule = (id) => {
+      const target = document.getElementById(id)
+      if (!target) return
+      const panel = target.matches('details') ? target : target.querySelector('details')
+      if (panel) panel.open = true
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+    const todayKey = new Date().toISOString().slice(0, 10)
+    const todayAttendance = trainingAttendance.filter(item => item.attendance_date === todayKey)
+    const activeJobCount = allJobs.filter(item => item.status === 'active').length
+    const activeEmployeeCount = staffEmployees.filter(item => item.employment_status === 'Active').length
+    const todayPresentCount = todayAttendance.filter(item => item.attendance_status === 'Present').length
     return (
       <section className="apx-section apx-admin-dashboard">
-        <h2>APX JOBS — Super Admin Dashboard</h2>
+        <div className="apx-admin-shell">
+          <aside className="apx-admin-sidebar">
+            <div className="apx-admin-sidebar-brand"><span className="apx-admin-brand-mark">A</span><span><b>APX WORK’S</b><small>ADMIN WORKSPACE</small></span></div>
+            <p className="apx-admin-sidebar-label">WORKSPACE</p>
+            {[
+              ['Overview','apx-admin-overview'],['Employees','apx-admin-employees'],['Attendance','apx-admin-training'],
+              ['Training Management','apx-admin-training'],['Enquiries','apx-admin-enquiries'],['Placements','apx-admin-placements'],
+              ['Jobs & Careers','apx-admin-jobs'],['Finance','apx-admin-finance'],['Colleges','apx-admin-colleges'],
+              ['Empanelment','apx-admin-empanelment'],['Recycling Bin','apx-admin-recycle']
+            ].map(([label,id]) => <button type="button" key={id+'-'+label} onClick={() => jumpToModule(id)}>{label}</button>)}
+            <div className="apx-admin-sidebar-foot">Secure Admin Access</div>
+          </aside>
+          <div className="apx-admin-main" id="apx-admin-overview">
+        <div className="apx-admin-heading">
+          <div><p className="apx-admin-eyebrow">BUSINESS OVERVIEW</p><h2>Welcome to APX WORK’S</h2><p className="apx-muted">Your training, recruitment and workforce operations in one place.</p></div>
+          <span className="apx-admin-live">Admin Workspace</span>
+        </div>
         <p className="apx-muted">Admin: {session?.user?.email}</p>
         {Notice()}
         <div className="apx-grid">
@@ -3666,6 +3694,16 @@ function App() {
           ].map(([label, value]) => (
             <div className="apx-card" key={label}><b>{label}</b><h2>{value}</h2></div>
           ))}
+        </div>
+        <div className="apx-admin-metric-grid">
+          <div className="apx-admin-metric"><span>Total Employees</span><strong>{staffEmployees.length}</strong><small>{activeEmployeeCount} active</small></div>
+          <div className="apx-admin-metric"><span>Training Students</span><strong>{trainingStudents.length}</strong><small>Across all batches</small></div>
+          <div className="apx-admin-metric"><span>Present Today</span><strong>{todayPresentCount}</strong><small>{todayAttendance.length} attendance records today</small></div>
+          <div className="apx-admin-metric"><span>Active Jobs</span><strong>{activeJobCount}</strong><small>Published opportunities</small></div>
+        </div>
+        <div className="apx-admin-overview-panels">
+          <div className="apx-admin-overview-panel"><h3>Operations Snapshot</h3><div className="apx-admin-progress-row"><span>Employee activity</span><b>{activeEmployeeCount} / {staffEmployees.length}</b></div><div className="apx-admin-progress"><i style={{width: staffEmployees.length ? (activeEmployeeCount/staffEmployees.length*100)+'%' : '0%'}} /></div><div className="apx-admin-progress-row"><span>Today's attendance</span><b>{todayPresentCount} present</b></div><div className="apx-admin-progress"><i style={{width: todayAttendance.length ? (todayPresentCount/todayAttendance.length*100)+'%' : '0%'}} /></div><p className="apx-muted">Figures are calculated from records currently available in APX WORK’S.</p></div>
+          <div className="apx-admin-overview-panel"><h3>Recent Enquiries</h3>{enquiries.slice(0,4).map((item,index)=><div className="apx-admin-activity" key={item.id || index}><span className="apx-admin-activity-dot"/><div><b>{item.full_name || item.name || 'New enquiry'}</b><small>{item.program_name || item.course_name || item.enquiry_type || 'Course / service enquiry'}</small></div></div>)}{!enquiries.length&&<p className="apx-muted">No enquiries recorded yet.</p>}</div>
         </div>
         <div className="apx-admin-category">
           <h3>👥 Staff &amp; Employees</h3>
@@ -3747,7 +3785,7 @@ function App() {
             </details>
           </div>
         </div>
-        <div className="apx-card apx-training-management">
+        <div className="apx-card apx-training-management" id="apx-admin-training">
           <h3>APX WORKS — Training Management</h3>
           <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
           <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module" style={{ marginTop: 0 }}>
@@ -4370,6 +4408,8 @@ function App() {
         </details>
           </div>
 
+        </div>
+          </div>
         </div>
       </section>
     )
