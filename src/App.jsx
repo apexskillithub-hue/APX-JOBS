@@ -3805,6 +3805,12 @@ function App() {
           <div className="apx-admin-overview-panel"><h3>Recent Enquiries</h3>{enquiries.slice(0,5).map((item,index)=><div className="apx-admin-activity" key={item.id || index}><span className="apx-admin-activity-dot"/><div><b>{item.full_name || item.name || 'New enquiry'}</b><small>{item.program_name || item.course_name || item.enquiry_type || 'Course / service enquiry'}</small></div></div>)}{!enquiries.length&&<p className="apx-muted">No enquiries recorded yet.</p>}</div>
           <div className="apx-admin-overview-panel"><h3>Recent Activity & Payments</h3>{recentActivityItems.map(item=><div className="apx-admin-activity" key={item.key}><span className="apx-admin-activity-dot"/><div><b>{item.title}</b><small>{item.detail} · {new Date(item.date).toLocaleDateString('en-IN')}</small></div></div>)}{!recentActivityItems.length&&<p className="apx-muted">No recent activity recorded yet.</p>}</div>
         </div>
+        <div className="apx-admin-overview-panel apx-admin-quick-actions">
+          <h3>HRMS Quick Actions</h3>
+          <div className="apx-admin-quick-grid">
+            {[['Add Employee','employees'],['Onboarding','onboarding'],['Offer Letter','offers'],['Attendance & Leave','attendance'],['Payroll & Finance','finance'],['Reports','reports']].map(([label,module])=><button type="button" key={module} onClick={()=>openModule(module)}>{label}<span>→</span></button>)}
+          </div>
+        </div>
         <div className="apx-admin-category" id="apx-admin-onboarding" data-apx-module="onboarding">
           <h3>Employee Onboarding</h3>
           <p className="apx-muted">New joiner checklist based on saved employee profiles.</p>
