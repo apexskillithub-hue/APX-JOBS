@@ -50,6 +50,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: APX-WORKS-Admin-V2.3.0-SIGNED-APK
-          path: admin-mobile/apx-works-admin-v2.2.2.apk
+          path: admin-mobile/apx-works-admin-v2.3.0.apk
           if-no-files-found: error
           retention-days: 14
