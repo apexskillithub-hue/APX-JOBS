@@ -1795,6 +1795,7 @@ function App() {
   const [selectedTrainingFolder, setSelectedTrainingFolder] = useState('')
   const [trainingStudentEditForm, setTrainingStudentEditForm] = useState({})
   const [trainingPayments, setTrainingPayments] = useState([])
+  const [trainingStaffRates, setTrainingStaffRates] = useState([])
   const [trainingAttendance, setTrainingAttendance] = useState([])
   const [financeExpenses, setFinanceExpenses] = useState([])
   const [demoSessions, setDemoSessions] = useState([])
@@ -1827,7 +1828,7 @@ function App() {
   const [trainingStudentForm, setTrainingStudentForm] = useState({
     full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
     course_fee: '14999', batch_name: '', training_start_date: '',
-    training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
+    training_end_date: '', status: 'Enrolled', notes: '', reference_source: '', assigned_staff_name: ''
   })
   const [trainingPaymentForm, setTrainingPaymentForm] = useState({
     student_id: '', amount: '', payment_date: '', payment_method: 'UPI',
@@ -2404,6 +2405,9 @@ function App() {
       setCompanyEmpanelments(empanelmentData.data || [])
       setStaffEmployees(staffEmployeeData.data || [])
       setStaffPayslips(staffPayslipData.data || [])
+      const { data: staffRateData, error: staffRateError } = await supabase.from('apx_training_staff_rates').select('*').order('training_category', { ascending: true })
+      if (staffRateError) throw staffRateError
+      setTrainingStaffRates(staffRateData || [])
       if (!silent) notice('Dashboard refreshed successfully.')
     } catch (error) {
       notice(`Admin dashboard refresh failed: ${error.message || 'Please try again.'}`, true, false)
@@ -2550,6 +2554,26 @@ function App() {
     await loadAdmin({ silent: true })
   }
 
+  async function updateTrainingStudentAssignment(studentId, staffName) {
+    const { error } = await supabase.from('training_students')
+      .update({ assigned_staff_name: staffName || null, updated_at: new Date().toISOString() })
+      .eq('id', studentId)
+    if (error) return notice(error.message, true)
+    setTrainingStudents(current => current.map(student => student.id === studentId ? { ...student, assigned_staff_name: staffName || null } : student))
+    notice('Student staff allocation saved.')
+  }
+
+  async function saveTrainingStaffRate(rate) {
+    const amount = Number(rate.payout_per_student || 0)
+    if (!Number.isFinite(amount) || amount < 0) return notice('Enter a valid per-student payout amount.', true)
+    const { error } = await supabase.from('apx_training_staff_rates')
+      .update({ payout_per_student: amount, updated_at: new Date().toISOString() })
+      .eq('id', rate.id)
+    if (error) return notice(error.message, true)
+    notice('Per-student payout rate saved.')
+    await loadAdmin({ silent: true })
+  }
+
   async function addTrainingStudent(e) {
     e.preventDefault()
     const payload = {
@@ -2562,6 +2586,7 @@ function App() {
       training_end_date: trainingStudentForm.training_end_date || null,
       notes: trainingStudentForm.notes || null,
       reference_source: trainingStudentForm.reference_source || null,
+      assigned_staff_name: trainingStudentForm.assigned_staff_name || null,
       created_by: session.user.id
     }
     const { error } = await supabase.from('training_students').insert(payload)
@@ -2569,7 +2594,7 @@ function App() {
     setTrainingStudentForm({
       full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
       course_fee: '18999', batch_name: '', training_start_date: '',
-      training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
+      training_end_date: '', status: 'Enrolled', notes: '', reference_source: '', assigned_staff_name: ''
     })
     notice('Training student added successfully.', false, false)
     if (role === 'staff') await loadStaffData()
@@ -3835,6 +3860,27 @@ function App() {
         <div className="apx-card apx-admin-attendance-module" data-apx-module="attendance"><h3>Attendance Overview</h3><p className="apx-muted">Training attendance records summary.</p><div className="apx-admin-metric-grid"><div className="apx-admin-metric"><span>Present</span><strong>{trainingAttendance.filter(x=>x.attendance_status==='Present').length}</strong></div><div className="apx-admin-metric"><span>Absent</span><strong>{trainingAttendance.filter(x=>x.attendance_status==='Absent').length}</strong></div><div className="apx-admin-metric"><span>Leave</span><strong>{trainingAttendance.filter(x=>x.attendance_status==='Leave').length}</strong></div></div><div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Student</th><th>Date</th><th>Status</th><th>Topic</th></tr></thead><tbody>{trainingAttendance.slice(0,60).map(a=>{const st=trainingStudents.find(x=>x.id===a.student_id)||{};return <tr key={a.id}><td>{st.full_name||'Student'}</td><td>{a.attendance_date}</td><td>{a.attendance_status}</td><td>{a.topic||'—'}</td></tr>})}</tbody></table></div>{!trainingAttendance.length&&<p className="apx-muted">Attendance records inka levu.</p>}</div><div className="apx-card apx-training-management" id="apx-admin-training" data-apx-module="training">
           <h3>APX WORKS — Training Management</h3>
           <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
+          <div className="apx-card" style={{ marginTop: 14 }}>
+            <h3>Staff Allocation &amp; Per-Student Earnings</h3>
+            <p className="apx-muted">Earnings count once per student only after the full course fee is recorded as paid. IT stays unassigned until an IT trainer is added.</p>
+            <div className="apx-grid">
+              {trainingStaffRates.map(rate => {
+                const assigned = trainingStudents.filter(student => student.assigned_staff_name === rate.staff_name && student.training_category === rate.training_category)
+                const eligible = assigned.filter(student => trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0) >= Number(student.course_fee || 0))
+                const earned = eligible.length * Number(rate.payout_per_student || 0)
+                return <div className="apx-card" key={rate.id}>
+                  <b>{rate.staff_name} · {rate.training_category}</b>
+                  <p className="apx-muted">{assigned.length} allocated · {eligible.length} fee-confirmed</p>
+                  <label className="apx-label">Payout per eligible student (₹)
+                    <input className="apx-input" type="number" min="0" step="0.01" value={rate.payout_per_student} onChange={e => setTrainingStaffRates(current => current.map(item => item.id === rate.id ? { ...item, payout_per_student: e.target.value } : item))} />
+                  </label>
+                  <p><b>Accrued earnings: ₹{earned.toLocaleString('en-IN')}</b></p>
+                  <button className="apx-btn" type="button" onClick={() => saveTrainingStaffRate(rate)}>Save Rate</button>
+                </div>
+              })}
+            </div>
+            <p className="apx-muted">Rates are set by Admin. No payout amount has been assumed; the current default is ₹0 until you enter the agreed rate.</p>
+          </div>
           <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module" style={{ marginTop: 0 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👤 Add Student Form — Click to Open</summary>
             <form onSubmit={addTrainingStudent}>
@@ -3843,12 +3889,19 @@ function App() {
               <Field label="Mobile Number" value={trainingStudentForm.mobile} onChange={v => setTrainingStudentForm(p => ({ ...p, mobile: v }))} required />
               <Field label="Email (optional)" type="email" value={trainingStudentForm.email} onChange={v => setTrainingStudentForm(p => ({ ...p, email: v }))} />
               <label className="apx-label">Student Category
-                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category = e.target.value; setTrainingStudentForm(p => ({ ...p, training_category: category, course_name: category === 'IT' ? 'Java + AI' : category === 'HR' ? 'HR Training' : 'Non-IT Training', course_fee: category === 'IT' ? '14999' : category === 'HR' ? '9999' : '9999' })) }}>
+                <select className="apx-input" value={trainingStudentForm.training_category} onChange={e => { const category = e.target.value; setTrainingStudentForm(p => ({ ...p, training_category: category, assigned_staff_name: category === 'Non-IT' ? 'Srinath' : category === 'HR' ? 'Mounika' : '', course_name: category === 'IT' ? 'Java + AI' : category === 'HR' ? 'HR Training' : 'Non-IT Training', course_fee: category === 'IT' ? '14999' : category === 'HR' ? '9999' : '9999' })) }}>
                   <option value="IT">IT Students</option><option value="Non-IT">Non-IT Students</option><option value="HR">HR Students</option>
                 </select>
               </label>
+              <label className="apx-label">Assign Staff
+                <select className="apx-input" value={trainingStudentForm.assigned_staff_name} onChange={e => setTrainingStudentForm(p => ({ ...p, assigned_staff_name: e.target.value }))}>
+                  <option value="">Unassigned</option>
+                  {trainingStudentForm.training_category === 'Non-IT' && <option value="Srinath">Srinath</option>}
+                  {trainingStudentForm.training_category === 'HR' && <option value="Mounika">Mounika</option>}
+                </select>
+              </label>
               <label className="apx-label">Course
-                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course = e.target.value; const category = course === 'Java + AI' ? 'IT' : course === 'HR Training' ? 'HR' : 'Non-IT'; setTrainingStudentForm(p => ({ ...p, course_name: course, training_category: category, course_fee: course === 'Java + AI' ? '14999' : course === 'HR Training' ? '9999' : '9999' })) }}>
+                <select className="apx-input" value={trainingStudentForm.course_name} onChange={e => { const course = e.target.value; const category = course === 'Java + AI' ? 'IT' : course === 'HR Training' ? 'HR' : 'Non-IT'; setTrainingStudentForm(p => ({ ...p, course_name: course, training_category: category, assigned_staff_name: category === 'Non-IT' ? 'Srinath' : category === 'HR' ? 'Mounika' : '', course_fee: course === 'Java + AI' ? '14999' : course === 'HR Training' ? '9999' : '9999' })) }}>
                   <option>Java + AI</option><option>HR Training</option><option>Non-IT Training</option>
                 </select>
               </label>
@@ -3890,11 +3943,12 @@ function App() {
               {selectedBatch && <div style={{ marginTop: 16 }}>
                 <h4>📁 {selectedBatch} — {batchStudents.length} Students</h4>
                 <div className="apx-tablewrap"><table className="apx-table apx-training-fee-table">
-                  <thead><tr><th>S.No.</th><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Edit</th><th>Delete</th></tr></thead>
+                  <thead><tr><th>S.No.</th><th>Student</th><th>Mobile</th><th>Course</th><th>Reference</th><th>Assigned Staff</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Edit</th><th>Delete</th></tr></thead>
                   <tbody>{batchStudents.map((student, studentIndex) => {
                     const paid = trainingPayments.filter(payment => payment.student_id === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0)
                     return <tr key={student.id}>
                       <td>{studentIndex + 1}</td><td>{student.full_name}</td><td>{student.mobile}</td><td>{student.course_name}</td><td>{student.reference_source || '—'}</td>
+                      <td><select value={student.assigned_staff_name || ''} onChange={e => updateTrainingStudentAssignment(student.id, e.target.value)}><option value="">Unassigned</option>{category === 'Non-IT' && <option value="Srinath">Srinath</option>}{category === 'HR' && <option value="Mounika">Mounika</option>}</select></td>
                       <td>₹{Number(student.course_fee).toLocaleString('en-IN')}</td><td>₹{paid.toLocaleString('en-IN')}</td>
                       <td>₹{Math.max(0, Number(student.course_fee) - paid).toLocaleString('en-IN')}</td>
                       <td><select value={student.status} onChange={e => updateTrainingStudentStatus(student.id, e.target.value)}>{['Enquiry','Enrolled','In Training','Completed','On Hold','Withdrawn'].map(value => <option key={value}>{value}</option>)}</select></td>
