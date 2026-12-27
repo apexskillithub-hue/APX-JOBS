@@ -3906,6 +3906,7 @@ function App() {
               ['Empanelment','empanelment'],['Reports','reports'],['Recycling Bin','recycle']
             ].map(([label,module]) => <button type="button" key={module} className={activeModule===module?'active':''} onClick={() => openModule(module)}>{label}</button>)}
             <div className="apx-admin-sidebar-foot">Secure Admin Access</div>
+            <button type="button" className="apx-admin-logout" onClick={logout}>↪ Log out</button>
           </aside>
           <div className="apx-admin-main" id="apx-admin-main" data-active-module={activeModule}>
         <div className="apx-admin-module-title"><div><p className="apx-admin-eyebrow">APX WORK’S WORKSPACE</p><h2>{moduleTitles[activeModule]}</h2></div>{activeModule!=='overview'&&<button type="button" className="apx-admin-back" onClick={()=>openModule('overview')}>← Back to Overview</button>}</div>
