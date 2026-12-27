@@ -32,7 +32,8 @@ const TABLES = {
   candidate_profiles: { title: 'Candidates', table: 'candidate_profiles', fields: ['full_name', 'email', 'mobile', 'phone', 'qualification', 'experience', 'skills', 'location', 'created_at'] },
   company_profiles: { title: 'Companies', table: 'company_profiles', fields: ['company_name', 'contact_person', 'official_email', 'email', 'mobile', 'industry', 'website', 'created_at'] },
   apx_colleges: { title: 'Colleges', table: 'apx_colleges', fields: ['college_name', 'contact_person', 'official_email', 'mobile', 'email', 'location', 'city', 'created_at'], orderBy: 'college_name' },
-  apx_staff_employees: { title: 'Staff', table: 'apx_staff_employees', fields: ['employee_code', 'full_name', 'mobile', 'email', 'designation', 'department', 'employment_status', 'monthly_salary', 'created_at'] }
+  apx_staff_employees: { title: 'Staff', table: 'apx_staff_employees', fields: ['employee_code', 'full_name', 'mobile', 'email', 'designation', 'department', 'employment_status', 'monthly_salary', 'created_at'] },
+  apx_candidate_submissions: { title: 'Candidate Submissions', table: 'apx_candidate_submissions', fields: ['candidate_name', 'email', 'mobile', 'partner_company', 'position_title', 'submitted_on', 'status', 'company_feedback', 'joining_status'], orderBy: 'submitted_on' }
 };
 
 const STAT_ITEMS = [
@@ -41,7 +42,8 @@ const STAT_ITEMS = [
   { key: 'candidate_profiles', label: 'Candidates', icon: 'C', tone: '#EAF2FF' },
   { key: 'company_profiles', label: 'Companies', icon: 'Co', tone: '#EAF8F1' },
   { key: 'training_students', label: 'Training students', icon: 'T', tone: '#FCEEF3' },
-  { key: 'apx_colleges', label: 'Colleges', icon: 'Cl', tone: '#F1F5E9' }
+  { key: 'apx_colleges', label: 'Colleges', icon: 'Cl', tone: '#F1F5E9' },
+  { key: 'apx_candidate_submissions', label: 'Candidate submissions', icon: '↗', tone: '#EAF8F1' }
 ];
 
 function classifyCourseRecord(item) {
@@ -124,6 +126,11 @@ export default function App() {
   const [enquiryRows, setEnquiryRows] = useState([]);
   const [coordinatorCallRows, setCoordinatorCallRows] = useState([]);
   const [staffRows, setStaffRows] = useState([]);
+  const [candidateSubmissions, setCandidateSubmissions] = useState([]);
+  const [candidateModalOpen, setCandidateModalOpen] = useState(false);
+  const [candidateEditingId, setCandidateEditingId] = useState(null);
+  const [candidateSaving, setCandidateSaving] = useState(false);
+  const [candidateForm, setCandidateForm] = useState({ candidate_name: '', email: '', mobile: '', partner_company: '', position_title: '', resume_url: '', submitted_on: localDateString(new Date()), status: 'New', company_feedback: '', interview_date: '', joining_status: 'Pending', notes: '' });
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
@@ -229,7 +236,7 @@ export default function App() {
   const loadOverview = useCallback(async () => {
     if (!supabase || !roleOk) return;
     setLoadingData(true); setError('');
-    const resources = ['candidate_profiles', 'company_profiles', 'jobs', 'job_applications', 'course_enquiries', 'training_students', 'apx_colleges', 'apx_staff_employees'];
+    const resources = ['candidate_profiles', 'company_profiles', 'jobs', 'job_applications', 'course_enquiries', 'training_students', 'apx_colleges', 'apx_staff_employees', 'apx_candidate_submissions'];
     const results = await Promise.all(resources.map((table) =>
       supabase.from(table).select('*', { count: 'exact', head: true })
     ));
@@ -247,6 +254,15 @@ export default function App() {
     const { data, error: staffError } = await supabase.from('apx_staff_employees').select('*').order('created_at', { ascending: false }).limit(200);
     if (staffError) setError(staffError.message);
     else setStaffRows(data || []);
+  }, [roleOk]);
+
+  const loadCandidateSubmissions = useCallback(async () => {
+    if (!supabase || !roleOk) return;
+    setLoadingData(true); setError('');
+    const { data, error: queryError } = await supabase.from('apx_candidate_submissions').select('*').order('submitted_on', { ascending: false }).limit(200);
+    if (queryError) setError(queryError.message);
+    else setCandidateSubmissions(data || []);
+    setLoadingData(false);
   }, [roleOk]);
 
   const loadEnquiries = useCallback(async () => {
@@ -328,6 +344,7 @@ export default function App() {
   useEffect(() => {
     if (!roleOk) return;
     if (tab === 'overview') { loadOverview(); loadStaff(); loadEnquiries(); loadCoordinatorCalls(); }
+    else if (tab === 'empanelment') loadCandidateSubmissions();
     else if (tab === 'staff') loadStaff();
     else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
     else loadTable(tab);
@@ -343,7 +360,7 @@ export default function App() {
       'apx_demo_sessions', 'apx_recycle_bin', 'apx_colleges',
       'apx_college_workshops', 'apx_workshop_registrations',
       'apx_training_activity', 'apx_internal_vacancies',
-      'apx_company_empanelments', 'apx_staff_employees',
+      'apx_company_empanelments', 'apx_candidate_submissions', 'apx_staff_employees',
       'apx_staff_payslips', 'payment_records', 'apx_coordinator_accounts',
       'apx_coordinator_assignments', 'apx_coordinator_call_logs'
     ];
@@ -355,7 +372,8 @@ export default function App() {
         loadStaff();
         loadEnquiries();
         loadCoordinatorCalls();
-        if (tab === 'finance' && financeUnlocked) loadFinance();
+        if (tab === 'empanelment') loadCandidateSubmissions();
+        else if (tab === 'finance' && financeUnlocked) loadFinance();
         else if (tab !== 'overview') loadTable(tab);
       }, 250);
     };
@@ -368,7 +386,7 @@ export default function App() {
       clearTimeout(refreshTimer);
       supabase.removeChannel(channel);
     };
-  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff, loadEnquiries, loadCoordinatorCalls]);
+  }, [roleOk, tab, financeUnlocked, loadOverview, loadFinance, loadTable, loadStaff, loadEnquiries, loadCoordinatorCalls, loadCandidateSubmissions]);
 
   // Android system Back should return from a detail tab to Home instead of closing APX Admin.
   useEffect(() => {
@@ -401,6 +419,58 @@ export default function App() {
     if (setError) { Alert.alert('Password not saved', setError.message); return; }
     setFinanceNewPassword(''); setFinanceConfirmPassword(''); setFinanceGateMode('unlock'); setFinanceUnlocked(true);
     Alert.alert('Finance secured', 'Your separate Finance password has been saved.');
+  }
+
+  function openCandidateEditor(item = null) {
+    setCandidateEditingId(item?.id || null);
+    setCandidateForm(item ? {
+      candidate_name: item.candidate_name || '', email: item.email || '', mobile: item.mobile || '',
+      partner_company: item.partner_company || '', position_title: item.position_title || '',
+      resume_url: item.resume_url || '', submitted_on: item.submitted_on || localDateString(new Date()),
+      status: item.status || 'New', company_feedback: item.company_feedback || '',
+      interview_date: item.interview_date ? String(item.interview_date).slice(0, 16) : '',
+      joining_status: item.joining_status || 'Pending', notes: item.notes || ''
+    } : {
+      candidate_name: '', email: '', mobile: '', partner_company: '', position_title: '',
+      resume_url: '', submitted_on: localDateString(new Date()), status: 'New',
+      company_feedback: '', interview_date: '', joining_status: 'Pending', notes: ''
+    });
+    setCandidateModalOpen(true);
+  }
+
+  async function saveCandidateSubmission() {
+    const candidateName = candidateForm.candidate_name.trim();
+    const partnerCompany = candidateForm.partner_company.trim();
+    const positionTitle = candidateForm.position_title.trim();
+    if (!candidateName || !partnerCompany || !positionTitle) {
+      Alert.alert('Required details', 'Enter candidate name, partner company and position applied.');
+      return;
+    }
+    const payload = {
+      candidate_name: candidateName,
+      email: candidateForm.email.trim().toLowerCase() || null,
+      mobile: candidateForm.mobile.trim() || null,
+      partner_company: partnerCompany,
+      position_title: positionTitle,
+      resume_url: candidateForm.resume_url.trim() || null,
+      submitted_on: candidateForm.submitted_on || localDateString(new Date()),
+      status: candidateForm.status,
+      company_feedback: candidateForm.company_feedback.trim() || null,
+      interview_date: candidateForm.interview_date ? new Date(candidateForm.interview_date).toISOString() : null,
+      joining_status: candidateForm.joining_status,
+      notes: candidateForm.notes.trim() || null,
+      updated_at: new Date().toISOString()
+    };
+    setCandidateSaving(true);
+    const result = candidateEditingId
+      ? await supabase.from('apx_candidate_submissions').update(payload).eq('id', candidateEditingId)
+      : await supabase.from('apx_candidate_submissions').insert({ ...payload, created_by: session?.user?.id });
+    setCandidateSaving(false);
+    if (result.error) { Alert.alert('Candidate not saved', result.error.message); return; }
+    setCandidateModalOpen(false);
+    await loadCandidateSubmissions();
+    await loadOverview();
+    Alert.alert('Saved', candidateEditingId ? 'Candidate submission updated.' : 'Candidate submission added.');
   }
 
   function openStaffEditor(item = null) {
@@ -559,8 +629,8 @@ export default function App() {
     </SafeAreaView>
   );
 
-  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries()]) : tab === 'staff' ? loadStaff() : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
-  const title = tab === 'overview' ? 'Overview' : tab === 'staff' ? 'Staff' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
+  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries()]) : tab === 'empanelment' ? loadCandidateSubmissions() : tab === 'staff' ? loadStaff() : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
+  const title = tab === 'overview' ? 'Overview' : tab === 'empanelment' ? 'Empanelment' : tab === 'staff' ? 'Staff' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
   const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
   const filteredRows = rows.filter(item => {
     if (listFilter === 'All' || !listFilterOptions.length) return true;
@@ -611,6 +681,7 @@ export default function App() {
                   candidate_profiles: 'candidate_profiles',
                   company_profiles: 'company_profiles',
                   apx_colleges: 'apx_colleges',
+                  apx_candidate_submissions: 'empanelment',
                 }[item.key];
                 const Card = (
                   <View style={styles.statCard}>
@@ -664,6 +735,25 @@ export default function App() {
               <View style={styles.infoCopy}><Text style={styles.infoTitle}>Connected to APX-JOBS</Text><Text style={styles.infoText}>Dashboard counts are read live from your existing APX database.</Text></View>
             </View>
             <Text style={styles.bottomNote}>Pull down to refresh your dashboard.</Text>
+          </>
+        ) : tab === 'empanelment' ? (
+          <>
+            <View style={styles.sectionHeadingRow}>
+              <View><Text style={styles.sectionTitle}>Candidate submissions</Text><Text style={styles.sectionHint}>{candidateSubmissions.length} candidates shared with partner companies</Text></View>
+              <Pressable style={styles.financeActionPrimary} onPress={() => openCandidateEditor()}><Text style={styles.financeActionPrimaryText}>+ Add Candidate</Text></Pressable>
+            </View>
+            {candidateSubmissions.length ? candidateSubmissions.map(item => (
+              <View key={item.id} style={styles.record}>
+                <View style={styles.sectionHeadingRow}><Text style={styles.financeListTitle}>{pretty(item.candidate_name)}</Text><View style={[styles.filterChip, { paddingVertical: 5, paddingHorizontal: 10 }]}><Text style={styles.filterChipText}>{pretty(item.status)}</Text></View></View>
+                <Text style={styles.financeListSub}>{pretty(item.partner_company)} · {pretty(item.position_title)}</Text>
+                {!!item.email && <Text style={styles.fieldValue}>Email: {item.email}</Text>}
+                {!!item.mobile && <Text style={styles.fieldValue}>Mobile: {item.mobile}</Text>}
+                <Text style={styles.financeListSub}>Resume shared: {pretty(item.submitted_on)} · Joining: {pretty(item.joining_status)}</Text>
+                {!!item.company_feedback && <Text style={styles.fieldValue}>Company feedback: {item.company_feedback}</Text>}
+                {!!item.resume_url && <Text numberOfLines={2} style={styles.financeListSub}>Resume link: {item.resume_url}</Text>}
+                <Pressable style={styles.financeActionSecondary} onPress={() => openCandidateEditor(item)}><Text style={styles.financeActionSecondaryText}>Edit status / details</Text></Pressable>
+              </View>
+            )) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>{loadingData ? 'Loading submissions…' : 'No candidate submissions yet'}</Text><Text style={styles.emptyText}>Add candidates shared with partner companies. Their feedback and joining progress will appear here.</Text></View>}
           </>
         ) : tab === 'staff' ? (
           <>
@@ -749,6 +839,24 @@ export default function App() {
           </Pressable>
         ))}
       </View>
+
+      <Modal visible={candidateModalOpen} transparent animationType="slide" onRequestClose={() => setCandidateModalOpen(false)}>
+        <View style={styles.modalBackdrop}><View style={[styles.profilePanel, { width: '100%', maxHeight: '94%' }]}>
+          <View style={styles.modalTopRow}><Text style={styles.profileTitle}>{candidateEditingId ? 'Edit Candidate Submission' : 'Add Candidate Submission'}</Text><Pressable onPress={() => setCandidateModalOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, maxHeight: '90%' }}>
+            <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled contentContainerStyle={{ paddingBottom: 18 }}>
+              {[
+                ['candidate_name','Candidate name'],['email','Candidate email'],['mobile','Mobile number'],['partner_company','Partner company'],['position_title','Position applied'],['resume_url','Resume link'],['submitted_on','Resume shared date'],['interview_date','Interview date (optional)'],['company_feedback','Company feedback'],['notes','Notes']
+              ].map(([key,label]) => <View key={key}><Text style={styles.inputLabel}>{label.toUpperCase()}</Text><TextInput style={styles.inputLight} value={candidateForm[key]} onChangeText={value => setCandidateForm(current => ({ ...current, [key]: value }))} placeholder={label} autoCapitalize={key === 'email' ? 'none' : 'sentences'} keyboardType={key === 'email' ? 'email-address' : 'default'} multiline={key === 'notes' || key === 'company_feedback'} /></View>)}
+              <Text style={styles.inputLabel}>SUBMISSION STATUS</Text>
+              <View style={styles.filterRow}>{['New','Resume Shared','Under Review','Shortlisted','Interview Scheduled','Selected','Rejected','Joined'].map(value => <Pressable key={value} onPress={() => setCandidateForm(current => ({ ...current, status: value }))} style={[styles.filterChip, candidateForm.status === value && styles.filterChipActive]}><Text style={[styles.filterChipText, candidateForm.status === value && styles.filterChipTextActive]}>{value}</Text></Pressable>)}</View>
+              <Text style={styles.inputLabel}>JOINING STATUS</Text>
+              <View style={styles.filterRow}>{['Pending','Joined','Not Joined','On Hold'].map(value => <Pressable key={value} onPress={() => setCandidateForm(current => ({ ...current, joining_status: value }))} style={[styles.filterChip, candidateForm.joining_status === value && styles.filterChipActive]}><Text style={[styles.filterChipText, candidateForm.joining_status === value && styles.filterChipTextActive]}>{value}</Text></Pressable>)}</View>
+              <Pressable style={[styles.primaryButton, candidateSaving && styles.disabled]} onPress={saveCandidateSubmission} disabled={candidateSaving}><Text style={styles.primaryText}>{candidateSaving ? 'Saving…' : candidateEditingId ? 'Save Changes' : 'Save Candidate'}</Text></Pressable>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </View></View>
+      </Modal>
 
       <Modal visible={profileOpen} transparent animationType="fade" onRequestClose={() => setProfileOpen(false)}>
         <View style={styles.modalBackdrop}>
