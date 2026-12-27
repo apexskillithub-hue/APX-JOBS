@@ -1809,6 +1809,40 @@ html,body,#root{min-height:100%;background:#f7faf8}
   #root .apx-app footer.apx-footer .apx-footer-brands{font-size:19px!important}
 }
 
+
+/* HRMS overview KPI contrast fix: labels and values stay readable in every theme */
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-grid>.apx-card{
+  background:#ffffff!important;
+  color:#202844!important;
+  border:1px solid #ded9ef!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-grid>.apx-card b,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-grid>.apx-card h2{
+  color:#202844!important;
+  -webkit-text-fill-color:#202844!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric *{
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric span,
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric small{
+  color:#4b5572!important;
+  -webkit-text-fill-color:#4b5572!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric strong{
+  color:#202844!important;
+  -webkit-text-fill-color:#202844!important;
+}
+#root .apx-app .apx-admin-dashboard .apx-admin-main .apx-admin-metric{
+  background:#ffffff!important;
+  border:1px solid #ded9ef!important;
+  border-radius:16px!important;
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
