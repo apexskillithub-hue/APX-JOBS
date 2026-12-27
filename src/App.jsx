@@ -3662,7 +3662,27 @@ function App() {
     const todayAttendance = trainingAttendance.filter(item => item.attendance_date === todayKey)
     const activeJobCount = allJobs.filter(item => item.status === 'active').length
     const activeEmployeeCount = staffEmployees.filter(item => item.employment_status === 'Active').length
+    const onLeaveCount = staffEmployees.filter(item => item.employment_status === 'On Leave').length
     const todayPresentCount = todayAttendance.filter(item => item.attendance_status === 'Present').length
+    const monthKeys = Array.from({length: 6}, (_, i) => {
+      const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i))
+      return d.toISOString().slice(0, 7)
+    })
+    const revenueMonths = monthKeys.map(key => ({
+      label: new Date(key + '-01T00:00:00').toLocaleDateString('en-IN', {month:'short'}),
+      amount: trainingPayments.filter(p => String(p.payment_date || '').slice(0,7) === key).reduce((sum,p) => sum + Number(p.amount || 0), 0)
+    }))
+    const maxRevenue = Math.max(1, ...revenueMonths.map(m => m.amount))
+    const applicationStages = ['Applied','Shortlisted','Interview','Selected','Rejected']
+    const applicationCounts = applicationStages.map(stage => ({
+      stage, count: adminApplications.filter(a => String(a.status || '').toLowerCase() === stage.toLowerCase()).length
+    }))
+    const recentActivityItems = [
+      ...enquiries.slice(0, 5).map(x => ({key:'enq-'+x.id, title:'New enquiry: '+(x.full_name || x.name || 'Candidate'), detail:x.program_name || x.course_name || 'Course / service enquiry', date:x.created_at})),
+      ...adminApplications.slice(0, 5).map(x => ({key:'app-'+x.id, title:'Candidate application updated', detail:x.status || 'Application received', date:x.updated_at || x.created_at})),
+      ...trainingActivity.slice(0, 5).map(x => ({key:'act-'+x.id, title:x.action || x.activity_type || 'Training record updated', detail:x.description || x.entity_type || 'APX activity', date:x.changed_at})),
+      ...trainingPayments.slice(0, 5).map(x => ({key:'pay-'+x.id, title:'Payment received', detail:'₹'+Number(x.amount || 0).toLocaleString('en-IN'), date:x.payment_date}))
+    ].filter(x => x.date).sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 8)
     return (
       <section className="apx-section apx-admin-dashboard">
         <div className="apx-admin-shell">
@@ -3697,13 +3717,41 @@ function App() {
         </div>
         <div className="apx-admin-metric-grid">
           <div className="apx-admin-metric"><span>Total Employees</span><strong>{staffEmployees.length}</strong><small>{activeEmployeeCount} active</small></div>
-          <div className="apx-admin-metric"><span>Training Students</span><strong>{trainingStudents.length}</strong><small>Across all batches</small></div>
-          <div className="apx-admin-metric"><span>Present Today</span><strong>{todayPresentCount}</strong><small>{todayAttendance.length} attendance records today</small></div>
+          <div className="apx-admin-metric"><span>Present Today</span><strong>—</strong><small>Employee attendance setup required</small></div>
+          <div className="apx-admin-metric"><span>On Leave</span><strong>{onLeaveCount}</strong><small>Based on employee status</small></div>
           <div className="apx-admin-metric"><span>Active Jobs</span><strong>{activeJobCount}</strong><small>Published opportunities</small></div>
         </div>
+        <div className="apx-admin-metric-grid apx-admin-secondary-metrics">
+          <div className="apx-admin-metric"><span>Training Students</span><strong>{trainingStudents.length}</strong><small>Across all batches</small></div>
+          <div className="apx-admin-metric"><span>Candidates</span><strong>{adminStats.candidates}</strong><small>Registered profiles</small></div>
+          <div className="apx-admin-metric"><span>Applications</span><strong>{adminStats.applications}</strong><small>Recruitment pipeline</small></div>
+          <div className="apx-admin-metric"><span>New Enquiries</span><strong>{enquiries.length}</strong><small>Course & service enquiries</small></div>
+        </div>
+        <div className="apx-admin-analytics-grid">
+          <div className="apx-admin-overview-panel">
+            <h3>Attendance Graph — Training Records</h3>
+            <p className="apx-muted">Present vs absent, based on recorded student attendance. Employee check-in tracking is not yet connected.</p>
+            <div className="apx-admin-chart-bars">{['Present','Absent','Leave'].map((status,i)=>{const count=trainingAttendance.filter(x=>x.attendance_status===status).length;const max=Math.max(1,...['Present','Absent','Leave'].map(s=>trainingAttendance.filter(x=>x.attendance_status===s).length));return <div className="apx-admin-chart-column" key={status}><b>{count}</b><i style={{height:(count/max*100)+'%'}}/><small>{status}</small></div>})}</div>
+          </div>
+          <div className="apx-admin-overview-panel">
+            <h3>Finance & Revenue — Last 6 Months</h3>
+            <p className="apx-muted">Collected training fees from saved payment records.</p>
+            <div className="apx-admin-revenue-bars">{revenueMonths.map(m=><div className="apx-admin-revenue-column" key={m.label+m.amount}><b>₹{m.amount.toLocaleString('en-IN')}</b><i style={{height:(m.amount/maxRevenue*100)+'%'}}/><small>{m.label}</small></div>)}</div>
+          </div>
+          <div className="apx-admin-overview-panel">
+            <h3>Leave Overview</h3>
+            <div className="apx-admin-leave-number">{onLeaveCount}</div>
+            <p className="apx-muted">Employees marked “On Leave”. Leave dates and approval history need a dedicated leave register.</p>
+          </div>
+          <div className="apx-admin-overview-panel">
+            <h3>Recruitment Overview</h3>
+            {applicationCounts.map(x=><div className="apx-admin-progress-row" key={x.stage}><span>{x.stage}</span><b>{x.count}</b></div>)}
+            {!adminApplications.length&&<p className="apx-muted">No candidate applications recorded yet.</p>}
+          </div>
+        </div>
         <div className="apx-admin-overview-panels">
-          <div className="apx-admin-overview-panel"><h3>Operations Snapshot</h3><div className="apx-admin-progress-row"><span>Employee activity</span><b>{activeEmployeeCount} / {staffEmployees.length}</b></div><div className="apx-admin-progress"><i style={{width: staffEmployees.length ? (activeEmployeeCount/staffEmployees.length*100)+'%' : '0%'}} /></div><div className="apx-admin-progress-row"><span>Today's attendance</span><b>{todayPresentCount} present</b></div><div className="apx-admin-progress"><i style={{width: todayAttendance.length ? (todayPresentCount/todayAttendance.length*100)+'%' : '0%'}} /></div><p className="apx-muted">Figures are calculated from records currently available in APX WORK’S.</p></div>
-          <div className="apx-admin-overview-panel"><h3>Recent Enquiries</h3>{enquiries.slice(0,4).map((item,index)=><div className="apx-admin-activity" key={item.id || index}><span className="apx-admin-activity-dot"/><div><b>{item.full_name || item.name || 'New enquiry'}</b><small>{item.program_name || item.course_name || item.enquiry_type || 'Course / service enquiry'}</small></div></div>)}{!enquiries.length&&<p className="apx-muted">No enquiries recorded yet.</p>}</div>
+          <div className="apx-admin-overview-panel"><h3>Recent Enquiries</h3>{enquiries.slice(0,5).map((item,index)=><div className="apx-admin-activity" key={item.id || index}><span className="apx-admin-activity-dot"/><div><b>{item.full_name || item.name || 'New enquiry'}</b><small>{item.program_name || item.course_name || item.enquiry_type || 'Course / service enquiry'}</small></div></div>)}{!enquiries.length&&<p className="apx-muted">No enquiries recorded yet.</p>}</div>
+          <div className="apx-admin-overview-panel"><h3>Recent Activity & Payments</h3>{recentActivityItems.map(item=><div className="apx-admin-activity" key={item.key}><span className="apx-admin-activity-dot"/><div><b>{item.title}</b><small>{item.detail} · {new Date(item.date).toLocaleDateString('en-IN')}</small></div></div>)}{!recentActivityItems.length&&<p className="apx-muted">No recent activity recorded yet.</p>}</div>
         </div>
         <div className="apx-admin-category" id="apx-admin-employees">
           <h3>👥 Staff &amp; Employees</h3>
@@ -3734,7 +3782,7 @@ function App() {
                   <Field label="Salary Month" type="month" value={staffEmployeeForm.salary_month.slice(0,7)} onChange={v=>setStaffEmployeeForm(p=>({...p,salary_month:v+'-01'}))}/>
                   <Field label="Salary Paid Date" type="date" value={staffEmployeeForm.salary_paid_date} onChange={v=>setStaffEmployeeForm(p=>({...p,salary_paid_date:v}))}/>
                   <label className="apx-label">Salary Status<select className="apx-input" value={staffEmployeeForm.salary_status} onChange={e=>setStaffEmployeeForm(p=>({...p,salary_status:e.target.value}))}><option>Pending</option><option>Paid</option><option>Partially Paid</option></select></label>
-                  <label className="apx-label">Employment Status<select className="apx-input" value={staffEmployeeForm.employment_status} onChange={e=>setStaffEmployeeForm(p=>({...p,employment_status:e.target.value}))}><option>Active</option><option>Inactive</option></select></label>
+                  <label className="apx-label">Employment Status<select className="apx-input" value={staffEmployeeForm.employment_status} onChange={e=>setStaffEmployeeForm(p=>({...p,employment_status:e.target.value}))}><option>Active</option><option>On Leave</option><option>Inactive</option></select></label>
                   <label className="apx-label" style={{gridColumn:'1/-1'}}>Notes<textarea className="apx-input" rows="2" value={staffEmployeeForm.notes} onChange={e=>setStaffEmployeeForm(p=>({...p,notes:e.target.value}))}/></label>
                 </div>
                 <button className="apx-btn" type="submit">Add Employee</button>
