@@ -3705,7 +3705,7 @@ function App() {
           <div className="apx-admin-overview-panel"><h3>Operations Snapshot</h3><div className="apx-admin-progress-row"><span>Employee activity</span><b>{activeEmployeeCount} / {staffEmployees.length}</b></div><div className="apx-admin-progress"><i style={{width: staffEmployees.length ? (activeEmployeeCount/staffEmployees.length*100)+'%' : '0%'}} /></div><div className="apx-admin-progress-row"><span>Today's attendance</span><b>{todayPresentCount} present</b></div><div className="apx-admin-progress"><i style={{width: todayAttendance.length ? (todayPresentCount/todayAttendance.length*100)+'%' : '0%'}} /></div><p className="apx-muted">Figures are calculated from records currently available in APX WORK’S.</p></div>
           <div className="apx-admin-overview-panel"><h3>Recent Enquiries</h3>{enquiries.slice(0,4).map((item,index)=><div className="apx-admin-activity" key={item.id || index}><span className="apx-admin-activity-dot"/><div><b>{item.full_name || item.name || 'New enquiry'}</b><small>{item.program_name || item.course_name || item.enquiry_type || 'Course / service enquiry'}</small></div></div>)}{!enquiries.length&&<p className="apx-muted">No enquiries recorded yet.</p>}</div>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-employees">
           <h3>👥 Staff &amp; Employees</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
@@ -3820,7 +3820,7 @@ function App() {
             <button className="apx-btn" type="submit">Add Training Student</button>
             </form>
           </details>
-          <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module">
+          <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module" id="apx-admin-enquiries">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👨‍🎓 Student Records ({trainingStudents.length} Total Students)</summary>
           {['IT', 'Non-IT', 'HR'].map(category => {
             const categoryStudents = trainingStudents.filter(student => (student.training_category || (student.course_name === 'Java + AI' ? 'IT' : student.course_name === 'HR Training' ? 'HR' : 'Non-IT')) === category)
@@ -3998,7 +3998,7 @@ function App() {
           </div>
         </details>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-placements">
           <h3>🏆 Placements</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card" style={{ marginBottom: 18 }}>
@@ -4250,7 +4250,7 @@ function App() {
         </details>
           </div>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-colleges">
           <h3>🏫 Colleges</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
@@ -4382,7 +4382,7 @@ function App() {
         </details>
           </div>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-empanelment">
           <h3>🤝 Empanelment</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
@@ -4395,7 +4395,7 @@ function App() {
         </details>
           </div>
         </div>
-        <div className="apx-admin-category">
+        <div className="apx-admin-category" id="apx-admin-recycle">
           <h3>🗑️ Recycling Bin</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
