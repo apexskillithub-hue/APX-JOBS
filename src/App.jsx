@@ -1924,6 +1924,8 @@ function App() {
   const [trainingActivity, setTrainingActivity] = useState([])
   const [internalVacancies, setInternalVacancies] = useState([])
   const [companyEmpanelments, setCompanyEmpanelments] = useState([])
+  const [candidateSubmissions, setCandidateSubmissions] = useState([])
+  const [candidateSubmissionForm, setCandidateSubmissionForm] = useState({ candidate_name: '', email: '', mobile: '', partner_company: '', position_title: '', resume_url: '', submitted_on: new Date().toISOString().slice(0, 10), notes: '' })
   const [internalVacancyForm, setInternalVacancyForm] = useState({ title: '', department: '', employment_type: 'Full Time', location: '', salary_range: '', description: '', requirements: '', status: 'Open' })
   const [companyEmpanelmentForm, setCompanyEmpanelmentForm] = useState({ company_name: '', contact_person: '', official_email: '', mobile: '', website: '', industry: '', hiring_needs: '' })
   const [staffCategoryFilter, setStaffCategoryFilter] = useState('IT')
@@ -2569,10 +2571,11 @@ function App() {
         supabase.from('apx_training_activity').select('*').order('changed_at', { ascending: false }).limit(40),
         supabase.from('apx_internal_vacancies').select('*').order('created_at', { ascending: false }),
         supabase.from('apx_company_empanelments').select('*').order('submitted_at', { ascending: false }),
+        supabase.from('apx_candidate_submissions').select('*').order('submitted_on', { ascending: false }),
         supabase.from('apx_staff_employees').select('*').order('created_at', { ascending: false }),
         supabase.from('apx_staff_payslips').select('*').order('salary_month', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingBatchData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData, staffEmployeeData, staffPayslipData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingBatchData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData, candidateSubmissionData, staffEmployeeData, staffPayslipData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -2603,6 +2606,7 @@ function App() {
       setTrainingActivity(trainingActivityData.data || [])
       setInternalVacancies(vacancyData.data || [])
       setCompanyEmpanelments(empanelmentData.data || [])
+      setCandidateSubmissions(candidateSubmissionData.data || [])
       setStaffEmployees(staffEmployeeData.data || [])
       setStaffPayslips(staffPayslipData.data || [])
       const { data: staffRateData, error: staffRateError } = await supabase.from('apx_training_staff_rates').select('*').order('training_category', { ascending: true })
@@ -2754,6 +2758,38 @@ function App() {
       .update({ status, reviewed_by: session.user.id, updated_at: new Date().toISOString() }).eq('id', id)
     if (error) return notice(error.message, true)
     notice('Company empanelment status updated.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function addCandidateSubmission(e) {
+    e.preventDefault()
+    const payload = {
+      ...candidateSubmissionForm,
+      candidate_name: candidateSubmissionForm.candidate_name.trim(),
+      email: candidateSubmissionForm.email.trim().toLowerCase() || null,
+      mobile: candidateSubmissionForm.mobile.trim() || null,
+      partner_company: candidateSubmissionForm.partner_company.trim(),
+      position_title: candidateSubmissionForm.position_title.trim(),
+      resume_url: candidateSubmissionForm.resume_url.trim() || null,
+      submitted_on: candidateSubmissionForm.submitted_on || new Date().toISOString().slice(0, 10),
+      notes: candidateSubmissionForm.notes.trim() || null,
+      created_by: session.user.id
+    }
+    if (!payload.candidate_name || !payload.partner_company || !payload.position_title) {
+      return notice('Candidate name, partner company and position are required.', true)
+    }
+    const { error } = await supabase.from('apx_candidate_submissions').insert(payload)
+    if (error) return notice(error.message, true)
+    setCandidateSubmissionForm({ candidate_name: '', email: '', mobile: '', partner_company: '', position_title: '', resume_url: '', submitted_on: new Date().toISOString().slice(0, 10), notes: '' })
+    notice('Candidate submission added to Empanelment.')
+    await loadAdmin({ silent: true })
+  }
+
+  async function updateCandidateSubmission(id, changes) {
+    const { error } = await supabase.from('apx_candidate_submissions')
+      .update({ ...changes, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Candidate submission updated.')
     await loadAdmin({ silent: true })
   }
 
@@ -4865,6 +4901,37 @@ function App() {
         <div className="apx-admin-category" id="apx-admin-empanelment" data-apx-module="empanelment">
           <h3>🤝 Empanelment</h3>
           <div className="apx-admin-module-grid">
+            <details className="apx-card">
+              <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>➕ Add Candidate Submission</summary>
+              <p className="apx-muted">Track candidates shared with partner companies for their vacancies.</p>
+              <form onSubmit={addCandidateSubmission} className="apx-form-grid">
+                <Field label="Candidate Name" value={candidateSubmissionForm.candidate_name} onChange={v => setCandidateSubmissionForm(p => ({ ...p, candidate_name: v }))} required />
+                <Field label="Candidate Email" type="email" value={candidateSubmissionForm.email} onChange={v => setCandidateSubmissionForm(p => ({ ...p, email: v }))} />
+                <Field label="Mobile Number" value={candidateSubmissionForm.mobile} onChange={v => setCandidateSubmissionForm(p => ({ ...p, mobile: v }))} />
+                <Field label="Partner Company" value={candidateSubmissionForm.partner_company} onChange={v => setCandidateSubmissionForm(p => ({ ...p, partner_company: v }))} required placeholder="Company receiving the resume" />
+                <Field label="Position Applied" value={candidateSubmissionForm.position_title} onChange={v => setCandidateSubmissionForm(p => ({ ...p, position_title: v }))} required />
+                <Field label="Resume Link" value={candidateSubmissionForm.resume_url} onChange={v => setCandidateSubmissionForm(p => ({ ...p, resume_url: v }))} placeholder="Paste Drive / document link" />
+                <Field label="Resume Shared Date" type="date" value={candidateSubmissionForm.submitted_on} onChange={v => setCandidateSubmissionForm(p => ({ ...p, submitted_on: v }))} />
+                <label className="apx-label">Notes<textarea className="apx-input" rows="2" value={candidateSubmissionForm.notes} onChange={e => setCandidateSubmissionForm(p => ({ ...p, notes: e.target.value }))} /></label>
+                <div><button className="apx-btn" type="submit">Save Candidate Submission</button></div>
+              </form>
+            </details>
+            <details className="apx-card">
+              <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📨 Candidate Submissions ({candidateSubmissions.length})</summary>
+              <p className="apx-muted">Update the partner company's feedback, interview progress and joining outcome.</p>
+              <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Candidate</th><th>Partner Company / Position</th><th>Resume</th><th>Shared Date</th><th>Status</th><th>Company Feedback</th><th>Joining</th></tr></thead><tbody>
+                {candidateSubmissions.map(item => <tr key={item.id}>
+                  <td><b>{item.candidate_name}</b><div className="apx-muted">{item.email || '—'} · {item.mobile || '—'}</div></td>
+                  <td><b>{item.partner_company}</b><div className="apx-muted">{item.position_title}</div></td>
+                  <td>{item.resume_url ? <a href={item.resume_url} target="_blank" rel="noreferrer">Open Resume</a> : '—'}</td>
+                  <td>{item.submitted_on ? new Date(item.submitted_on + 'T00:00:00').toLocaleDateString('en-IN') : '—'}</td>
+                  <td><select className="apx-input" style={{ minWidth: 155, margin: 0 }} value={item.status} onChange={e => updateCandidateSubmission(item.id, { status: e.target.value })}>{['New','Resume Shared','Under Review','Shortlisted','Interview Scheduled','Selected','Rejected','Joined'].map(v => <option key={v}>{v}</option>)}</select></td>
+                  <td><input className="apx-input" style={{ minWidth: 150, margin: 0 }} defaultValue={item.company_feedback || ''} placeholder="Add feedback" onBlur={e => { if (e.target.value !== (item.company_feedback || '')) updateCandidateSubmission(item.id, { company_feedback: e.target.value || null }) }} /></td>
+                  <td><select className="apx-input" style={{ minWidth: 125, margin: 0 }} value={item.joining_status} onChange={e => updateCandidateSubmission(item.id, { joining_status: e.target.value })}>{['Pending','Joined','Not Joined','On Hold'].map(v => <option key={v}>{v}</option>)}</select></td>
+                </tr>)}
+                {!candidateSubmissions.length && <tr><td colSpan="7">No candidate submissions added yet.</td></tr>}
+              </tbody></table></div>
+            </details>
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
           <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🤝 Company Empanelment Requests ({companyEmpanelments.length}) — Click to Open</summary>
           <p className="apx-muted">Review company partner requests and update their approval status.</p>
