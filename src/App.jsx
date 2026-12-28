@@ -1645,6 +1645,12 @@ html,body,#root{min-height:100%;background:#f7faf8}
  #root .apx-app .apx-home-contact{align-items:flex-start!important;flex-direction:column!important}
 }
 
+/* Explicitly remove any frame around the APX header logo artwork */
+#root .apx-app header.apx-clean-nav button.apx-clean-brand img.apx-brand-mark{
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:transparent!important;border-radius:0!important;
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
