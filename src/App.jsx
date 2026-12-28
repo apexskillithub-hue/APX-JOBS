@@ -1173,7 +1173,7 @@ html,body,#root{min-height:100%;background:#f7faf8}
   box-shadow:0 5px 28px rgba(12,27,46,.06)!important;backdrop-filter:blur(18px);
 }
 .apx-app .apx-clean-brand{gap:13px!important}
-.apx-app .apx-clean-brand .apx-brand-mark{width:46px;height:46px;border-radius:2px!important;border:1px solid #cbd5e1!important;box-shadow:none!important}
+.apx-app .apx-clean-brand .apx-brand-mark{width:46px;height:46px;border-radius:0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
 .apx-app .apx-clean-brand .apx-logo{
   color:#101820!important;-webkit-text-fill-color:#101820!important;background:none!important;
   font-size:23px!important;font-weight:850!important;letter-spacing:-1.1px!important
