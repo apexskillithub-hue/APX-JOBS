@@ -136,3 +136,114 @@ body {
   .apx-main { width: 100%; padding-left: 12px; padding-right: 12px; }
   .apx-card { width: 100%; }
 }
+
+/* APX WORKS — clean, mobile-first public job cards */
+.apx-job-card {
+  width: 100%;
+  max-width: 900px;
+  margin: 18px auto;
+  padding: 24px;
+  text-align: left;
+  color: #172033;
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(15, 35, 65, 0.06);
+}
+.apx-job-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.apx-job-type {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: #174ea6;
+  background: #edf4ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.apx-job-location, .apx-job-company {
+  color: #657187;
+  font-size: 13px;
+}
+.apx-job-title {
+  margin: 0 0 5px !important;
+  color: #14243b !important;
+  font-size: clamp(20px, 4vw, 25px) !important;
+  line-height: 1.25 !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.35px !important;
+}
+.apx-job-company { margin-bottom: 16px; }
+.apx-job-salary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 13px 15px;
+  margin: 0 0 18px;
+  border: 1px solid #dce9ff;
+  border-radius: 12px;
+  background: #f4f8ff;
+}
+.apx-job-salary span {
+  color: #52627a;
+  font-size: 13px;
+  font-weight: 600;
+}
+.apx-job-salary strong {
+  color: #1558b0;
+  font-size: 16px;
+  font-weight: 800;
+}
+.apx-job-description {
+  display: grid;
+  gap: 13px;
+  color: #354258;
+}
+.apx-job-detail-section {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf0f5;
+}
+.apx-job-detail-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.apx-job-detail-section h4 {
+  margin: 0 0 5px;
+  color: #172b49;
+  font-size: 14px;
+  font-weight: 750;
+}
+.apx-job-detail-section p, .apx-job-description > p {
+  color: #536176;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.apx-job-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.apx-job-actions button {
+  min-height: 44px;
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .apx-job-card {
+    padding: 17px;
+    margin: 14px auto;
+    border-radius: 14px;
+  }
+  .apx-job-card-top { align-items: flex-start; }
+  .apx-job-salary { align-items: flex-start; flex-direction: column; }
+  .apx-job-detail-section p, .apx-job-description > p { font-size: 13px; line-height: 1.6; }
+  .apx-job-actions { gap: 8px; }
+  .apx-job-actions button { min-width: 0; padding: 11px 8px; font-size: 13px; }
+}
