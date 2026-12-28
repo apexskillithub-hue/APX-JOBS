@@ -1727,6 +1727,20 @@ html,body,#root{min-height:100%;background:#f7faf8}
   color:#f4f7fc!important;-webkit-text-fill-color:#f4f7fc!important;
 }
 
+
+/* Center the APX brand in the header while keeping navigation to the right. */
+.apx-app .apx-clean-nav{position:sticky;top:0;justify-content:flex-end;min-height:88px}
+.apx-app .apx-clean-brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;z-index:2}
+.apx-app .apx-clean-brand:hover{transform:translate(-50%,-50%)}
+.apx-app .apx-clean-links{margin-left:auto;position:relative;z-index:3}
+@media(max-width:760px){
+  .apx-app .apx-clean-nav{position:sticky;flex-direction:column;justify-content:center;gap:8px;padding:10px 12px}
+  .apx-app .apx-clean-brand{position:relative;left:auto;top:auto;transform:none;width:100%;margin:0 auto}
+  .apx-app .apx-clean-brand:hover{transform:none}
+  .apx-app .apx-clean-links{width:100%;justify-content:center;gap:2px}
+  .apx-app .apx-clean-links button{padding:8px 9px;font-size:12px}
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
