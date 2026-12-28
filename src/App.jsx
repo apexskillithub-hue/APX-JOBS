@@ -1648,6 +1648,8 @@ function App() {
   const [trainingActivity, setTrainingActivity] = useState([])
   const [internalVacancies, setInternalVacancies] = useState([])
   const [companyEmpanelments, setCompanyEmpanelments] = useState([])
+  const [candidateSubmissions, setCandidateSubmissions] = useState([])
+  const [candidateSubmissionSearch, setCandidateSubmissionSearch] = useState('')
   const [internalVacancyForm, setInternalVacancyForm] = useState({ title: '', department: '', employment_type: 'Full Time', location: '', salary_range: '', description: '', requirements: '', status: 'Open' })
   const [companyEmpanelmentForm, setCompanyEmpanelmentForm] = useState({ company_name: '', contact_person: '', official_email: '', mobile: '', website: '', industry: '', hiring_needs: '' })
   const [staffCategoryFilter, setStaffCategoryFilter] = useState('IT')
@@ -2242,10 +2244,11 @@ function App() {
         supabase.from('apx_training_activity').select('*').order('changed_at', { ascending: false }).limit(40),
         supabase.from('apx_internal_vacancies').select('*').order('created_at', { ascending: false }),
         supabase.from('apx_company_empanelments').select('*').order('submitted_at', { ascending: false }),
+        supabase.from('apx_candidate_submissions').select('*').order('created_at', { ascending: false }),
         supabase.from('apx_staff_employees').select('*').order('created_at', { ascending: false }),
         supabase.from('apx_staff_payslips').select('*').order('salary_month', { ascending: false })
       ])
-      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingBatchData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData, staffEmployeeData, staffPayslipData] = results
+      const [c, co, j, a, e, jobData, companyData, candidateData, applicationData, trainingStudentData, trainingBatchData, trainingPaymentData, trainingAttendanceData, financeExpenseData, demoSessionData, recycleBinData, collegeData, collegeWorkshopData, workshopRegistrationData, trainingActivityData, vacancyData, empanelmentData, candidateSubmissionData, staffEmployeeData, staffPayslipData] = results
       const failed = results.find(result => result.error)
       if (failed) {
         notice(`Admin dashboard data load failed: ${failed.error.message}`, true, false)
@@ -2276,6 +2279,7 @@ function App() {
       setTrainingActivity(trainingActivityData.data || [])
       setInternalVacancies(vacancyData.data || [])
       setCompanyEmpanelments(empanelmentData.data || [])
+      setCandidateSubmissions(candidateSubmissionData.data || [])
       setStaffEmployees(staffEmployeeData.data || [])
       setStaffPayslips(staffPayslipData.data || [])
       if (!silent) notice('Dashboard refreshed successfully.')
@@ -2414,6 +2418,14 @@ function App() {
     setCompanyEmpanelmentForm({ company_name: '', contact_person: '', official_email: '', mobile: '', website: '', industry: '', hiring_needs: '' })
     notice('Company empanelment request submitted. APX WORKS team will review it.')
     setPage('home')
+  }
+
+  async function updateCandidateSubmission(id, status) {
+    const { error } = await supabase.from('apx_candidate_submissions')
+      .update({ status, updated_at: new Date().toISOString() }).eq('id', id)
+    if (error) return notice(error.message, true)
+    notice('Candidate status updated.')
+    await loadAdmin({ silent: true })
   }
 
   async function updateCompanyEmpanelment(id, status) {
@@ -4202,6 +4214,28 @@ function App() {
           <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Company</th><th>Contact</th><th>Email</th><th>Mobile</th><th>Industry / Hiring</th><th>Status</th></tr></thead><tbody>
             {companyEmpanelments.map(item => <tr key={item.id}><td>{item.company_name}<div className="apx-muted">{item.website || ''}</div></td><td>{item.contact_person}</td><td>{item.official_email}</td><td>{item.mobile}</td><td>{item.industry || '—'}<div className="apx-muted">{item.hiring_needs || ''}</div></td><td><select className="apx-input" style={{ minWidth: 130, margin: 0 }} value={item.status} onChange={e => updateCompanyEmpanelment(item.id, e.target.value)}>{['Submitted','Under Review','Approved','Rejected'].map(v => <option key={v}>{v}</option>)}</select></td></tr>)}
             {!companyEmpanelments.length && <tr><td colSpan="6">No company empanelment requests yet.</td></tr>}
+          </tbody></table></div>
+        </details>
+        <details className="apx-card">
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>📄 Candidate Submissions — Indeed ({candidateSubmissions.length})</summary>
+          <p className="apx-muted">Review incoming resumes, contact details and recruitment progress. Resume files appear when an attachment URL is available.</p>
+          <div className="apx-grid" style={{ marginBottom: 14 }}>
+            <div className="apx-card"><b>Total Submissions</b><h2>{candidateSubmissions.length}</h2></div>
+            <div className="apx-card"><b>New</b><h2>{candidateSubmissions.filter(item => item.status === 'New').length}</h2></div>
+            <div className="apx-card"><b>In Review</b><h2>{candidateSubmissions.filter(item => ['Under Review','Shortlisted'].includes(item.status)).length}</h2></div>
+          </div>
+          <Field label="Search candidates" value={candidateSubmissionSearch} onChange={setCandidateSubmissionSearch} placeholder="Search name, email, mobile or role" />
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Candidate</th><th>Contact</th><th>Role / Source</th><th>Resume</th><th>Submitted</th><th>Status</th><th>Interview</th></tr></thead><tbody>
+            {candidateSubmissions.filter(item => [item.candidate_name, item.email, item.mobile, item.position_title, item.partner_company].some(value => String(value || '').toLowerCase().includes(candidateSubmissionSearch.toLowerCase()))).map(item => <tr key={item.id}>
+              <td><b>{item.candidate_name || 'Name not provided'}</b><div className="apx-muted">{item.notes || ''}</div></td>
+              <td>{item.email || '—'}<div className="apx-muted">{item.mobile || '—'}</div></td>
+              <td>{item.position_title || '—'}<div className="apx-muted">{item.partner_company || '—'}</div></td>
+              <td>{item.resume_url ? <a href={item.resume_url} target="_blank" rel="noreferrer">Open resume ↗</a> : <span className="apx-muted">Not attached</span>}</td>
+              <td>{item.submitted_on ? new Date(item.submitted_on).toLocaleDateString('en-IN') : '—'}</td>
+              <td><select className="apx-input" style={{ minWidth: 135, margin: 0 }} value={item.status || 'New'} onChange={event => updateCandidateSubmission(item.id, event.target.value)}>{['New','Under Review','Shortlisted','Interview Scheduled','Selected','Rejected','On Hold'].map(value => <option key={value}>{value}</option>)}</select></td>
+              <td>{item.interview_date ? new Date(item.interview_date).toLocaleDateString('en-IN') : '—'}</td>
+            </tr>)}
+            {!candidateSubmissions.length && <tr><td colSpan="7">No candidate submissions yet.</td></tr>}
           </tbody></table></div>
         </details>
           </div>
