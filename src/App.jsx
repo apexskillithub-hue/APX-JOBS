@@ -3267,7 +3267,7 @@ function App() {
         </button>
         <nav className="apx-clean-links" aria-label="Main navigation">
           <button onClick={() => setPage('home')}>Home</button>
-          <button onClick={() => setPage('courses')}>Courses</button>
+          <button onClick={() => setPage('services')}>Services</button>
           <button onClick={() => setPage('training')}>Training</button>
           <button onClick={() => setPage('jobs')}>Careers</button>
           <button onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX Enquiry' }); setPage('enquiry') }}>Contact</button>
@@ -4517,17 +4517,21 @@ function App() {
           </section>
 
           <section className="apx-netlify-about" id="about">
-            <div><p className="apx-netlify-eyebrow">ABOUT APX WORKS</p><h2>People, skills and technology under one platform.</h2></div>
-            <div><p>APX WORKS is a services-focused business based in Hyderabad, Telangana. We work across recruitment support, IT consultancy and technology training.</p><ul><li>Business-focused support</li><li>Practical learning</li><li>Talent connections</li><li>Technology services</li></ul></div>
+            <div><p className="apx-netlify-eyebrow">ABOUT APX WORKS</p><h2>A practical partner for people, skills and business technology.</h2></div>
+            <div><p>APX WORKS is a Hyderabad-based services business supporting employers, job seekers, students and growing teams through recruitment support, IT consultancy and practical training.</p><ul><li>Business-focused support</li><li>Practical learning</li><li>Talent connections</li><li>Technology services</li></ul></div>
           </section>
 
-          <section className="apx-netlify-section apx-netlify-training" id="training">
-            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">LEARN WITH APX</p><h2>Build skills. Prepare for opportunity.</h2><p>Practical concepts, guided learning and career readiness.</p></div>
-            <div className="apx-netlify-feature"><div><span className="apx-netlify-pill">PRACTICAL IT TRAINING</span><h3>Learn with purpose. Grow with confidence.</h3><p>Career-focused learning pathways tailored to learner goals and current programme offerings.</p><p className="apx-netlify-muted">Course availability, schedules and fees are shared directly. Contact us for upcoming batches.</p><button className="apx-netlify-primary" onClick={() => setPage('training')}>Ask About Training</button></div><div className="apx-netlify-feature-art" aria-hidden="true">01 <span>LEARN<br/>BUILD<br/>GROW</span></div></div>
+          <section className="apx-netlify-section apx-netlify-process">
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">A CLEAR APPROACH</p><h2>How We Work</h2></div>
+            <div className="apx-netlify-grid apx-netlify-three">
+              <article className="apx-netlify-step"><span>01</span><h3>Understand</h3><p>Discuss your requirement and objectives.</p></article>
+              <article className="apx-netlify-step"><span>02</span><h3>Align</h3><p>Confirm the scope, timelines, responsibilities, eligibility, applicable fees and expected deliverables before work begins.</p></article>
+              <article className="apx-netlify-step"><span>03</span><h3>Support</h3><p>Deliver the agreed support and keep communication clear throughout the engagement.</p></article>
+            </div>
           </section>
 
           <section className="apx-netlify-section apx-netlify-solutions" id="solutions">
-            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">FOR GROWING TEAMS</p><h2>IT solutions for growing teams.</h2><p>Discuss your requirements with us. Services are scoped according to your needs and agreed project terms.</p></div>
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">FOR GROWING TEAMS</p><h2>Technology support shaped around your business.</h2><p>Discuss your requirements with us. Services are scoped according to your needs and agreed project terms.</p></div>
             <div className="apx-netlify-grid apx-netlify-three">
               <article className="apx-netlify-card"><h3>IT Consultancy</h3><p>Planning, requirements understanding and practical guidance.</p></article>
               <article className="apx-netlify-card"><h3>Web &amp; Digital Solutions</h3><p>Website planning, basic web presence and digital workflow support based on project scope.</p></article>
@@ -4535,25 +4539,21 @@ function App() {
             </div>
           </section>
 
-          <section className="apx-netlify-careers" id="careers">
-            <div><p className="apx-netlify-eyebrow">CAREERS WITH APX</p><h2>Explore opportunities with APX WORKS.</h2><p>Share your profile with us for relevant openings. We may contact you if a suitable opportunity is available.</p><p className="apx-netlify-career-tags">Freshers <span>·</span> Experienced <span>·</span> Hyderabad Roles</p><p className="apx-netlify-muted">Resume email: <a href="mailto:recruitment@apxworks.onmicrosoft.com">recruitment@apxworks.onmicrosoft.com</a></p></div>
-            <div className="apx-netlify-career-panel"><h3>Candidate Registration</h3><p>Registration does not guarantee an interview, selection or employment. Please do not submit sensitive personal information.</p><button className="apx-netlify-primary" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'Candidate Registration', qualification: '' }); setPage('enquiry') }}>Share Your Profile <span>→</span></button></div>
+          <section className="apx-netlify-section apx-netlify-training" id="training">
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">LEARN WITH APX</p><h2>Build skills. Prepare for opportunity.</h2><p>Practical concepts, guided learning and career readiness.</p></div>
+            <div className="apx-netlify-feature"><div><span className="apx-netlify-pill">PRACTICAL IT TRAINING</span><h3>Learn with purpose. Grow with confidence.</h3><p>Practical, career-focused learning pathways designed around learner goals and the programmes currently available.</p><p className="apx-netlify-muted">Course availability, schedules and fees are shared directly. Contact us for upcoming batches.</p><button className="apx-netlify-primary" onClick={() => setPage('training')}>Ask About Training</button></div><div className="apx-netlify-feature-art" aria-hidden="true">01 <span>LEARN<br/>BUILD<br/>GROW</span></div></div>
           </section>
 
           <section className="apx-netlify-section" id="hire">
             <div className="apx-netlify-hire">
               <div><p className="apx-netlify-eyebrow">FOR EMPLOYERS</p><h2>Looking to hire talent?</h2><p>Share your hiring requirements with APX WORKS. Our team can discuss suitable recruitment support.</p></div>
-              <div className="apx-netlify-hire-panel"><h3>Hiring Requirement</h3><p>Your hiring enquiry can be submitted securely through the APX company form.</p><button className="apx-netlify-primary" onClick={() => setPage('company-empanelment')}>Share Hiring Requirement <span>→</span></button></div>
+              <div className="apx-netlify-hire-panel"><h3>Hiring Requirement</h3><p>Tell us about the roles, skills and hiring timelines you need. Our team will review your requirement and discuss the next steps.</p><button className="apx-netlify-primary" onClick={() => setPage('company-empanelment')}>Share Hiring Requirement <span>→</span></button></div>
             </div>
           </section>
 
-          <section className="apx-netlify-section apx-netlify-process">
-            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">A CLEAR APPROACH</p><h2>How We Work</h2></div>
-            <div className="apx-netlify-grid apx-netlify-three">
-              <article className="apx-netlify-step"><span>01</span><h3>Understand</h3><p>Discuss your requirement and objectives.</p></article>
-              <article className="apx-netlify-step"><span>02</span><h3>Align</h3><p>Agree scope, timelines, responsibilities, eligibility, fees if applicable and deliverables.</p></article>
-              <article className="apx-netlify-step"><span>03</span><h3>Support</h3><p>Coordinate the agreed activity and provide updates.</p></article>
-            </div>
+          <section className="apx-netlify-careers" id="careers">
+            <div><p className="apx-netlify-eyebrow">CAREERS WITH APX</p><h2>Explore opportunities with APX WORKS.</h2><p>Explore relevant opportunities and share your profile with our recruitment team. We will contact you if a suitable opening is available.</p><p className="apx-netlify-career-tags">Freshers <span>·</span> Experienced <span>·</span> Hyderabad Roles</p><p className="apx-netlify-muted">Resume email: <a href="mailto:recruitment@apxworks.onmicrosoft.com">recruitment@apxworks.onmicrosoft.com</a></p></div>
+            <div className="apx-netlify-career-panel"><h3>Candidate Registration</h3><p>Registration does not guarantee an interview, selection or employment. Please do not submit sensitive personal information.</p><button className="apx-netlify-primary" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'Candidate Registration', qualification: '' }); setPage('enquiry') }}>Share Your Profile <span>→</span></button></div>
           </section>
 
           <section className="apx-netlify-pathways" id="pathways">
@@ -4576,7 +4576,7 @@ function App() {
           </section>
 
           <section className="apx-netlify-contact" id="contact">
-            <div><p className="apx-netlify-eyebrow">LET'S WORK TOGETHER</p><h2>Have a hiring, technology or training requirement?</h2><p>Contact APX WORKS. We are based in Hyderabad, Telangana, India and serve enquiries online.</p><button className="apx-netlify-primary" onClick={() => setPage('enquiry')}>Contact APX <span>→</span></button></div>
+            <div><p className="apx-netlify-eyebrow">LET'S WORK TOGETHER</p><h2>Have a hiring, technology or training requirement?</h2><p>Tell us what you need. APX WORKS is based in Hyderabad, Telangana, and supports enquiries through online and hybrid working models.</p><button className="apx-netlify-primary" onClick={() => setPage('enquiry')}>Contact APX <span>→</span></button></div>
             <div className="apx-netlify-contact-details">
               <p><span>ADMIN</span><a href="mailto:admin@apxworks.onmicrosoft.com">admin@apxworks.onmicrosoft.com</a></p>
               <p><span>HR TEAM</span><a href="mailto:hr@apxworks.onmicrosoft.com">hr@apxworks.onmicrosoft.com</a></p>
