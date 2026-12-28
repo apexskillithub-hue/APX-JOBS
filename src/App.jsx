@@ -30,7 +30,7 @@ function getFestivalTheme(date = new Date()) {
     { start: '02-14', end: '02-14', key: 'valentine', title: 'Happy Valentine’s Day!', icons: ['❤️', '💝', '🌹'], message: 'Celebrate connection and kindness' },
     { start: '08-15', end: '08-15', key: 'independence', title: 'Happy Independence Day!', icons: ['🇮🇳', '🕊️', '✨'], message: 'Freedom • Unity • Progress' },
     { start: '10-02', end: '10-02', key: 'gandhi', title: 'Gandhi Jayanti', icons: ['🕊️', '🇮🇳', '🌼'], message: 'Truth • Peace • Non-violence' },
-    { start: '12-20', end: '12-31', key: 'christmas', title: 'Merry Christmas from APX WORKS!', icons: ['🎄', '🦌', '⛄', '🎁'], message: 'Christmas Wishes • New Opportunities • Bright Careers' }
+    { start: '12-20', end: '12-31', key: 'christmas', title: 'Merry Christmas from APX!', icons: ['🎄', '🦌', '⛄', '🎁'], message: 'Christmas Wishes • New Opportunities • Bright Careers' }
   ]
 
   const festivals2027 = [
@@ -87,10 +87,10 @@ const companyOpenings = []
 
 const hiringServices = [
   { name: 'Job Placement Assistance', description: 'Candidate sourcing, profile preparation, interview coordination and recruitment support.' },
-  { name: 'Company Empanelment', description: 'Onboard companies into the APX WORKS hiring network for recruitment collaboration.' },
+  { name: 'Company Empanelment', description: 'Onboard companies into the APX hiring network for recruitment collaboration.' },
   { name: 'Recruitment Services', description: 'Candidate screening, shortlisting, interview coordination and hiring support.' },
   { name: 'Corporate Training', description: 'Customized IT and non-IT training programs for organizations.' },
-  { name: 'Custom Website Development', description: 'APX WORKS designs and develops websites based on each client’s requirements. Charges are quoted after reviewing the required pages, design, features, integrations and overall project scope.' }
+  { name: 'Custom Website Development', description: 'APX designs and develops websites based on each client’s requirements. Charges are quoted after reviewing the required pages, design, features, integrations and overall project scope.' }
 ]
 
 const css = `
@@ -1913,7 +1913,7 @@ function App() {
         setSession(null)
         setRole('')
         setPage('home')
-        notice('Mee account ki Admin access ledu. APX WORKS administrator ni contact cheyyandi.', true)
+        notice('Mee account ki Admin access ledu. APX administrator ni contact cheyyandi.', true)
         return
       }
       setRole('admin')
@@ -2030,7 +2030,7 @@ function App() {
     setSession(null)
     setRole('')
     setPage('home')
-    notice('Candidate or Company profile dorakaledu. Please register again or contact APX WORKS.', true)
+    notice('Candidate or Company profile dorakaledu. Please register again or contact APX.', true)
   }
 
   async function register(e) {
@@ -2354,7 +2354,7 @@ function App() {
     if (!w) return notice('Allow pop-ups to print or save the payslip as PDF.', true)
     const safe = value => String(value ?? '—').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))
     const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    w.document.write(`<!doctype html><html><head><title>APX WORKS Payslip</title><style>body{font:14px Arial,sans-serif;color:#172033;padding:36px}.head{text-align:center;border-bottom:2px solid #243b64;padding-bottom:16px}.head h1{margin:0;color:#243b64}.muted{color:#64748b}.row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #e2e8f0}.total{font-size:18px;font-weight:bold;background:#f1f5f9}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}.meta div{padding:10px;background:#f8fafc}@media print{button{display:none}}</style></head><body><div class="head"><img src="${window.location.origin}/apx-logo.svg" alt="APX WORKS" style="width:220px;max-width:70%;height:auto;display:block;margin:0 auto 8px"><p>Salary Payslip</p><b>${safe(p.salary_month?.slice(0,7))}</b></div><div class="meta"><div><b>Employee</b><br>${safe(p.employee_name)}</div><div><b>Employee ID</b><br>${safe(p.employee_code)}</div><div><b>Designation / Department</b><br>${safe(p.designation)} / ${safe(p.department)}</div><div><b>Email</b><br>${safe(p.employee_email)}</div><div><b>Pay Period</b><br>${safe(p.pay_period_start)} to ${safe(p.pay_period_end)}</div><div><b>Paid / Working Days</b><br>${safe(p.paid_days)} / ${safe(p.working_days)}</div></div><h3>Earnings & Deductions</h3><div class="row"><span>Basic Salary</span><b>${money(p.basic_salary)}</b></div><div class="row"><span>Allowances</span><b>${money(p.allowances)}</b></div><div class="row"><span>Gross Salary</span><b>${money(p.gross_salary)}</b></div><div class="row"><span>Deductions</span><b>− ${money(p.deductions)}</b></div><div class="row total"><span>Net Salary</span><b>${money(p.net_salary)}</b></div><p class="muted">Notes: ${safe(p.notes)}</p><p class="muted" style="margin-top:50px">Computer-generated payslip · APX WORKS</p><button onclick="window.print()">Print / Save as PDF</button></body></html>`)
+    w.document.write(`<!doctype html><html><head><title>APX Payslip</title><style>body{font:14px Arial,sans-serif;color:#172033;padding:36px}.head{text-align:center;border-bottom:2px solid #243b64;padding-bottom:16px}.head h1{margin:0;color:#243b64}.muted{color:#64748b}.row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #e2e8f0}.total{font-size:18px;font-weight:bold;background:#f1f5f9}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}.meta div{padding:10px;background:#f8fafc}@media print{button{display:none}}</style></head><body><div class="head"><img src="${window.location.origin}/apx-logo.svg" alt="APX" style="width:220px;max-width:70%;height:auto;display:block;margin:0 auto 8px"><p>Salary Payslip</p><b>${safe(p.salary_month?.slice(0,7))}</b></div><div class="meta"><div><b>Employee</b><br>${safe(p.employee_name)}</div><div><b>Employee ID</b><br>${safe(p.employee_code)}</div><div><b>Designation / Department</b><br>${safe(p.designation)} / ${safe(p.department)}</div><div><b>Email</b><br>${safe(p.employee_email)}</div><div><b>Pay Period</b><br>${safe(p.pay_period_start)} to ${safe(p.pay_period_end)}</div><div><b>Paid / Working Days</b><br>${safe(p.paid_days)} / ${safe(p.working_days)}</div></div><h3>Earnings & Deductions</h3><div class="row"><span>Basic Salary</span><b>${money(p.basic_salary)}</b></div><div class="row"><span>Allowances</span><b>${money(p.allowances)}</b></div><div class="row"><span>Gross Salary</span><b>${money(p.gross_salary)}</b></div><div class="row"><span>Deductions</span><b>− ${money(p.deductions)}</b></div><div class="row total"><span>Net Salary</span><b>${money(p.net_salary)}</b></div><p class="muted">Notes: ${safe(p.notes)}</p><p class="muted" style="margin-top:50px">Computer-generated payslip · APX</p><button onclick="window.print()">Print / Save as PDF</button></body></html>`)
     w.document.close()
     w.focus()
   }
@@ -2382,7 +2382,7 @@ function App() {
     })
     if (error) return notice(error.message, true)
     setInternalVacancyForm({ title: '', department: '', employment_type: 'Full Time', location: '', salary_range: '', description: '', requirements: '', status: 'Open' })
-    notice('APX WORKS vacancy published.')
+    notice('APX vacancy published.')
     await loadAdmin({ silent: true })
   }
 
@@ -2412,7 +2412,7 @@ function App() {
     const { error } = await supabase.from('apx_company_empanelments').insert(payload)
     if (error) return notice(error.message, true)
     setCompanyEmpanelmentForm({ company_name: '', contact_person: '', official_email: '', mobile: '', website: '', industry: '', hiring_needs: '' })
-    notice('Company empanelment request submitted. APX WORKS team will review it.')
+    notice('Company empanelment request submitted. APX team will review it.')
     setPage('home')
   }
 
@@ -3060,10 +3060,10 @@ function App() {
   function Header() {
     return (
       <header className="apx-nav apx-clean-nav">
-        <button className="apx-clean-brand" type="button" onClick={() => setPage('home')} aria-label="APX WORKS Home">
+        <button className="apx-clean-brand" type="button" onClick={() => setPage('home')} aria-label="APX Home">
           <span className="apx-brand-stack">
             <img className="apx-brand-mark" src="/apx-logo.svg" alt="Original APX team and monogram logo" />
-            <span className="apx-brand-name">APX WORKS</span>
+            <span className="apx-brand-name">APX</span>
             <span className="apx-brand-tagline">LET'S WORK TOGETHER</span>
           </span>
         </button>
@@ -3072,7 +3072,7 @@ function App() {
           <button onClick={() => setPage('courses')}>Courses</button>
           <button onClick={() => setPage('training')}>Training</button>
           <button onClick={() => setPage('jobs')}>Careers</button>
-          <button onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Contact</button>
+          <button onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX Enquiry' }); setPage('enquiry') }}>Contact</button>
           {session ? <>
             <button onClick={() => setPage(role)}>Dashboard</button>
             <button onClick={logout}>Logout</button>
@@ -3132,7 +3132,7 @@ function App() {
             <button className="apx-btn2" onClick={() => {
               setEnquiryForm({ ...enquiryForm, program_name: s.name })
               setPage('enquiry')
-            }}>Contact APX WORKS</button>
+            }}>Contact APX</button>
           </div>
         ))}
       </div>
@@ -3147,7 +3147,7 @@ function App() {
     return (
       <section className="apx-section">
         <h2>Careers</h2>
-        <p className="apx-muted">Latest hiring requirements shared with APX WORKS. Select a role to send your interest.</p>
+        <p className="apx-muted">Latest hiring requirements shared with APX. Select a role to send your interest.</p>
         <div className="apx-card apx-grid">
           <input className="apx-input" placeholder="Search job title, skill or company" value={search} onChange={e => setSearch(e.target.value)} />
           <input className="apx-input" placeholder="Location" value={location} onChange={e => setLocation(e.target.value)} />
@@ -3233,8 +3233,8 @@ function App() {
     const isEmployeeArea = isStaffSetup || isStaffLogin
     return (
       <div className="apx-card" style={{ maxWidth: 530, margin: '30px auto' }}>
-        <h2>{isStaffSetup ? 'APX WORKS Employee Account Setup' : isStaffLogin ? 'APX WORKS Employees Login' : 'APX WORKS Company Portal'}</h2>
-        <p className="apx-muted">{isStaffSetup ? 'Approved employee email tho first-time password set cheskondi. Employees ki Students Form and Attendance Sheet maatrame access.' : isStaffLogin ? 'APX WORKS employees kosam separate login. Students Form and Attendance Sheet access only.' : 'For APX WORKS authorised admin access only. Candidates and companies can send enquiries without creating an account.'}</p>
+        <h2>{isStaffSetup ? 'APX Employee Account Setup' : isStaffLogin ? 'APX Employees Login' : 'APX Company Portal'}</h2>
+        <p className="apx-muted">{isStaffSetup ? 'Approved employee email tho first-time password set cheskondi. Employees ki Students Form and Attendance Sheet maatrame access.' : isStaffLogin ? 'APX employees kosam separate login. Students Form and Attendance Sheet access only.' : 'For APX authorised admin access only. Candidates and companies can send enquiries without creating an account.'}</p>
         {Notice()}
         <form onSubmit={isStaffSetup ? staffSetup : login}>
           <Field label={isEmployeeArea ? 'Employee Email' : 'Admin Email'} value={email} onChange={setEmail} type="email" required />
@@ -3252,7 +3252,7 @@ function App() {
     const visibleAttendance = trainingAttendance.filter(a => visibleStudents.some(s => s.id === a.student_id))
     return (
       <section className="apx-section apx-admin-dashboard">
-        <h2>APX WORKS — Staff Dashboard</h2>
+        <h2>APX — Staff Dashboard</h2>
         <p className="apx-muted">Signed in: {session?.user?.email} · Students Form and Attendance Sheet access only.</p>
         {Notice()}
         <div className="apx-grid">
@@ -3308,7 +3308,7 @@ function App() {
   function EnquiryPage() {
     return (
       <div className="apx-card" style={{ maxWidth: 600, margin: '25px auto' }}>
-        <h2>APX WORKS Enquiry Form</h2>
+        <h2>APX Enquiry Form</h2>
         <p className="apx-muted">Course, internship, workshop, recruitment or company empanelment enquiry.</p>
         {Notice()}
         {(() => {
@@ -3317,7 +3317,7 @@ function App() {
           return isWebsiteService ? (
             <div className="apx-card" style={{ background: '#f8fbff', borderColor: '#d2e3fc' }}>
               <h3 style={{ marginTop: 0 }}>Custom Website Development</h3>
-              <p>APX WORKS creates websites based on your business or project requirements.</p>
+              <p>APX creates websites based on your business or project requirements.</p>
               <p><b>Pricing:</b> Custom quotation based on pages, design, features, integrations, content and project complexity.</p>
               <p className="apx-muted">Share your requirements below. Our team will review the scope and provide a quotation.</p>
             </div>
@@ -3623,7 +3623,7 @@ function App() {
           </div>
         </div>
         <div className="apx-card apx-training-management">
-          <h3>APX WORKS — Training Management</h3>
+          <h3>APX — Training Management</h3>
           <p className="apx-muted">Student records, course fees, instalments and attendance. Only APX admins can access these records.</p>
           <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card apx-training-module" style={{ marginTop: 0 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>👤 Add Student Form — Click to Open</summary>
@@ -3920,8 +3920,8 @@ function App() {
           </div>
         </details>
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
-          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🧑‍💼 APX WORKS Internal Careers ({internalVacancies.length}) — Click to Open</summary>
-          <p className="apx-muted">Create and manage vacancies shown only on the APX WORKS internal careers page.</p>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>🧑‍💼 APX Internal Careers ({internalVacancies.length}) — Click to Open</summary>
+          <p className="apx-muted">Create and manage vacancies shown only on the APX internal careers page.</p>
           <form onSubmit={addInternalVacancy}>
             <div className="apx-grid">
               <Field label="Job Title" value={internalVacancyForm.title} onChange={v => setInternalVacancyForm(p => ({ ...p, title: v }))} required />
@@ -3933,11 +3933,11 @@ function App() {
               <label className="apx-label">Requirements<textarea className="apx-input" rows="3" value={internalVacancyForm.requirements} onChange={e => setInternalVacancyForm(p => ({ ...p, requirements: e.target.value }))} /></label>
               <label className="apx-label">Initial Status<select className="apx-input" value={internalVacancyForm.status} onChange={e => setInternalVacancyForm(p => ({ ...p, status: e.target.value }))}><option>Open</option><option>Draft</option></select></label>
             </div>
-            <button className="apx-btn" type="submit">Add APX WORKS Vacancy</button>
+            <button className="apx-btn" type="submit">Add APX Vacancy</button>
           </form>
           <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>Position</th><th>Department</th><th>Location</th><th>Status</th><th>Action</th></tr></thead><tbody>
             {internalVacancies.map(item => <tr key={item.id}><td>{item.title}</td><td>{item.department || '—'}</td><td>{item.location || '—'}</td><td><select className="apx-input" style={{ margin: 0 }} value={item.status} onChange={e => updateInternalVacancy(item.id, e.target.value)}>{['Draft','Open','Closed'].map(v => <option key={v}>{v}</option>)}</select></td><td><button className="apx-btn2" type="button" onClick={() => moveToRecycleBin('apx_internal_vacancies', item.id, `APX Vacancy: ${item.title}`)}>Delete</button></td></tr>)}
-            {!internalVacancies.length && <tr><td colSpan="5">No APX WORKS vacancies added yet.</td></tr>}
+            {!internalVacancies.length && <tr><td colSpan="5">No APX vacancies added yet.</td></tr>}
           </tbody></table></div>
         </details>
           </div>
@@ -3954,7 +3954,7 @@ function App() {
           <h3>💰 Financial Information</h3>
           <div className="apx-admin-module-grid">
             <details onToggle={(event) => { const card = event.currentTarget; const dashboard = card.closest('.apx-admin-dashboard'); const scrollToCard = () => requestAnimationFrame(() => requestAnimationFrame(() => { const top = card.getBoundingClientRect().top + window.scrollY - 150; window.scrollTo({ top, behavior: 'smooth' }); })); if (card.open) { dashboard?.querySelectorAll('details[open]').forEach(other => { if (other !== card) { other.dataset.autoClosedByAccordion = 'true'; other.open = false; } }); scrollToCard(); } else if (card.dataset.autoClosedByAccordion === 'true') { delete card.dataset.autoClosedByAccordion; } else { scrollToCard(); } }} className="apx-card">
-          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💰 APX WORKS — Finance Dashboard · Click to Open</summary>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '4px 0' }}>💰 APX — Finance Dashboard · Click to Open</summary>
           <p className="apx-muted">Student fee collection, outstanding balances, monthly revenue and business expenses. Re-enter the finance password after every page refresh.</p>
           {!financeUnlocked ? <>
             <form onSubmit={unlockFinance}>
@@ -4263,7 +4263,7 @@ function App() {
           <div className="apx-festive-inner">
             <div className="apx-festive-icons" aria-hidden="true">🎄 ✨ 🎁 🎆</div>
             <h2>{festivalTheme.key === 'christmas' ? 'Merry Christmas & Happy New Year!' : 'Happy New Year!'}</h2>
-            <p>{festivalTheme.key === 'christmas' ? 'Warm wishes from APX WORKS • New hopes • New goals • New opportunities' : festivalTheme.message}</p>
+            <p>{festivalTheme.key === 'christmas' ? 'Warm wishes from APX • New hopes • New goals • New opportunities' : festivalTheme.message}</p>
             {festivalTheme.key === 'christmas' && (
               <div className="apx-festive-countdown" aria-label="New Year countdown">
                 {getNewYearCountdown(countdownNow).map(item => <span key={item.label}><b>{String(item.value).padStart(2, '0')}</b>{item.label}</span>)}
@@ -4299,7 +4299,7 @@ function App() {
             <div className="apx-home-hero-copy">
               <p className="apx-hero-tag">CAREERS · TRAINING · RECRUITMENT · TECHNOLOGY</p>
               <h1>Building Skills.<br />Connecting Careers.</h1>
-              <p>APX WORKS helps people grow through practical training, career opportunities and recruitment services — while helping organisations find the right talent.</p>
+              <p>APX helps people grow through practical training, career opportunities and recruitment services — while helping organisations find the right talent.</p>
               <div className="apx-hero-actions">
                 <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
                 <button className="apx-btn2" onClick={() => setPage('jobs')}>Find Opportunities</button>
@@ -4315,7 +4315,7 @@ function App() {
           </section>
 
           <section className="apx-home-intro">
-            <p className="apx-home-eyebrow">WELCOME TO APX WORKS</p>
+            <p className="apx-home-eyebrow">WELCOME TO APX</p>
             <h2>One partner for learning, hiring and growth.</h2>
             <p>From job-ready training and college programs to recruitment and digital solutions, we bring the right people and opportunities together.</p>
           </section>
@@ -4355,7 +4355,7 @@ function App() {
 
           <section className="apx-home-about">
             <div>
-              <p className="apx-home-eyebrow">WHY APX WORKS</p>
+              <p className="apx-home-eyebrow">WHY APX</p>
               <h2>Focused on people.<br />Driven by possibilities.</h2>
             </div>
             <div>
@@ -4375,7 +4375,7 @@ function App() {
               <h2>Have a goal in mind?</h2>
               <p>Tell us what you are looking for. Our team will help you find the right next step.</p>
             </div>
-            <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX WORKS Enquiry' }); setPage('enquiry') }}>Get in Touch <span>→</span></button>
+            <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX Enquiry' }); setPage('enquiry') }}>Get in Touch <span>→</span></button>
           </section>
         </>}
 
@@ -4383,7 +4383,7 @@ function App() {
           <section className="apx-section" style={{ maxWidth: 760, margin: '48px auto', textAlign: 'center' }}>
             <div className="apx-card" style={{ padding: '36px 24px' }}>
               <div aria-hidden="true" style={{ fontSize: 54, marginBottom: 12 }}>✓</div>
-              <p className="apx-home-eyebrow">APX WORKS</p>
+              <p className="apx-home-eyebrow">APX</p>
               <h1>Thank You!</h1>
               <p>Your enquiry has been submitted successfully. Our team will review your details and contact you soon.</p>
               <button className="apx-btn" type="button" onClick={() => setPage('home')}>Back to Home</button>
@@ -4393,7 +4393,7 @@ function App() {
 
         {page === 'training' && <section className="apx-section apx-training-page">
           <div className="apx-page-intro">
-            <p className="apx-home-eyebrow">LEARN WITH APX WORKS</p>
+            <p className="apx-home-eyebrow">LEARN WITH APX</p>
             <h1>Training Programs</h1>
             <p>Explore professional IT and Non-IT training, college internships and practical workshops.</p>
           </div>
@@ -4408,7 +4408,7 @@ function App() {
           <div className="apx-page-intro">
             <p className="apx-home-eyebrow">FIND YOUR NEXT SKILL</p>
             <h1>Explore All Courses</h1>
-            <p>Choose a course to view details and send an enquiry to APX WORKS.</p>
+            <p>Choose a course to view details and send an enquiry to APX.</p>
           </div>
           {CourseCards()}
         </section>}
@@ -4417,22 +4417,22 @@ function App() {
         {page === 'apx-careers' && (
           <section className="apx-section">
             <div className="apx-hero">
-              <p className="apx-hero-tag">APX WORKS | INTERNAL CAREERS</p>
-              <h1>Build Your Career With APX WORKS</h1>
-              <p>Explore job opportunities within APX WORKS. This portal displays APX WORKS openings only; vacancies from other companies are listed separately under Find Jobs.</p>
+              <p className="apx-hero-tag">APX | INTERNAL CAREERS</p>
+              <h1>Build Your Career With APX</h1>
+              <p>Explore job opportunities within APX. This portal displays APX openings only; vacancies from other companies are listed separately under Find Jobs.</p>
             </div>
             {internalVacancies.length ? internalVacancies.filter(item => item.status === 'Open').map(item => <div className="apx-card" key={item.id} style={{ maxWidth: 900, margin: '20px auto' }}>
-              <h2>{item.title}</h2><p className="apx-muted">{item.department || 'APX WORKS'} · {item.employment_type} · {item.location || 'Location not specified'}</p>
+              <h2>{item.title}</h2><p className="apx-muted">{item.department || 'APX'} · {item.employment_type} · {item.location || 'Location not specified'}</p>
               {item.salary_range && <p><b>Salary / Stipend:</b> {item.salary_range}</p>}
               {item.description && <p>{item.description}</p>}{item.requirements && <p><b>Requirements:</b> {item.requirements}</p>}
-              <button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `APX WORKS Career: ${item.title}`, qualification: '' }); setPage('enquiry') }}>Apply for this Role</button>
-            </div>) : <div className="apx-card" style={{ maxWidth: 760, margin: '24px auto', textAlign: 'center' }}><h2>Current Openings</h2><p>There are no active APX WORKS vacancies at the moment.</p><p className="apx-muted">Please check back later for new openings.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'APX WORKS Career Interest', qualification: '' }); setPage('enquiry') }}>Register Your Interest</button></div>}
+              <button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: `APX Career: ${item.title}`, qualification: '' }); setPage('enquiry') }}>Apply for this Role</button>
+            </div>) : <div className="apx-card" style={{ maxWidth: 760, margin: '24px auto', textAlign: 'center' }}><h2>Current Openings</h2><p>There are no active APX vacancies at the moment.</p><p className="apx-muted">Please check back later for new openings.</p><button className="apx-btn" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'APX Career Interest', qualification: '' }); setPage('enquiry') }}>Register Your Interest</button></div>}
           </section>
         )}
 
         {page === 'company-empanelment' && (
           <section className="apx-section">
-            <div className="apx-hero"><p className="apx-hero-tag">APX WORKS | COMPANY PARTNERS</p><h1>Company Empanelment</h1><p>Register your organisation for recruitment and hiring collaboration with APX WORKS.</p></div>
+            <div className="apx-hero"><p className="apx-hero-tag">APX | COMPANY PARTNERS</p><h1>Company Empanelment</h1><p>Register your organisation for recruitment and hiring collaboration with APX.</p></div>
             <div className="apx-card" style={{ maxWidth: 720, margin: '24px auto' }}>
               {Notice()}
               <form onSubmit={submitCompanyEmpanelment}>
@@ -4453,20 +4453,20 @@ function App() {
           <section className="apx-section">
             <h2>College Programs</h2><p>Internships and workshops for colleges and students.</p>
             {CollegeCards()}
-            <div className="apx-card"><h3>For Colleges</h3><p>Contact APX WORKS to discuss campus programs, student batches and workshop scheduling.</p>
+            <div className="apx-card"><h3>For Colleges</h3><p>Contact APX to discuss campus programs, student batches and workshop scheduling.</p>
               <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'College Partnership Enquiry' }); setPage('enquiry') }}>College Partnership Enquiry</button>
             </div>
           </section>
         )}
 
-        {page === 'services' && <section className="apx-section"><h2>APX WORKS Business Services</h2>{HiringCards()}</section>}
+        {page === 'services' && <section className="apx-section"><h2>APX Business Services</h2>{HiringCards()}</section>}
         {page === 'enquiry' && EnquiryPage()}
         {page === 'auth' && AuthPage()}
 
         {page === 'profile-setup' && (
           <div className="apx-card">
             <h2>Complete Your Account Setup</h2>
-            <p>Your account is created, but its profile record was not found. Please contact APX WORKS support to complete account setup.</p>
+            <p>Your account is created, but its profile record was not found. Please contact APX support to complete account setup.</p>
             <button className="apx-btn" onClick={logout}>Logout</button>
           </div>
         )}
@@ -4487,9 +4487,9 @@ function App() {
       </main>
 
       <footer className="apx-footer">
-        <div className="apx-footer-brands"><strong className="apx-footer-works">APX WORKS</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
+        <div className="apx-footer-brands"><strong className="apx-footer-works">APX</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
         <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
-        <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} APX. All rights reserved.</p>
       </footer>
       </div>
     </>
