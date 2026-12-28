@@ -80,7 +80,7 @@ const collegeServices = [
   { name: 'Business Administration Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Business operations, administration and professional skills.' },
   { name: 'Business Development Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Business development, communication and client relationship skills.' },
   { name: 'Finance & Accounting Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Finance, accounting and basic business reporting exposure.' },
-  { name: 'College Workshops', fee: 2000, category: 'College Program', duration: 'As per college schedule', description: 'Customised college workshops covering AI tools, AI content and video creation, website creation, coding, resume building, interview skills and career guidance. Topics and schedule can be tailored to college requirements.' }
+  { name: 'College Workshops', fee: 3500, category: 'College Program', duration: 'As per college schedule', description: 'Customised college workshops covering AI tools, AI content and video creation, website creation, coding, resume building, interview skills and career guidance. Internship opportunities will be provided after workshop completion. Topics and schedule can be tailored to college requirements.' }
 ]
 
 const companyOpenings = []
