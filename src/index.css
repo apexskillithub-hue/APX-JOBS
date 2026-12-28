@@ -247,3 +247,15 @@ body {
   .apx-job-actions { gap: 8px; }
   .apx-job-actions button { min-width: 0; padding: 11px 8px; font-size: 13px; }
 }
+
+
+/* Remove outer page frame and APX logo outline */
+#root {
+  border-inline: 0 !important;
+}
+.apx-app .apx-clean-brand .apx-brand-mark {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
