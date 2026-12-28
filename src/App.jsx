@@ -1571,6 +1571,80 @@ html,body,#root{min-height:100%;background:#f7faf8}
   #root .apx-app footer.apx-footer .apx-footer-brands{font-size:19px!important}
 }
 
+
+/* APX premium corporate refresh — inspired by APXWorks reference, tailored to APX services */
+#root .apx-app{background:#f5f4f1!important;color:#171717!important}
+#root .apx-app .apx-main{max-width:1440px!important;padding:30px clamp(18px,5vw,76px) 72px!important}
+#root .apx-app .apx-home-hero{
+  min-height:590px!important;display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr)!important;
+  align-items:center!important;gap:34px!important;text-align:left!important;
+  padding:clamp(38px,6vw,88px)!important;margin:20px 0 78px!important;border-radius:2px!important;
+  color:#fff!important;background:#111315!important;box-shadow:none!important;overflow:hidden!important;
+}
+#root .apx-app .apx-home-hero:before{width:540px!important;height:540px!important;right:-150px!important;top:-210px!important;background:radial-gradient(circle,rgba(198,166,119,.25),transparent 68%)!important}
+#root .apx-app .apx-home-hero:after{width:420px!important;height:420px!important;left:auto!important;right:12%!important;bottom:-300px!important;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%)!important}
+#root .apx-app .apx-home-hero-copy{max-width:720px!important}
+#root .apx-app .apx-home-hero .apx-hero-tag{border:0!important;background:transparent!important;padding:0!important;color:#c6a677!important;-webkit-text-fill-color:#c6a677!important;letter-spacing:2.4px!important;font-size:11px!important}
+#root .apx-app .apx-home-hero h1{font-size:clamp(46px,6.2vw,82px)!important;line-height:1.02!important;letter-spacing:-3.6px!important;font-weight:650!important;max-width:760px!important;margin:25px 0!important;color:#fff!important}
+#root .apx-app .apx-home-hero-copy>p:not(.apx-hero-tag){font-size:17px!important;line-height:1.85!important;color:#c5c6c7!important;max-width:600px!important;margin:0!important}
+#root .apx-app .apx-hero-actions{display:flex!important;flex-wrap:wrap!important;gap:12px!important;margin-top:32px!important}
+#root .apx-app .apx-home-hero .apx-btn{background:#c6a677!important;color:#111!important;border:1px solid #c6a677!important;border-radius:2px!important;padding:14px 22px!important}
+#root .apx-app .apx-home-hero .apx-btn2{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:2px!important;padding:14px 22px!important}
+#root .apx-app .apx-home-hero-art{min-height:360px!important;display:grid!important;place-items:center!important;position:relative!important}
+#root .apx-app .apx-home-orbit{border-color:rgba(198,166,119,.42)!important;border-width:1px!important}
+#root .apx-app .apx-home-orbit-one{width:min(31vw,360px)!important;height:min(31vw,360px)!important}
+#root .apx-app .apx-home-orbit-two{width:min(23vw,270px)!important;height:min(23vw,270px)!important}
+#root .apx-app .apx-home-monogram{font-size:clamp(130px,20vw,250px)!important;font-weight:800!important;color:#c6a677!important;line-height:1!important;text-shadow:0 20px 70px rgba(0,0,0,.4)!important}
+#root .apx-app .apx-home-intro{max-width:900px!important;margin:0 auto 88px!important;text-align:center!important;padding:0 18px!important}
+#root .apx-app .apx-home-eyebrow{color:#a17e4d!important;letter-spacing:2.3px!important;font-size:11px!important;font-weight:800!important}
+#root .apx-app .apx-home-intro h2,#root .apx-app .apx-home-section-heading h2{font-size:clamp(34px,4vw,54px)!important;line-height:1.12!important;letter-spacing:-2px!important;font-weight:650!important;color:#171717!important}
+#root .apx-app .apx-home-intro>p:last-child{font-size:17px!important;line-height:1.9!important;color:#666!important;max-width:740px!important;margin:18px auto!important}
+#root .apx-app .apx-home-services{margin:0 0 88px!important}
+#root .apx-app .apx-home-section-heading{margin-bottom:28px!important}
+#root .apx-app .apx-home-service-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1px!important;background:#dedbd5!important;border:1px solid #dedbd5!important}
+#root .apx-app .apx-home-service{background:#fff!important;border:0!important;border-radius:0!important;padding:30px 25px!important;min-height:280px!important;box-shadow:none!important;transition:background .25s ease,transform .25s ease!important}
+#root .apx-app .apx-home-service:hover{background:#f0ece5!important;transform:translateY(-4px)!important}
+#root .apx-app .apx-home-service-number{color:#a17e4d!important;font-size:12px!important;letter-spacing:1.5px!important}
+#root .apx-app .apx-home-service h3{font-size:21px!important;line-height:1.25!important;letter-spacing:-.5px!important;color:#171717!important;margin:32px 0 12px!important}
+#root .apx-app .apx-home-service p{color:#666!important;line-height:1.75!important}
+#root .apx-app .apx-home-service button{padding:12px 0!important;background:transparent!important;border:0!important;border-radius:0!important;color:#8b6b42!important}
+#root .apx-app .apx-home-about{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8vw!important;padding:clamp(30px,6vw,78px)!important;margin:0 0 72px!important;background:#eae7e1!important;border-radius:2px!important}
+#root .apx-app .apx-home-about h2{font-size:clamp(34px,4.2vw,56px)!important;line-height:1.1!important;letter-spacing:-2px!important;color:#171717!important}
+#root .apx-app .apx-home-about p,#root .apx-app .apx-home-about li{color:#555!important;line-height:1.85!important;font-size:15px!important}
+#root .apx-app .apx-home-about ul{padding-left:20px!important}
+#root .apx-app .apx-home-contact{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:24px!important;padding:clamp(30px,5vw,64px)!important;background:#17191b!important;color:#fff!important;border-radius:2px!important}
+#root .apx-app .apx-home-contact h2{font-size:clamp(34px,4vw,52px)!important;letter-spacing:-1.8px!important;color:#fff!important}
+#root .apx-app .apx-home-contact p:not(.apx-home-eyebrow){color:#c4c4c4!important;line-height:1.8!important}
+#root .apx-app .apx-home-contact .apx-btn{background:#c6a677!important;color:#111!important;border:1px solid #c6a677!important;border-radius:2px!important;padding:15px 24px!important;white-space:nowrap!important}
+#root .apx-app .apx-nav{background:rgba(250,249,246,.94)!important;border-bottom:1px solid #e5e1d9!important;backdrop-filter:blur(16px)!important}
+#root .apx-app .apx-nav button{border-radius:2px!important}
+#root .apx-app footer.apx-footer{background:#111315!important;color:#eee!important;border-top:0!important}
+#root .apx-app footer.apx-footer p{color:#b9b9b9!important}
+@media(max-width:900px){
+ #root .apx-app .apx-home-hero{grid-template-columns:1fr!important;min-height:0!important;margin:10px 0 58px!important}
+ #root .apx-app .apx-home-hero-art{min-height:230px!important}
+ #root .apx-app .apx-home-orbit-one{width:220px!important;height:220px!important}
+ #root .apx-app .apx-home-orbit-two{width:165px!important;height:165px!important}
+ #root .apx-app .apx-home-monogram{font-size:150px!important}
+ #root .apx-app .apx-home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+ #root .apx-app .apx-main{padding:14px 14px 48px!important}
+ #root .apx-app .apx-home-hero{padding:34px 24px!important;gap:12px!important}
+ #root .apx-app .apx-home-hero h1{font-size:46px!important;letter-spacing:-2.2px!important}
+ #root .apx-app .apx-home-hero-copy>p:not(.apx-hero-tag){font-size:15px!important}
+ #root .apx-app .apx-home-hero-art{min-height:190px!important}
+ #root .apx-app .apx-home-orbit-one{width:185px!important;height:185px!important}
+ #root .apx-app .apx-home-orbit-two{width:140px!important;height:140px!important}
+ #root .apx-app .apx-home-monogram{font-size:125px!important}
+ #root .apx-app .apx-home-intro{margin-bottom:58px!important}
+ #root .apx-app .apx-home-service-grid{grid-template-columns:1fr!important}
+ #root .apx-app .apx-home-service{min-height:0!important;padding:26px 22px!important}
+ #root .apx-app .apx-home-service h3{margin-top:20px!important}
+ #root .apx-app .apx-home-about{grid-template-columns:1fr!important;gap:12px!important;margin-bottom:48px!important}
+ #root .apx-app .apx-home-contact{align-items:flex-start!important;flex-direction:column!important}
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
