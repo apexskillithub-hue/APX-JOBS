@@ -1651,6 +1651,82 @@ html,body,#root{min-height:100%;background:#f7faf8}
   background:transparent!important;border-radius:0!important;
 }
 
+
+/* Final dark-theme readability pass: enforce contrast across all public and portal content */
+#root .apx-app[data-theme="dark"]{
+  background:#0b1420!important;color:#edf3fb!important;
+}
+#root .apx-app[data-theme="dark"] .apx-main,
+#root .apx-app[data-theme="dark"] .apx-section,
+#root .apx-app[data-theme="dark"] .apx-home-intro{
+  color:#edf3fb!important;
+}
+#root .apx-app[data-theme="dark"] .apx-card,
+#root .apx-app[data-theme="dark"] .apx-admin-category,
+#root .apx-app[data-theme="dark"] .apx-admin-module-grid>details,
+#root .apx-app[data-theme="dark"] .apx-training-management>details{
+  background:#142235!important;color:#edf3fb!important;
+  border-color:#344a63!important;
+}
+#root .apx-app[data-theme="dark"] .apx-card h1,
+#root .apx-app[data-theme="dark"] .apx-card h2,
+#root .apx-app[data-theme="dark"] .apx-card h3,
+#root .apx-app[data-theme="dark"] .apx-section h1,
+#root .apx-app[data-theme="dark"] .apx-section h2,
+#root .apx-app[data-theme="dark"] .apx-section h3,
+#root .apx-app[data-theme="dark"] .apx-admin-category h3,
+#root .apx-app[data-theme="dark"] .apx-admin-dashboard summary{
+  color:#f4f7fc!important;-webkit-text-fill-color:#f4f7fc!important;
+}
+#root .apx-app[data-theme="dark"] .apx-card p,
+#root .apx-app[data-theme="dark"] .apx-card li,
+#root .apx-app[data-theme="dark"] .apx-card label,
+#root .apx-app[data-theme="dark"] .apx-section p,
+#root .apx-app[data-theme="dark"] .apx-section li,
+#root .apx-app[data-theme="dark"] .apx-muted,
+#root .apx-app[data-theme="dark"] .apx-label{
+  color:#cbd7e6!important;-webkit-text-fill-color:#cbd7e6!important;
+}
+#root .apx-app[data-theme="dark"] .apx-input,
+#root .apx-app[data-theme="dark"] input,
+#root .apx-app[data-theme="dark"] select,
+#root .apx-app[data-theme="dark"] textarea{
+  background:#f7f9fc!important;color:#172536!important;
+  -webkit-text-fill-color:#172536!important;border-color:#aab9ca!important;
+}
+#root .apx-app[data-theme="dark"] .apx-input::placeholder,
+#root .apx-app[data-theme="dark"] input::placeholder,
+#root .apx-app[data-theme="dark"] textarea::placeholder{
+  color:#65758a!important;-webkit-text-fill-color:#65758a!important;opacity:1!important;
+}
+#root .apx-app[data-theme="dark"] .apx-table th{
+  background:#263a52!important;color:#f4f7fc!important;
+}
+#root .apx-app[data-theme="dark"] .apx-table td{
+  color:#e2eaf4!important;border-color:#344a63!important;
+}
+#root .apx-app[data-theme="dark"] .apx-btn2{
+  background:#dce7f4!important;color:#172536!important;-webkit-text-fill-color:#172536!important;
+}
+#root .apx-app[data-theme="dark"] a{color:#9fc8ff!important;}
+#root .apx-app[data-theme="dark"] .apx-home-service{
+  background:#142235!important;border-color:#344a63!important;
+}
+#root .apx-app[data-theme="dark"] .apx-home-service h3,
+#root .apx-app[data-theme="dark"] .apx-home-service p,
+#root .apx-app[data-theme="dark"] .apx-home-intro h2,
+#root .apx-app[data-theme="dark"] .apx-home-intro>p:last-child{
+  color:#edf3fb!important;-webkit-text-fill-color:#edf3fb!important;
+}
+#root .apx-app[data-theme="dark"] .apx-home-hero{
+  background:linear-gradient(135deg,#142b46 0%,#20283b 52%,#17352f 100%)!important;
+  color:#f4f7fc!important;
+}
+#root .apx-app[data-theme="dark"] .apx-home-hero h1,
+#root .apx-app[data-theme="dark"] .apx-home-hero-copy>p:not(.apx-hero-tag){
+  color:#f4f7fc!important;-webkit-text-fill-color:#f4f7fc!important;
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
