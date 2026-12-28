@@ -1741,6 +1741,34 @@ html,body,#root{min-height:100%;background:#f7faf8}
   .apx-app .apx-clean-links button{padding:8px 9px;font-size:12px}
 }
 
+/* Netlify APX WORKS public-site sections */
+.apx-app .apx-netlify-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr);align-items:center;gap:32px;min-height:540px;padding:clamp(42px,7vw,94px) clamp(24px,7vw,90px);background:#f3f5f7!important;color:#172033!important;border-bottom:1px solid #e4e7ec}
+.apx-netlify-hero:before{content:"";position:absolute;z-index:-1;width:540px;height:540px;border:1px solid rgba(21,43,75,.09);border-radius:50%;right:-90px;top:-100px;box-shadow:0 0 0 48px rgba(21,43,75,.025),0 0 0 96px rgba(21,43,75,.02)}
+.apx-netlify-hero-inner{max-width:720px}.apx-netlify-eyebrow{margin:0 0 16px!important;color:#8a6b43!important;font-size:11px!important;font-weight:800!important;letter-spacing:2.1px!important;text-transform:uppercase}
+.apx-netlify-hero h1{margin:0 0 22px!important;color:#111827!important;font-size:clamp(42px,6vw,76px)!important;line-height:1.04!important;letter-spacing:-3.6px!important}
+.apx-netlify-hero h1 span{color:#8a6b43!important}.apx-netlify-hero p:not(.apx-netlify-eyebrow){max-width:630px;color:#596273!important;font-size:17px!important;line-height:1.85!important}
+.apx-netlify-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.apx-app .apx-netlify-primary,.apx-app .apx-netlify-secondary{padding:13px 21px;border-radius:4px;font-size:13px;font-weight:750;letter-spacing:.2px}
+.apx-app .apx-netlify-primary{border:1px solid #172033;background:#172033;color:#fff}.apx-app .apx-netlify-primary:hover{background:#8a6b43;border-color:#8a6b43}.apx-app .apx-netlify-secondary{border:1px solid #c7ccd4;background:transparent;color:#172033}.apx-app .apx-netlify-secondary:hover{background:#fff}
+.apx-netlify-hero-note{margin-top:30px;color:#7a8492;font-size:11px;letter-spacing:.8px;text-transform:uppercase}
+.apx-netlify-hero-art{position:relative;display:grid;place-items:center;min-height:300px}.apx-netlify-hero-art span{display:grid;place-items:center;width:210px;height:210px;border:1px solid #c8b99f;border-radius:50%;color:#172033;font-size:56px;font-weight:900;letter-spacing:-5px;box-shadow:0 0 0 25px rgba(138,107,67,.045),0 0 0 50px rgba(138,107,67,.025)}
+.apx-netlify-hero-art i,.apx-netlify-hero-art b{position:absolute;width:280px;height:280px;border:1px solid rgba(138,107,67,.25);border-radius:50%;transform:rotate(-32deg) scaleX(.58)}.apx-netlify-hero-art b{transform:rotate(32deg) scaleX(.58)}
+.apx-netlify-section{padding:clamp(58px,8vw,100px) clamp(20px,6vw,76px);background:#fff!important;color:#172033!important}.apx-netlify-heading{max-width:760px;margin:0 auto 38px;text-align:center}.apx-netlify-heading h2,.apx-netlify-about h2,.apx-netlify-careers h2,.apx-netlify-hire h2,.apx-netlify-contact h2{margin:0 0 14px!important;color:#172033!important;font-size:clamp(30px,4vw,46px)!important;line-height:1.14!important;letter-spacing:-1.5px!important}.apx-netlify-heading>p:not(.apx-netlify-eyebrow){color:#687282!important;line-height:1.8}
+.apx-netlify-grid{display:grid;gap:18px;max-width:1180px;margin:0 auto}.apx-netlify-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.apx-netlify-card{position:relative;min-height:240px;padding:30px;background:#fbfbfa!important;border:1px solid #e7e5e0!important;border-radius:3px;box-shadow:none!important;color:#172033!important}.apx-netlify-card h3,.apx-netlify-step h3{margin:20px 0 12px;color:#172033!important;font-size:21px!important}.apx-netlify-card p,.apx-netlify-step p{color:#687282!important;font-size:14px!important;line-height:1.8!important}.apx-netlify-index{color:#a18a69;font-size:12px;font-weight:800;letter-spacing:1px}.apx-netlify-card button{margin-top:15px;padding:0;border:0;background:none;color:#8a6b43;font-size:13px;font-weight:800}.apx-netlify-card button span{margin-left:8px}
+.apx-netlify-about{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;padding:clamp(60px,8vw,100px) clamp(20px,8vw,110px);background:#f4f3f0!important;color:#172033!important}.apx-netlify-about h2{max-width:540px}.apx-netlify-about>div:nth-child(2)>p,.apx-netlify-about li{color:#596273!important;line-height:1.9}.apx-netlify-about ul{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-left:18px}
+.apx-netlify-training{background:#fff!important}.apx-netlify-feature{display:grid;grid-template-columns:1.2fr .8fr;max-width:1100px;margin:auto;overflow:hidden;background:#f4f3f0;border:1px solid #e7e5e0}.apx-netlify-feature>div:first-child{padding:clamp(28px,5vw,58px)}.apx-netlify-pill{display:inline-block;padding:8px 11px;border:1px solid #d8cbb8;color:#8a6b43;font-size:10px;font-weight:800;letter-spacing:1.2px}.apx-netlify-feature h3{margin:24px 0 12px;color:#172033;font-size:clamp(25px,3vw,36px);letter-spacing:-1px}.apx-netlify-feature p{color:#687282;line-height:1.8}.apx-netlify-muted{color:#7d8794!important;font-size:12px!important}.apx-netlify-feature-art{display:flex;flex-direction:column;justify-content:space-between;padding:35px;background:#172033;color:#d8c5a8;font-size:14px;letter-spacing:2px}.apx-netlify-feature-art span{align-self:flex-end;font-size:clamp(30px,4vw,48px);font-weight:800;line-height:1.2;text-align:right}
+.apx-netlify-solutions{background:#f8f8f7!important}.apx-netlify-careers{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:clamp(60px,8vw,100px) clamp(20px,8vw,110px);background:#172033!important;color:#fff!important}.apx-netlify-careers h2{color:#fff!important}.apx-netlify-careers>div:first-child>p:not(.apx-netlify-eyebrow){max-width:620px;color:#c7ced8;line-height:1.8}.apx-netlify-career-tags{color:#e0c9a6!important;font-size:13px;letter-spacing:.5px}.apx-netlify-careers a{color:#e0c9a6}.apx-netlify-career-panel{padding:30px;background:#fff;color:#172033}.apx-netlify-career-panel h3{margin:0 0 12px;color:#172033}.apx-netlify-career-panel p{color:#687282;font-size:13px;line-height:1.8}
+.apx-netlify-hire{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;max-width:1120px;margin:auto;padding:42px;background:#f4f3f0}.apx-netlify-hire>div:first-child>p:not(.apx-netlify-eyebrow){color:#687282;line-height:1.8}.apx-netlify-hire-panel{padding:26px;background:#fff;border:1px solid #e7e5e0}.apx-netlify-hire-panel h3{color:#172033}.apx-netlify-hire-panel p{color:#687282;font-size:13px;line-height:1.7}
+.apx-netlify-process{background:#fff!important}.apx-netlify-step{padding:25px 28px;border-top:2px solid #c7b18f;background:#fbfbfa}.apx-netlify-step>span{color:#a18a69;font-weight:800;font-size:12px;letter-spacing:1px}
+.apx-netlify-pathways{padding:clamp(60px,8vw,90px) clamp(20px,6vw,76px);background:#f4f3f0!important;color:#172033!important}.apx-netlify-pathways .apx-netlify-heading h2{color:#172033!important}.apx-netlify-pathways article{padding:28px;background:#fff;border:1px solid #e7e5e0}.apx-netlify-pathways article>span{color:#8a6b43;font-size:10px;font-weight:800;letter-spacing:1.2px}.apx-netlify-pathways h3{color:#172033;font-size:20px}.apx-netlify-pathways article p{color:#687282;font-size:13px;line-height:1.8}
+.apx-netlify-faq{max-width:none}.apx-netlify-faq details{max-width:900px;margin:0 auto;border-bottom:1px solid #e7e5e0;padding:19px 4px}.apx-netlify-faq summary{color:#172033;font-weight:700;cursor:pointer;list-style:none}.apx-netlify-faq summary:after{content:"+";float:right;color:#8a6b43;font-size:20px}.apx-netlify-faq details[open] summary:after{content:"−"}.apx-netlify-faq details p{color:#687282;line-height:1.8;font-size:14px}.apx-netlify-faq a{color:#8a6b43}
+.apx-netlify-contact{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:clamp(60px,8vw,100px) clamp(20px,8vw,110px);background:#172033!important;color:#fff!important}.apx-netlify-contact h2{color:#fff!important}.apx-netlify-contact>div:first-child>p:not(.apx-netlify-eyebrow){color:#c7ced8;line-height:1.8}.apx-netlify-contact-details{display:grid;gap:13px}.apx-netlify-contact-details p{display:flex;flex-direction:column;gap:5px;margin:0;padding:12px 0;border-bottom:1px solid #344052}.apx-netlify-contact-details span{color:#bda783;font-size:10px;font-weight:800;letter-spacing:1.3px}.apx-netlify-contact-details a{color:#fff;text-decoration:none;font-size:14px}
+.apx-netlify-legal{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;padding:46px clamp(20px,6vw,76px);background:#f8f8f7!important;color:#172033!important}.apx-netlify-legal h2,.apx-netlify-legal h3{color:#172033!important}.apx-netlify-legal p{color:#687282!important;font-size:12px!important;line-height:1.8!important}.apx-netlify-legal a{color:#8a6b43}
+.apx-app .apx-footer{background:#111a28!important;color:#d5dbe4!important;border-top:0!important}.apx-app .apx-footer p{color:#aeb8c6!important}.apx-app .apx-footer a{color:#e0c9a6!important}
+@media(max-width:760px){.apx-app .apx-netlify-hero{grid-template-columns:1fr;min-height:0;padding:58px 24px}.apx-netlify-hero-art{min-height:190px}.apx-netlify-hero-art span{width:145px;height:145px;font-size:40px}.apx-netlify-hero-art i,.apx-netlify-hero-art b{width:200px;height:200px}.apx-netlify-three{grid-template-columns:1fr}.apx-netlify-card{min-height:0}.apx-netlify-about,.apx-netlify-careers,.apx-netlify-hire,.apx-netlify-contact{grid-template-columns:1fr;gap:26px}.apx-netlify-feature{grid-template-columns:1fr}.apx-netlify-feature-art{min-height:180px}.apx-netlify-legal{grid-template-columns:1fr;gap:12px}.apx-netlify-about ul{grid-template-columns:1fr 1fr}.apx-netlify-hire{padding:25px}.apx-netlify-hero h1{letter-spacing:-2px!important}}
+@media(prefers-reduced-motion:no-preference){.apx-netlify-card,.apx-netlify-step,.apx-netlify-pathways article{transition:transform .2s ease,border-color .2s ease}.apx-netlify-card:hover,.apx-netlify-step:hover,.apx-netlify-pathways article:hover{transform:translateY(-3px);border-color:#c7b18f}}
+
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -4465,87 +4493,103 @@ function App() {
 
       <main className="apx-main">
         {page === 'home' && <>
-          <section className="apx-home-hero">
-            <div className="apx-home-hero-copy">
-              <p className="apx-hero-tag">CAREERS · TRAINING · RECRUITMENT · TECHNOLOGY</p>
-              <h1>Building Skills.<br />Connecting Careers.</h1>
-              <p>APX helps people grow through practical training, career opportunities and recruitment services — while helping organisations find the right talent.</p>
-              <div className="apx-hero-actions">
-                <button className="apx-btn" onClick={() => setPage('courses')}>Explore Courses</button>
-                <button className="apx-btn2" onClick={() => setPage('jobs')}>Find Opportunities</button>
+          <section className="apx-netlify-hero" id="home">
+            <div className="apx-netlify-hero-inner">
+              <p className="apx-netlify-eyebrow">TALENT · TECHNOLOGY · TRAINING</p>
+              <h1>Connecting talent.<br/><span>Enabling technology.</span></h1>
+              <p>APX WORKS helps businesses connect with talent and technology while supporting learners through practical, career-focused IT training.</p>
+              <div className="apx-netlify-actions">
+                <button className="apx-netlify-primary" onClick={() => setPage('services')}>Explore Services</button>
+                <button className="apx-netlify-secondary" onClick={() => setPage('enquiry')}>Talk to APX</button>
               </div>
+              <div className="apx-netlify-hero-note">Hyderabad, Telangana · Serving enquiries online</div>
             </div>
-            <div className="apx-home-hero-art" aria-hidden="true">
-              <div className="apx-home-orbit apx-home-orbit-one"></div>
-              <div className="apx-home-orbit apx-home-orbit-two"></div>
-              <div className="apx-home-monogram">A</div>
-              <span className="apx-home-dot apx-home-dot-one"></span>
-              <span className="apx-home-dot apx-home-dot-two"></span>
+            <div className="apx-netlify-hero-art" aria-hidden="true"><span>APX</span><i></i><b></b></div>
+          </section>
+
+          <section className="apx-netlify-section" id="services">
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">WHAT WE DO</p><h2>Services by APX WORKS</h2><p>Connecting people, skills and technology through practical business services.</p></div>
+            <div className="apx-netlify-grid apx-netlify-three">
+              <article className="apx-netlify-card"><span className="apx-netlify-index">01</span><h3>Recruitment &amp; Staffing</h3><p>Candidate sourcing and recruitment support for organisations seeking suitable talent.</p><button onClick={() => setPage('company-empanelment')}>Discuss Hiring <span>→</span></button></article>
+              <article className="apx-netlify-card"><span className="apx-netlify-index">02</span><h3>IT Consultancy &amp; Solutions</h3><p>Technology consulting and computer-related support to help businesses plan, manage and improve IT operations.</p><button onClick={() => setPage('enquiry')}>Discuss a Project <span>→</span></button></article>
+              <article className="apx-netlify-card"><span className="apx-netlify-index">03</span><h3>IT Training</h3><p>Practical, skills-focused learning for beginners and aspiring professionals.</p><button onClick={() => setPage('training')}>Explore Training <span>→</span></button></article>
             </div>
           </section>
 
-          <section className="apx-home-intro">
-            <p className="apx-home-eyebrow">WELCOME TO APX</p>
-            <h2>One partner for learning, hiring and growth.</h2>
-            <p>From job-ready training and college programs to recruitment and digital solutions, we bring the right people and opportunities together.</p>
+          <section className="apx-netlify-about" id="about">
+            <div><p className="apx-netlify-eyebrow">ABOUT APX WORKS</p><h2>People, skills and technology under one platform.</h2></div>
+            <div><p>APX WORKS is a services-focused business based in Hyderabad, Telangana. We work across recruitment support, IT consultancy and technology training.</p><ul><li>Business-focused support</li><li>Practical learning</li><li>Talent connections</li><li>Technology services</li></ul></div>
           </section>
 
-          <section className="apx-home-services">
-            <div className="apx-home-section-heading">
-              <p className="apx-home-eyebrow">WHAT WE DO</p>
-              <h2>Solutions that move you forward</h2>
-            </div>
-            <div className="apx-home-service-grid">
-              <article className="apx-home-service">
-                <span className="apx-home-service-number">01</span>
-                <h3>Training & Development</h3>
-                <p>Practical IT and Non-IT programs designed to build confidence and workplace-ready skills.</p>
-                <button onClick={() => setPage('training')}>Explore Training <span>→</span></button>
-              </article>
-              <article className="apx-home-service">
-                <span className="apx-home-service-number">02</span>
-                <h3>Recruitment & Careers</h3>
-                <p>Career opportunities for candidates and hiring support for growing organisations.</p>
-                <button onClick={() => setPage('jobs')}>Explore Careers <span>→</span></button>
-              </article>
-              <article className="apx-home-service">
-                <span className="apx-home-service-number">03</span>
-                <h3>College Programs</h3>
-                <p>Internships, workshops, AI sessions and career-readiness programs for colleges.</p>
-                <button onClick={() => setPage('college')}>View College Programs <span>→</span></button>
-              </article>
-              <article className="apx-home-service">
-                <span className="apx-home-service-number">04</span>
-                <h3>Business & Digital Services</h3>
-                <p>Recruitment partnerships and custom website development shaped around business needs.</p>
-                <button onClick={() => setPage('services')}>Discover Services <span>→</span></button>
-              </article>
+          <section className="apx-netlify-section apx-netlify-training" id="training">
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">LEARN WITH APX</p><h2>Build skills. Prepare for opportunity.</h2><p>Practical concepts, guided learning and career readiness.</p></div>
+            <div className="apx-netlify-feature"><div><span className="apx-netlify-pill">PRACTICAL IT TRAINING</span><h3>Learn with purpose. Grow with confidence.</h3><p>Career-focused learning pathways tailored to learner goals and current programme offerings.</p><p className="apx-netlify-muted">Course availability, schedules and fees are shared directly. Contact us for upcoming batches.</p><button className="apx-netlify-primary" onClick={() => setPage('training')}>Ask About Training</button></div><div className="apx-netlify-feature-art" aria-hidden="true">01 <span>LEARN<br/>BUILD<br/>GROW</span></div></div>
+          </section>
+
+          <section className="apx-netlify-section apx-netlify-solutions" id="solutions">
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">FOR GROWING TEAMS</p><h2>IT solutions for growing teams.</h2><p>Discuss your requirements with us. Services are scoped according to your needs and agreed project terms.</p></div>
+            <div className="apx-netlify-grid apx-netlify-three">
+              <article className="apx-netlify-card"><h3>IT Consultancy</h3><p>Planning, requirements understanding and practical guidance.</p></article>
+              <article className="apx-netlify-card"><h3>Web &amp; Digital Solutions</h3><p>Website planning, basic web presence and digital workflow support based on project scope.</p></article>
+              <article className="apx-netlify-card"><h3>Application &amp; Technical Support</h3><p>Technical assistance and coordination for suitable application and computer-related requirements.</p></article>
             </div>
           </section>
 
-          <section className="apx-home-about">
-            <div>
-              <p className="apx-home-eyebrow">WHY APX</p>
-              <h2>Focused on people.<br />Driven by possibilities.</h2>
-            </div>
-            <div>
-              <p>We support students, job seekers, colleges and companies with clear pathways to learn, connect and progress.</p>
-              <ul>
-                <li>Practical, career-focused learning</li>
-                <li>IT and Non-IT recruitment support</li>
-                <li>College workshops and internship programs</li>
-                <li>Business solutions built around your requirements</li>
-              </ul>
+          <section className="apx-netlify-careers" id="careers">
+            <div><p className="apx-netlify-eyebrow">CAREERS WITH APX</p><h2>Explore opportunities with APX WORKS.</h2><p>Share your profile with us for relevant openings. We may contact you if a suitable opportunity is available.</p><p className="apx-netlify-career-tags">Freshers <span>·</span> Experienced <span>·</span> Hyderabad Roles</p><p className="apx-netlify-muted">Resume email: <a href="mailto:recruitment@apxworks.onmicrosoft.com">recruitment@apxworks.onmicrosoft.com</a></p></div>
+            <div className="apx-netlify-career-panel"><h3>Candidate Registration</h3><p>Registration does not guarantee an interview, selection or employment. Please do not submit sensitive personal information.</p><button className="apx-netlify-primary" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'Candidate Registration', qualification: '' }); setPage('enquiry') }}>Share Your Profile <span>→</span></button></div>
+          </section>
+
+          <section className="apx-netlify-section" id="hire">
+            <div className="apx-netlify-hire">
+              <div><p className="apx-netlify-eyebrow">FOR EMPLOYERS</p><h2>Looking to hire talent?</h2><p>Share your hiring requirements with APX WORKS. Our team can discuss suitable recruitment support.</p></div>
+              <div className="apx-netlify-hire-panel"><h3>Hiring Requirement</h3><p>Your hiring enquiry can be submitted securely through the APX company form.</p><button className="apx-netlify-primary" onClick={() => setPage('company-empanelment')}>Share Hiring Requirement <span>→</span></button></div>
             </div>
           </section>
 
-          <section className="apx-home-contact">
-            <div>
-              <p className="apx-home-eyebrow">LET'S WORK TOGETHER</p>
-              <h2>Have a goal in mind?</h2>
-              <p>Tell us what you are looking for. Our team will help you find the right next step.</p>
+          <section className="apx-netlify-section apx-netlify-process">
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">A CLEAR APPROACH</p><h2>How We Work</h2></div>
+            <div className="apx-netlify-grid apx-netlify-three">
+              <article className="apx-netlify-step"><span>01</span><h3>Understand</h3><p>Discuss your requirement and objectives.</p></article>
+              <article className="apx-netlify-step"><span>02</span><h3>Align</h3><p>Agree scope, timelines, responsibilities, eligibility, fees if applicable and deliverables.</p></article>
+              <article className="apx-netlify-step"><span>03</span><h3>Support</h3><p>Coordinate the agreed activity and provide updates.</p></article>
             </div>
-            <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX Enquiry' }); setPage('enquiry') }}>Get in Touch <span>→</span></button>
+          </section>
+
+          <section className="apx-netlify-pathways" id="pathways">
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">ONE PLATFORM, MANY PATHWAYS</p><h2>Connecting with people and businesses.</h2></div>
+            <div className="apx-netlify-grid apx-netlify-three">
+              <article><span>01 / EMPLOYERS</span><h3>Recruitment and staffing support.</h3><p>Connect with APX to discuss suitable talent requirements.</p></article>
+              <article><span>02 / JOB SEEKERS</span><h3>Relevant opportunity updates.</h3><p>Share your profile for consideration when suitable opportunities are available.</p></article>
+              <article><span>03 / STUDENTS &amp; GRADUATES</span><h3>Practical IT learning.</h3><p>Build skills through guided learning and career-readiness support.</p></article>
+            </div>
+          </section>
+
+          <section className="apx-netlify-section apx-netlify-faq" id="faq">
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">HELP &amp; INFORMATION</p><h2>Frequently Asked Questions</h2></div>
+            <details><summary>Does candidate registration guarantee a job?</summary><p>No. Registration does not guarantee an interview, selection or employment.</p></details>
+            <details><summary>Are training batches always available?</summary><p>Not necessarily. Availability depends on trainer availability, learner demand and batch planning. Contact us to confirm current batches.</p></details>
+            <details><summary>How can an employer share hiring requirements?</summary><p>Use the hiring requirement form or email our HR team at <a href="mailto:hr@apxworks.onmicrosoft.com">hr@apxworks.onmicrosoft.com</a>.</p></details>
+            <details><summary>Can APX discuss custom technology services?</summary><p>Yes, suitable services can be discussed and scoped according to project requirements.</p></details>
+            <details><summary>Does the website store form entries?</summary><p>Enquiries submitted through the APX portal are handled by the relevant APX form workflow. You choose what information to provide. Do not submit passwords, identity document numbers, bank details or sensitive personal information.</p></details>
+            <details><summary>Is Udyam registration a recruitment licence or job guarantee?</summary><p>APX WORKS is a Udyam-registered Micro Enterprise. Udyam registration is not a recruitment licence, government empanelment or guarantee of any job outcome.</p></details>
+          </section>
+
+          <section className="apx-netlify-contact" id="contact">
+            <div><p className="apx-netlify-eyebrow">LET'S WORK TOGETHER</p><h2>Have a hiring, technology or training requirement?</h2><p>Contact APX WORKS. We are based in Hyderabad, Telangana, India and serve enquiries online.</p><button className="apx-netlify-primary" onClick={() => setPage('enquiry')}>Contact APX <span>→</span></button></div>
+            <div className="apx-netlify-contact-details">
+              <p><span>ADMIN</span><a href="mailto:admin@apxworks.onmicrosoft.com">admin@apxworks.onmicrosoft.com</a></p>
+              <p><span>HR TEAM</span><a href="mailto:hr@apxworks.onmicrosoft.com">hr@apxworks.onmicrosoft.com</a></p>
+              <p><span>RECRUITMENT</span><a href="mailto:recruitment@apxworks.onmicrosoft.com">recruitment@apxworks.onmicrosoft.com</a></p>
+              <p><span>PHONE</span><a href="tel:+919346310811">+91 93463 10811</a></p>
+              <p><span>WHATSAPP</span><a href="https://wa.me/919346310811" target="_blank" rel="noreferrer">Chat with APX WORKS</a></p>
+            </div>
+          </section>
+
+          <section className="apx-netlify-legal" id="privacy-terms">
+            <div><p className="apx-netlify-eyebrow">COMPANY INFORMATION</p><h2>APX WORKS</h2><p>Services-focused proprietary enterprise · Hyderabad, Telangana, India · Udyam Registered · Micro Enterprise.</p><p className="apx-netlify-muted">Udyam registration is not a recruitment licence, government empanelment or guarantee of any job outcome.</p></div>
+            <div><h3>Privacy</h3><p>APX WORKS may use information you submit to respond to enquiries and discuss relevant services or opportunities. Do not send passwords, identity document numbers, bank details or sensitive personal information.</p><p>Privacy questions: <a href="mailto:admin@apxworks.onmicrosoft.com">admin@apxworks.onmicrosoft.com</a></p></div>
+            <div><h3>Terms</h3><p>Website content is general information and services, jobs and training availability may change. Candidate registration is not a job offer or guarantee of interview or selection. Any engagement is subject to separately agreed terms.</p></div>
           </section>
         </>}
 
@@ -4657,9 +4701,10 @@ function App() {
       </main>
 
       <footer className="apx-footer">
-        <div className="apx-footer-brands"><strong className="apx-footer-works">APX</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
-        <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
-        <p>© {new Date().getFullYear()} APX. All rights reserved.</p>
+        <div className="apx-footer-brands"><strong className="apx-footer-works">APX</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX WORKS</strong></div>
+        <p>Recruitment &amp; Staffing • IT Consultancy • IT Training • Web &amp; Digital Solutions</p>
+        <p><a href="#privacy-terms">Privacy &amp; Terms</a> · <a href="#contact">Contact</a> · <a href="https://wa.me/919346310811" target="_blank" rel="noreferrer">WhatsApp</a></p>
+        <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
       </footer>
       </div>
     </>
