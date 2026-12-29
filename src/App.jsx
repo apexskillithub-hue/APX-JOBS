@@ -4464,6 +4464,122 @@ function App() {
   return (
     <>
       <style>{css}</style>
+      <style>{`
+/* APX semantic dark palette: preserve brand imagery; invert surfaces and text only. */
+#root .apx-app[data-theme="dark"] {
+  --apx-bg: #0b1220;
+  --apx-surface: #121e30;
+  --apx-surface-raised: #18283d;
+  --apx-text: #edf3fb;
+  --apx-muted: #b7c4d6;
+  --apx-border: #34465e;
+  background: var(--apx-bg) !important;
+  color: var(--apx-text) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-main,
+#root .apx-app[data-theme="dark"] .apx-section,
+#root .apx-app[data-theme="dark"] .apx-courses-page,
+#root .apx-app[data-theme="dark"] .apx-training-page {
+  background: var(--apx-bg) !important;
+  color: var(--apx-text) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-card,
+#root .apx-app[data-theme="dark"] .apx-page-intro,
+#root .apx-app[data-theme="dark"] .apx-netlify-card,
+#root .apx-app[data-theme="dark"] .apx-netlify-step,
+#root .apx-app[data-theme="dark"] .apx-netlify-pathways article,
+#root .apx-app[data-theme="dark"] .apx-search-results .apx-card {
+  background: var(--apx-surface) !important;
+  background-image: none !important;
+  color: var(--apx-text) !important;
+  border-color: var(--apx-border) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-section h1,
+#root .apx-app[data-theme="dark"] .apx-section h2,
+#root .apx-app[data-theme="dark"] .apx-section h3,
+#root .apx-app[data-theme="dark"] .apx-page-intro h1,
+#root .apx-app[data-theme="dark"] .apx-page-intro h2,
+#root .apx-app[data-theme="dark"] .apx-page-intro h3,
+#root .apx-app[data-theme="dark"] .apx-card h1,
+#root .apx-app[data-theme="dark"] .apx-card h2,
+#root .apx-app[data-theme="dark"] .apx-card h3,
+#root .apx-app[data-theme="dark"] .apx-netlify-card h2,
+#root .apx-app[data-theme="dark"] .apx-netlify-card h3 {
+  color: var(--apx-text) !important;
+  -webkit-text-fill-color: var(--apx-text) !important;
+  text-shadow: none !important;
+}
+#root .apx-app[data-theme="dark"] .apx-section p,
+#root .apx-app[data-theme="dark"] .apx-page-intro p:not(.apx-home-eyebrow),
+#root .apx-app[data-theme="dark"] .apx-card p,
+#root .apx-app[data-theme="dark"] .apx-muted,
+#root .apx-app[data-theme="dark"] .apx-netlify-card p,
+#root .apx-app[data-theme="dark"] .apx-netlify-step p {
+  color: var(--apx-muted) !important;
+  -webkit-text-fill-color: var(--apx-muted) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-clean-nav,
+#root .apx-app[data-theme="dark"] .apx-nav {
+  background: #101c2d !important;
+  color: var(--apx-text) !important;
+  border-color: var(--apx-border) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-clean-nav a,
+#root .apx-app[data-theme="dark"] .apx-nav a,
+#root .apx-app[data-theme="dark"] .apx-clean-nav button {
+  color: var(--apx-text) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-footer {
+  background: #070d17 !important;
+  color: var(--apx-text) !important;
+  border-color: var(--apx-border) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-footer p,
+#root .apx-app[data-theme="dark"] .apx-footer a {
+  color: var(--apx-muted) !important;
+  -webkit-text-fill-color: var(--apx-muted) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-input,
+#root .apx-app[data-theme="dark"] input,
+#root .apx-app[data-theme="dark"] select,
+#root .apx-app[data-theme="dark"] textarea {
+  background: #0b1728 !important;
+  color: var(--apx-text) !important;
+  border-color: var(--apx-border) !important;
+}
+#root .apx-app[data-theme="dark"] input::placeholder,
+#root .apx-app[data-theme="dark"] textarea::placeholder {
+  color: #91a2b8 !important;
+}
+#root .apx-app[data-theme="dark"] .apx-table th {
+  background: #1a2b42 !important;
+  color: var(--apx-text) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-table td {
+  background: var(--apx-surface) !important;
+  color: var(--apx-muted) !important;
+  border-color: var(--apx-border) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-section.apx-training-page {
+  background: var(--apx-bg) !important;
+  color: var(--apx-text) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-section.apx-training-page .apx-page-intro {
+  background: var(--apx-surface) !important;
+  border-color: var(--apx-border) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-section.apx-training-page .apx-page-intro h1,
+#root .apx-app[data-theme="dark"] .apx-section.apx-training-page > h2 {
+  color: var(--apx-text) !important;
+  -webkit-text-fill-color: var(--apx-text) !important;
+}
+#root .apx-app[data-theme="dark"] .apx-section.apx-training-page .apx-page-intro p:not(.apx-home-eyebrow),
+#root .apx-app[data-theme="dark"] .apx-section.apx-training-page > .apx-muted {
+  color: var(--apx-muted) !important;
+  -webkit-text-fill-color: var(--apx-muted) !important;
+}
+`}</style>
       <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
 
       {Header()}
