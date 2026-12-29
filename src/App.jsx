@@ -3269,11 +3269,11 @@ function App() {
   function Header() {
     return (
       <header className="apx-nav apx-clean-nav">
-        <button className="apx-clean-brand" type="button" onClick={() => setPage('home')} aria-label="APX Home">
+        <button className="apx-clean-brand" type="button" onClick={() => setPage('home')} aria-label="APX WORKS Home">
+          <img className="apx-brand-mark" src="/apx-logo.svg" alt="APX original logo" />
           <span className="apx-brand-stack">
-            <img className="apx-brand-mark" src="/apx-logo.svg" alt="Original APX team and monogram logo" />
             <span className="apx-brand-name">APX</span>
-            <span className="apx-brand-tagline">LET'S WORK TOGETHER</span>
+            <span className="apx-brand-tagline">WORKS</span>
           </span>
         </button>
         <nav className="apx-clean-links" aria-label="Main navigation">
@@ -4578,6 +4578,45 @@ function App() {
 #root .apx-app[data-theme="dark"] .apx-section.apx-training-page > .apx-muted {
   color: var(--apx-muted) !important;
   -webkit-text-fill-color: var(--apx-muted) !important;
+}
+
+/* Header brand lockup: logo at left, bold APX and compact WORKS at right. */
+#root .apx-app .apx-clean-brand{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:13px!important;min-width:0!important;
+  padding:0!important;white-space:nowrap;
+}
+#root .apx-app .apx-clean-brand .apx-brand-mark{
+  flex:0 0 58px!important;width:58px!important;height:58px!important;
+  max-height:58px!important;object-fit:contain!important;
+}
+#root .apx-app .apx-clean-brand .apx-brand-stack{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:center!important;gap:0!important;line-height:.92!important;
+}
+#root .apx-app .apx-clean-brand .apx-brand-name{
+  font-size:clamp(30px,3vw,38px)!important;font-weight:900!important;
+  letter-spacing:-1.8px!important;color:#102a43!important;
+  -webkit-text-fill-color:#102a43!important;
+}
+#root .apx-app .apx-clean-brand .apx-brand-tagline{
+  margin-top:5px!important;font-size:12px!important;font-weight:800!important;
+  letter-spacing:3.5px!important;color:#36516d!important;
+  -webkit-text-fill-color:#36516d!important;
+}
+#root .apx-app[data-theme="dark"] .apx-clean-brand .apx-brand-name{
+  color:#f5f8ff!important;-webkit-text-fill-color:#f5f8ff!important;
+}
+#root .apx-app[data-theme="dark"] .apx-clean-brand .apx-brand-tagline{
+  color:#a9c5e8!important;-webkit-text-fill-color:#a9c5e8!important;
+}
+@media(max-width:650px){
+  #root .apx-app .apx-clean-brand{gap:10px!important}
+  #root .apx-app .apx-clean-brand .apx-brand-mark{
+    flex-basis:48px!important;width:48px!important;height:48px!important;
+  }
+  #root .apx-app .apx-clean-brand .apx-brand-name{font-size:30px!important}
+  #root .apx-app .apx-clean-brand .apx-brand-tagline{font-size:10px!important;letter-spacing:3px!important}
 }
 `}</style>
       <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
