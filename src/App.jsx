@@ -4580,6 +4580,35 @@ function App() {
   -webkit-text-fill-color: var(--apx-muted) !important;
 }
 
+
+/* Use the full header width: brand on the left, navigation on the right. */
+#root .apx-app .apx-clean-nav{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;gap:24px!important;width:100%!important;
+  box-sizing:border-box!important;
+}
+#root .apx-app .apx-clean-brand{
+  position:relative!important;left:auto!important;top:auto!important;
+  transform:none!important;margin:0!important;width:auto!important;flex:0 0 auto!important;
+}
+#root .apx-app .apx-clean-brand:hover{transform:none!important}
+#root .apx-app .apx-clean-links{
+  position:relative!important;margin-left:auto!important;flex:1 1 auto!important;
+  width:auto!important;justify-content:flex-end!important;flex-wrap:nowrap!important;
+}
+@media(max-width:760px){
+  #root .apx-app .apx-clean-nav{
+    flex-direction:column!important;justify-content:center!important;gap:8px!important;
+  }
+  #root .apx-app .apx-clean-brand{
+    width:auto!important;align-self:flex-start!important;margin:0!important;
+  }
+  #root .apx-app .apx-clean-links{
+    width:100%!important;flex:0 1 auto!important;justify-content:flex-start!important;
+    flex-wrap:nowrap!important;overflow-x:auto!important;margin:0!important;
+  }
+}
+
 /* Header brand lockup: logo at left, bold APX and compact WORKS at right. */
 #root .apx-app .apx-clean-brand{
   display:flex!important;flex-direction:row!important;align-items:center!important;
