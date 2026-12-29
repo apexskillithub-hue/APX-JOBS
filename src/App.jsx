@@ -1800,6 +1800,8 @@ function Field({ label, value, onChange, type = 'text', required = false, placeh
 
 function App() {
   const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : 'home' })
+  const [dashboardSection, setDashboardSection] = useState('Dashboard')
+  const [dashboardSearch, setDashboardSearch] = useState('')
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
   const [themeMode, setThemeMode] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -3735,9 +3737,7 @@ function App() {
   }
 
   function AdminDashboard() {
-    const [dashboardSection, setDashboardSection] = useState('Dashboard')
-    const [dashboardSearch, setDashboardSearch] = useState('')
-    const studentsCount = Array.isArray(trainingStudents) ? trainingStudents.length : 0
+        const studentsCount = Array.isArray(trainingStudents) ? trainingStudents.length : 0
     const collegesCount = Array.isArray(colleges) ? colleges.length : 0
     const placementCount = Array.isArray(adminCandidates)
       ? adminCandidates.filter(item => ['placed', 'selected', 'joined'].includes(String(item.status || item.placement_status || '').toLowerCase())).length
