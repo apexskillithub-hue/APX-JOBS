@@ -1752,6 +1752,34 @@ html,body,#root{min-height:100%;background:#f7faf8}
 @media(prefers-reduced-motion:no-preference){.apx-netlify-card,.apx-netlify-step,.apx-netlify-pathways article{transition:transform .2s ease,border-color .2s ease}.apx-netlify-card:hover,.apx-netlify-step:hover,.apx-netlify-pathways article:hover{transform:translateY(-3px);border-color:#c7b18f}}
 
 
+/* Training Programs contrast fix: keep the title panel light and text clearly separated. */
+.apx-app .apx-section.apx-training-page{
+  background:#f4f6f9!important;color:#172033!important;
+}
+.apx-app .apx-section.apx-training-page .apx-page-intro{
+  background:#fff!important;background-image:none!important;
+  border:1px solid #e1e6ee!important;border-radius:14px!important;
+  box-shadow:0 8px 24px rgba(15,23,42,.06)!important;
+  text-align:center!important;
+}
+.apx-app .apx-section.apx-training-page .apx-page-intro h1{
+  color:#111827!important;-webkit-text-fill-color:#111827!important;
+  text-shadow:none!important;line-height:1.15!important;
+}
+.apx-app .apx-section.apx-training-page .apx-page-intro p:not(.apx-home-eyebrow){
+  color:#536176!important;-webkit-text-fill-color:#536176!important;
+}
+.apx-app .apx-section.apx-training-page .apx-page-intro .apx-home-eyebrow{
+  color:#1769e0!important;-webkit-text-fill-color:#1769e0!important;
+}
+.apx-app .apx-section.apx-training-page>h2{
+  color:#172033!important;-webkit-text-fill-color:#172033!important;
+}
+.apx-app .apx-section.apx-training-page>.apx-muted{
+  color:#5b6677!important;-webkit-text-fill-color:#5b6677!important;
+}
+
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
