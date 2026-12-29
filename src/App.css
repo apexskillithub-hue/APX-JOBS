@@ -1208,3 +1208,87 @@ footer p { color: #9fb1c8; }
 @media (prefers-reduced-motion: reduce) {
   .job-card, .course-card, button { transition: none; }
 }
+
+
+/* APX TRAINING PAGE — light, high-contrast content surface */
+.apx-training-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: clamp(24px, 5vw, 52px) clamp(16px, 4vw, 40px);
+  color: #172033 !important;
+  background: #f7f9fc !important;
+  border-radius: 20px;
+  text-align: left;
+}
+.apx-training-page .apx-page-intro {
+  max-width: 820px;
+  margin: 0 auto 34px;
+  padding: clamp(22px, 4vw, 38px);
+  color: #172033 !important;
+  background: #ffffff !important;
+  border: 1px solid #e5eaf2;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(15, 35, 65, .06);
+  text-align: center;
+}
+.apx-training-page .apx-page-intro .apx-home-eyebrow {
+  margin: 0 0 10px;
+  color: #b42332 !important;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.apx-training-page .apx-page-intro h1 {
+  margin: 0 0 14px;
+  color: #111827 !important;
+  line-height: 1.15;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.apx-training-page .apx-page-intro p:not(.apx-home-eyebrow) {
+  max-width: 680px;
+  margin: 0 auto;
+  color: #536176 !important;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.apx-training-page > h2 {
+  margin: 30px 0 10px;
+  color: #14243b !important;
+  line-height: 1.3;
+}
+.apx-training-page > p,
+.apx-training-page .apx-muted {
+  color: #596579 !important;
+  line-height: 1.65;
+}
+.apx-training-page .course-card,
+.apx-training-page .apx-card,
+.apx-training-page .apx-netlify-card {
+  color: #172033 !important;
+  background: #ffffff !important;
+  border-color: #e3e9f2 !important;
+}
+.apx-training-page .course-card h2,
+.apx-training-page .course-card h3,
+.apx-training-page .apx-card h2,
+.apx-training-page .apx-card h3,
+.apx-training-page .apx-netlify-card h2,
+.apx-training-page .apx-netlify-card h3 {
+  color: #14243b !important;
+}
+.apx-training-page .course-card p,
+.apx-training-page .apx-card p,
+.apx-training-page .apx-netlify-card p {
+  color: #536176 !important;
+  line-height: 1.65;
+}
+@media (max-width: 650px) {
+  .apx-training-page { padding: 18px 12px; border-radius: 14px; }
+  .apx-training-page .apx-page-intro { padding: 22px 16px; margin-bottom: 26px; }
+  .apx-training-page .apx-page-intro h1 { font-size: clamp(30px, 8vw, 38px); }
+  .apx-training-page .apx-page-intro p:not(.apx-home-eyebrow) { font-size: 14px; }
+}
