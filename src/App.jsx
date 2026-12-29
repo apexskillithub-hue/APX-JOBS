@@ -3554,31 +3554,50 @@ function App() {
     }).join(',') + ')'
     return (
       <section className="apx-section apx-admin-dashboard">
-        <h2>APX JOBS — Super Admin Dashboard</h2>
-        <p className="apx-muted">Admin workspace · {session?.user?.email}</p>
-        <section className="apx-enterprise-hero"><div><span className="apx-enterprise-eyebrow">APX WORK’S · ADMIN CONTROL CENTRE</span><h1>Good to see you.</h1><p>Your business, people and operations — all in one place.</p></div><div className="apx-enterprise-date">{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</div></section>
-        <div className="apx-enterprise-modules">
-          {[
-            ['Finance','💳','Revenue, expenses & payments','#apx-finance','blue'],
-            ['Colleges','🏫','Institutions & workshops','#apx-colleges','violet'],
-            ['Training','🎓','Students, batches & attendance','#apx-training','green'],
-            ['HRMS','👥','Employees, payroll & payslips','#apx-hrms','orange'],
-            ['Placement','🏆','Student placement tracking','#apx-placement','pink'],
-            ['Empanelment','🤝','Company partner requests','#apx-empanelment','cyan'],
-            ['Jobs & Careers','💼','Jobs, companies & openings','#apx-jobs','amber'],
-            ['Recycling Bin','🗑️','Restore deleted records','#apx-recycle','slate']
-          ].map(([name,icon,description,target,tone])=><button type="button" className="apx-enterprise-module" key={name} onClick={()=>document.querySelector(target)?.scrollIntoView({behavior:'smooth',block:'start'})}><span className={'apx-enterprise-icon '+tone}>{icon}</span><span><b>{name}</b><small>{description}</small></span><i>↗</i></button>)}
-        </div>
-        <section className="apx-enterprise-analytics">
-          <div className="apx-enterprise-panel"><div className="apx-enterprise-panel-head"><div><b>Business Overview</b><small>Live record counts from connected modules</small></div><span>LIVE DATA</span></div>
+        <aside className="apx-dash-sidebar">
+          <div className="apx-dash-brand"><div className="apx-brand-mark">A</div><strong>APX WORK’S</strong><small>LET’S WORK TOGETHER</small></div>
+          <nav>
             {[
-              ['Training',trainingStudents.length,'#4285f4'],['Colleges',colleges.length,'#8b5cf6'],['Employees',staffEmployees.length,'#f59e0b'],['Jobs',allJobs.length,'#ec4899'],['Empanelment',companyEmpanelments.length,'#14b8a6']
-            ].map(([label,value,color])=><div className="apx-enterprise-bar-row" key={label}><label>{label}</label><div className="apx-enterprise-bar-track"><span style={{width:(Math.max(0,Number(value))/Math.max(1,trainingStudents.length,colleges.length,staffEmployees.length,allJobs.length,companyEmpanelments.length)*100)+'%',background:color}}/></div><b>{value}</b></div>)}
+              ['⌂','Dashboard',null],['▣','Training Management','#apx-training'],['♟','Placements','#apx-placement'],['▣','Jobs & Careers','#apx-jobs'],
+              ['◉','HRMS Portal','#apx-hrms'],['₹','Financial Information','#apx-finance'],['⌂','Colleges','#apx-colleges'],['◆','Empanelment','#apx-empanelment'],['▤','Recycle Bin','#apx-recycle']
+            ].map(([icon,label,target])=><button key={label} className={label==='Dashboard'?'active':''} onClick={()=>target?document.querySelector(target)?.scrollIntoView({behavior:'smooth',block:'start'}):window.scrollTo({top:0,behavior:'smooth'})}><span>{icon}</span>{label}{label==='HRMS Portal'&&<em>New</em>}</button>)}
+          </nav>
+          <div className="apx-dash-promo"><span>🚀</span><b>Grow Together<br/>With APX WORK’S</b><small>Explore our services</small></div>
+          <small className="apx-dash-copy">© 2026 APX WORK’S<br/>All rights reserved.</small>
+        </aside>
+        <div className="apx-dash-main">
+          <header className="apx-dash-topbar"><div className="apx-dash-search">⌕ <span>Search here...</span></div><div className="apx-dash-user"><span className="apx-dash-bell">♧</span><span className="apx-dash-avatar">A</span><span><b>Admin</b><small>Super Admin</small></span>⌄</div></header>
+          <div className="apx-dash-content">
+            <div className="apx-dash-welcome"><div><h1>Welcome Back, Admin 👋</h1><p>Here's what's happening with APX WORK’S today.</p></div><span>▦ {new Date().toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'short',year:'numeric'})}</span></div>
+            <div className="apx-dash-kpis">
+              <article className="blue"><span>👥</span><div><b>{trainingStudents.length.toLocaleString('en-IN')}</b><strong>Total Students</strong><small>Training records</small></div></article>
+              <article className="green"><span>💼</span><div><b>{adminStats.applications.toLocaleString('en-IN')}</b><strong>Applications</strong><small>Job applications</small></div></article>
+              <article className="purple"><span>🏛</span><div><b>{colleges.length.toLocaleString('en-IN')}</b><strong>Colleges</strong><small>College records</small></div></article>
+              <article className="orange"><span>₹</span><div><b>{staffEmployees.filter(x=>x.employment_status==='Active').length.toLocaleString('en-IN')}</b><strong>Active Employees</strong><small>HRMS records</small></div></article>
+            </div>
+            <div className="apx-dash-charts">
+              <section className="apx-dash-panel"><div className="apx-dash-panel-head"><div><b>Training Overview</b><small>Live student records by program category</small></div><span>LIVE DATA</span></div>
+                <div className="apx-dash-bars">
+                  {['IT','Non-IT','HR'].map((cat,idx)=>{const count=trainingStudents.filter(s=>String(s.category||s.course_category||s.program_category||'').toLowerCase().replace(/[^a-z]/g,'')===cat.toLowerCase().replace(/[^a-z]/g,'')).length;const max=Math.max(1,...['IT','Non-IT','HR'].map(k=>trainingStudents.filter(s=>String(s.category||s.course_category||s.program_category||'').toLowerCase().replace(/[^a-z]/g,'')===k.toLowerCase().replace(/[^a-z]/g,'')).length));return <div className="apx-dash-bar-row" key={cat}><label>{cat}</label><div><i style={{width:(count/max*100)+'%'}} className={'bar-'+idx}/></div><b>{count}</b></div>})}
+                </div><p className="apx-dash-footnote">Counts are calculated from current training records.</p>
+              </section>
+              <section className="apx-dash-panel"><div className="apx-dash-panel-head"><div><b>HRMS Snapshot</b><small>Employee salary status</small></div><span>LIVE DATA</span></div>
+                <div className="apx-dash-payroll"><div className="apx-dash-ring"><strong>{staffEmployees.length}</strong><small>Employees</small></div><div className="apx-dash-legend"><p><i className="paid"/>Active <b>{staffEmployees.filter(x=>x.employment_status==='Active').length}</b></p><p><i className="pending"/>Other status <b>{staffEmployees.filter(x=>x.employment_status!=='Active').length}</b></p></div></div>
+              </section>
+            </div>
+            <div className="apx-dash-bottom">
+              <section className="apx-dash-panel apx-dash-hrms"><div className="apx-dash-panel-head"><div><b>HRMS Portal</b><small>Manage your workforce efficiently</small></div><button onClick={()=>document.querySelector('#apx-hrms')?.scrollIntoView({behavior:'smooth'})}>View All →</button></div>
+                <div className="apx-dash-shortcuts">{[['▣','Employee','Management'],['▤','Attendance','Tracking'],['☂','Leave','Management'],['↗','Performance','Reports']].map(([ic,a,b],i)=><button key={a} onClick={()=>document.querySelector('#apx-hrms')?.scrollIntoView({behavior:'smooth'})} className={'shortcut-'+i}><span>{ic}</span><b>{a}<br/>{b}</b></button>)}</div>
+              </section>
+              <section className="apx-dash-panel"><div className="apx-dash-panel-head"><div><b>Quick Access</b><small>Open a department</small></div></div><div className="apx-dash-quick">{[['🎓','Training','#apx-training'],['👥','Placements','#apx-placement'],['💼','Jobs & Careers','#apx-jobs'],['₹','Finance','#apx-finance'],['🏛','Colleges','#apx-colleges'],['◆','Empanelment','#apx-empanelment']].map(([ic,n,t])=><button key={n} onClick={()=>document.querySelector(t)?.scrollIntoView({behavior:'smooth',block:'start'})}><span>{ic}</span><b>{n}</b></button>)}</div></section>
+              <section className="apx-dash-panel apx-dash-activity"><div className="apx-dash-panel-head"><div><b>Recent Activities</b><small>Latest enquiries</small></div><button onClick={()=>document.querySelector('#apx-enquiries')?.scrollIntoView({behavior:'smooth'})}>View All →</button></div>
+                {enquiries.slice(0,4).map((e,i)=><div className="apx-dash-activity-row" key={e.id||i}><i className={'activity-'+(i%3)}/><span><b>{e.full_name||'New enquiry'}</b><small>{e.program_name||'Course enquiry'}</small></span></div>)}
+                {!enquiries.length&&<p className="apx-dash-empty">No recent enquiries to show.</p>}
+              </section>
+              <section className="apx-dash-jobs-promo"><span>◎</span><h3>Build Your Career<br/>With <b>APX JOBS</b></h3><p>100% Placement Assistance</p><button onClick={()=>document.querySelector('#apx-jobs')?.scrollIntoView({behavior:'smooth'})}>Explore Jobs →</button></section>
+            </div>
           </div>
-          <div className="apx-enterprise-panel"><div className="apx-enterprise-panel-head"><div><b>Department Snapshot</b><small>Current records by department</small></div></div><div className="apx-enterprise-donut" style={{background:departmentDonut}}></div>
-            <div className="apx-enterprise-snapshot">{[['Training',trainingStudents.length,'#4285f4'],['Colleges',colleges.length,'#8b5cf6'],['HRMS',staffEmployees.length,'#f59e0b'],['Jobs',allJobs.length,'#ec4899'],['Empanelment',companyEmpanelments.length,'#14b8a6']].map(([n,v,c])=><span key={n}><i style={{background:c}}/>{n}<b>{v}</b></span>)}</div>
-          </div>
-        </section>
+        </div>
         {Notice()}
         <div className="apx-grid">
           {[
