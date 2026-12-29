@@ -4593,8 +4593,9 @@ function App() {
 }
 #root .apx-app .apx-clean-brand:hover{transform:none!important}
 #root .apx-app .apx-clean-links{
-  position:relative!important;margin-left:auto!important;flex:1 1 auto!important;
-  width:auto!important;justify-content:flex-end!important;flex-wrap:nowrap!important;
+  position:relative!important;margin-left:0!important;flex:1 1 auto!important;
+  width:auto!important;justify-content:space-evenly!important;flex-wrap:nowrap!important;
+  gap:clamp(8px,1.4vw,22px)!important;
 }
 @media(max-width:760px){
   #root .apx-app .apx-clean-nav{
