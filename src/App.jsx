@@ -4590,12 +4590,12 @@ function App() {
           <div className="apx-page-intro">
             <p className="apx-home-eyebrow">LEARN WITH APX</p>
             <h1>Training Programs</h1>
-            <p>Explore professional IT and Non-IT training, college internships and practical workshops.</p>
+            <p>Explore professional IT and Non-IT training, college workshops and internship opportunities for participating students.</p>
           </div>
           <h2>Professional Courses</h2>
           <p className="apx-muted">Structured programs for students, freshers and working professionals.</p>
           {CourseCards()}
-          <h2 style={{ marginTop: 42 }}>College Internships & Workshops</h2>
+          <h2 style={{ marginTop: 42 }}>College Workshops & Internship Opportunities</h2>
           <p className="apx-muted">Hands-on learning, technology exposure and career-readiness programs for campus groups.</p>
           {CollegeCards()}
         </section>}
