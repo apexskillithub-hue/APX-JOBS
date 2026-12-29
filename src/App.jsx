@@ -3541,6 +3541,17 @@ function App() {
   }
 
   function AdminDashboard() {
+    const departmentTotal = Math.max(1, trainingStudents.length + colleges.length + staffEmployees.length + allJobs.length + companyEmpanelments.length)
+    let departmentCursor = 0
+    const departmentDonut = 'conic-gradient(' + [
+      [trainingStudents.length, '#4285f4'], [colleges.length, '#8b5cf6'],
+      [staffEmployees.length, '#f59e0b'], [allJobs.length, '#ec4899'],
+      [companyEmpanelments.length, '#14b8a6']
+    ].map(([value, color]) => {
+      const start = departmentCursor
+      departmentCursor += Number(value) / departmentTotal * 100
+      return `${color} ${start}% ${departmentCursor}%`
+    }).join(',') + ')'
     return (
       <section className="apx-section apx-admin-dashboard">
         <h2>APX JOBS — Super Admin Dashboard</h2>
@@ -3564,7 +3575,7 @@ function App() {
               ['Training',trainingStudents.length,'#4285f4'],['Colleges',colleges.length,'#8b5cf6'],['Employees',staffEmployees.length,'#f59e0b'],['Jobs',allJobs.length,'#ec4899'],['Empanelment',companyEmpanelments.length,'#14b8a6']
             ].map(([label,value,color])=><div className="apx-enterprise-bar-row" key={label}><label>{label}</label><div className="apx-enterprise-bar-track"><span style={{width:(Math.max(0,Number(value))/Math.max(1,trainingStudents.length,colleges.length,staffEmployees.length,allJobs.length,companyEmpanelments.length)*100)+'%',background:color}}/></div><b>{value}</b></div>)}
           </div>
-          <div className="apx-enterprise-panel"><div className="apx-enterprise-panel-head"><div><b>Department Snapshot</b><small>Current records by department</small></div></div><div className="apx-enterprise-donut"></div>
+          <div className="apx-enterprise-panel"><div className="apx-enterprise-panel-head"><div><b>Department Snapshot</b><small>Current records by department</small></div></div><div className="apx-enterprise-donut" style={{background:departmentDonut}}></div>
             <div className="apx-enterprise-snapshot">{[['Training',trainingStudents.length,'#4285f4'],['Colleges',colleges.length,'#8b5cf6'],['HRMS',staffEmployees.length,'#f59e0b'],['Jobs',allJobs.length,'#ec4899'],['Empanelment',companyEmpanelments.length,'#14b8a6']].map(([n,v,c])=><span key={n}><i style={{background:c}}/>{n}<b>{v}</b></span>)}</div>
           </div>
         </section>
