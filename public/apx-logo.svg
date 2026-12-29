@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title id="title">APX</title><desc id="desc">Original APX silver lettermark with a red forward swoosh.</desc>
-<defs>
- <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#15171c"/><stop offset=".48" stop-color="#aeb4bf"/><stop offset="1" stop-color="#30343b"/></linearGradient>
- <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7777"/><stop offset=".45" stop-color="#f00018"/><stop offset="1" stop-color="#79000b"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
-</defs>
-<path d="M92 424 229 75Q237 55 256 55t27 20l137 349h-91L256 184 183 424Z" fill="#000" opacity=".38" filter="url(#shadow)"/>
-<path d="M92 424 229 75Q237 55 256 55t27 20l137 349h-91L256 184 183 424Z" fill="url(#silver)" stroke="#15171c" stroke-width="5" stroke-linejoin="round"/>
-<path d="M183 424 210 355h94l27 69h-89l-12-31-15 31Z" fill="#15171c"/>
-<path d="M36 405Q147 292 276 246Q375 210 478 171Q440 233 355 277Q232 341 36 405Z" fill="url(#red)" stroke="#ff3b49" stroke-width="4" stroke-linejoin="round"/>
-<path d="M42 399Q175 293 315 246" fill="none" stroke="#ffb2b7" stroke-width="5" opacity=".75"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+<title id="title">APX WORK'S multicolour A logo</title>
+<desc id="desc">A clean multicolour letter A mark in red, yellow, green, blue and teal.</desc>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M80 19 C74 19 69 23 66 29 L24 112" stroke="#F4B400" stroke-width="25"/>
+  <path d="M24 112 C18 124 27 139 41 139 C50 139 57 133 62 123" stroke="#34A853" stroke-width="25"/>
+  <path d="M80 19 C87 19 92 23 96 31 L137 112" stroke="#4285F4" stroke-width="25"/>
+  <path d="M137 112 C144 125 135 139 121 139 C112 139 105 133 100 123" stroke="#00A6A6" stroke-width="25"/>
+  <path d="M66 29 C69 17 75 12 83 12 C92 12 98 20 96 31" stroke="#EA4335" stroke-width="25"/>
+</g>
 </svg>
