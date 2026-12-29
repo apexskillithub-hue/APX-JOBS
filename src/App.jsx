@@ -30,7 +30,7 @@ function getFestivalTheme(date = new Date()) {
     { start: '02-14', end: '02-14', key: 'valentine', title: 'Happy Valentine’s Day!', icons: ['❤️', '💝', '🌹'], message: 'Celebrate connection and kindness' },
     { start: '08-15', end: '08-15', key: 'independence', title: 'Happy Independence Day!', icons: ['🇮🇳', '🕊️', '✨'], message: 'Freedom • Unity • Progress' },
     { start: '10-02', end: '10-02', key: 'gandhi', title: 'Gandhi Jayanti', icons: ['🕊️', '🇮🇳', '🌼'], message: 'Truth • Peace • Non-violence' },
-    { start: '12-20', end: '12-31', key: 'christmas', title: 'Merry Christmas from APX!', icons: ['🎄', '🦌', '⛄', '🎁'], message: 'Christmas Wishes • New Opportunities • Bright Careers' }
+    { start: '12-20', end: '12-31', key: 'christmas', title: 'Merry Christmas from APX WORKS!', icons: ['🎄', '🦌', '⛄', '🎁'], message: 'Christmas Wishes • New Opportunities • Bright Careers' }
   ]
 
   const festivals2027 = [
@@ -55,7 +55,7 @@ function getFestivalTheme(date = new Date()) {
   const events = year === 2027 ? [...annual, ...festivals2027] : annual
   const event = events.find(item => key >= item.start && key <= item.end)
   if (event) return event
-  return { key: 'default', title: 'Welcome to APX JOBS', icons: ['💼', '🚀', '✨'], message: 'Build Skills • Grow Careers • Find Opportunities' }
+  return { key: 'default', title: 'Welcome to APX WORKS', icons: ['💼', '🚀', '✨'], message: 'Build Skills • Grow Careers • Find Opportunities' }
 }
 
 const courses = [
@@ -1571,6 +1571,21 @@ html,body,#root{min-height:100%;background:#f7faf8}
   #root .apx-app footer.apx-footer .apx-footer-brands{font-size:19px!important}
 }
 
+
+/* APX year-end palette: navy, blue and gold (no green) */
+.apx-app[data-festival="christmas"]{
+  --fest-primary:#17406b;--fest-secondary:#10243b;--fest-accent:#d8b56b;
+  --fest-bg:#071d3b;--fest-ink:#f3f8ff;--fest-card:#12345b;
+}
+.apx-app[data-festival="christmas"] .apx-main{background:#0b1b30!important}
+.apx-app[data-festival="christmas"] .apx-festive-banner{
+  background:linear-gradient(100deg,#0b1b30,#17406b,#0b1b30)!important;
+  color:#f3f8ff!important;border-color:#d8b56b!important;
+}
+.apx-app[data-festival="christmas"] .apx-footer{
+  background:#091522!important;color:#f3f8ff!important;border-color:#d8b56b!important;
+}
+
 `
 
 function Field({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
@@ -3063,7 +3078,7 @@ function App() {
         <button className="apx-clean-brand" type="button" onClick={() => setPage('home')} aria-label="APX Home">
           <span className="apx-brand-stack">
             <img className="apx-brand-mark" src="/apx-logo.svg" alt="Original APX team and monogram logo" />
-            <span className="apx-brand-name">APX</span>
+            <span className="apx-brand-name">APX WORKS</span>
             <span className="apx-brand-tagline">LET'S WORK TOGETHER</span>
           </span>
         </button>
@@ -4487,9 +4502,11 @@ function App() {
       </main>
 
       <footer className="apx-footer">
-        <div className="apx-footer-brands"><strong className="apx-footer-works">APX</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
+        <div className="apx-footer-brands"><strong className="apx-footer-works">APX WORKS</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
+        <p><strong>LEARN | BUILD | GROW</strong></p>
         <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
-        <p>© {new Date().getFullYear()} APX. All rights reserved.</p>
+        <p><strong>Government Registered MSME</strong> · Udyam Registration No.: UDYAM-TS-02-0401934</p>
+        <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
       </footer>
       </div>
     </>
