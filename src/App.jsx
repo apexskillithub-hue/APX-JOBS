@@ -3735,12 +3735,109 @@ function App() {
   }
 
   function AdminDashboard() {
+    const [dashboardSection, setDashboardSection] = useState('Dashboard')
+    const [dashboardSearch, setDashboardSearch] = useState('')
+    const studentsCount = Array.isArray(trainingStudents) ? trainingStudents.length : 0
+    const collegesCount = Array.isArray(colleges) ? colleges.length : 0
+    const placementCount = Array.isArray(adminCandidates)
+      ? adminCandidates.filter(item => ['placed', 'selected', 'joined'].includes(String(item.status || item.placement_status || '').toLowerCase())).length
+      : 0
+    const dashboardModules = [
+      { name: 'Training Management', icon: '🎓', tint: 'blue', desc: 'Students, batches and attendance' },
+      { name: 'Placements', icon: '👥', tint: 'green', desc: 'Candidate placement progress' },
+      { name: 'Jobs & Careers', icon: '💼', tint: 'purple', desc: 'Job listings and applications' },
+      { name: 'HRMS Portal', icon: '🧑‍💼', tint: 'pink', desc: 'Employees and staff operations' },
+      { name: 'Financial Information', icon: '₹', tint: 'orange', desc: 'Collections and expenses' },
+      { name: 'Colleges', icon: '🏛️', tint: 'cyan', desc: 'College partners and workshops' },
+      { name: 'Empanelment', icon: '🛡️', tint: 'teal', desc: 'Companies and candidate profiles' },
+      { name: 'Recycle Bin', icon: '🗑️', tint: 'slate', desc: 'Review deleted records' },
+      { name: 'Analytics & Reports', icon: '📊', tint: 'indigo', desc: 'Business reports and insights' },
+      { name: 'Settings & Security', icon: '⚙️', tint: 'slate', desc: 'Admin preferences and access' }
+    ]
+    const filteredModules = dashboardModules.filter(item => item.name.toLowerCase().includes(dashboardSearch.toLowerCase()))
+    const goToModule = name => setDashboardSection(name)
     return (
-      <section
-        className="apx-section apx-admin-dashboard"
-        aria-label="Blank Admin Workspace"
-        style={{ minHeight: '70vh' }}
-      />
+      <section className="apx-admin-shell" aria-label="APX WORK'S Admin Dashboard">
+        <style>{`
+          .apx-admin-shell{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:calc(100vh - 110px);margin:0;gap:0;background:#f3f6fc;color:#13294b;border:1px solid #e5ebf5;border-radius:18px;overflow:hidden;font-family:Inter,Arial,sans-serif}
+          .apx-admin-side{background:linear-gradient(180deg,#08275c,#073777);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:8px}
+          .apx-admin-brand{text-align:center;padding:4px 4px 22px;border-bottom:1px solid #ffffff2b;margin-bottom:8px}
+          .apx-admin-brand-mark{font-size:48px;font-weight:900;line-height:1;background:linear-gradient(135deg,#4285f4,#34a853,#fbbc04,#ea4335);background-clip:text;-webkit-background-clip:text;color:transparent}
+          .apx-admin-brand strong{display:block;font-size:18px;letter-spacing:.4px;margin-top:5px}.apx-admin-brand small{font-size:9px;letter-spacing:2px;color:#c7d9f5}
+          .apx-admin-nav{display:flex;align-items:center;gap:11px;width:100%;text-align:left;color:#eaf2ff;background:transparent;border:0;border-radius:11px;padding:12px 11px;font-size:13px}
+          .apx-admin-nav:hover,.apx-admin-nav.active{background:#0878ed;color:white;transform:none}.apx-admin-nav span:first-child{font-size:17px;width:23px;text-align:center}
+          .apx-admin-side-note{margin-top:auto;background:#ffffff12;border:1px solid #ffffff1c;border-radius:14px;padding:15px 12px;text-align:center;font-size:12px;line-height:1.6}
+          .apx-admin-side-note b{display:block;font-size:14px;margin:5px 0}.apx-admin-side-note span{color:#bcd5ff}
+          .apx-admin-main{min-width:0;padding:20px 24px 26px;background:linear-gradient(145deg,#f7f9fe,#edf3fc)}
+          .apx-admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
+          .apx-admin-search{width:min(520px,65%);padding:12px 17px;border:1px solid #dce5f2;border-radius:14px;background:#fff;box-shadow:0 2px 8px #163c6b0a;outline:none}
+          .apx-admin-user{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}.apx-admin-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#dceaff;color:#1457a6;font-size:17px;font-weight:800}
+          .apx-admin-welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:17px}.apx-admin-welcome h1{font-size:clamp(22px,3vw,30px);margin:0 0 5px;letter-spacing:-.8px;color:#102b55}.apx-admin-welcome p{margin:0;color:#6c7d97;font-size:14px}
+          .apx-admin-date{font-size:12px;color:#526782;background:#fff;border:1px solid #dfe7f2;padding:10px 13px;border-radius:12px;white-space:nowrap}
+          .apx-admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+          .apx-admin-kpi{position:relative;overflow:hidden;padding:18px;border-radius:15px;color:#fff;min-height:116px;box-shadow:0 8px 18px #173c6b18}
+          .apx-admin-kpi:nth-child(1){background:linear-gradient(120deg,#0868dc,#168ef5)}.apx-admin-kpi:nth-child(2){background:linear-gradient(120deg,#0ba66b,#20c997)}.apx-admin-kpi:nth-child(3){background:linear-gradient(120deg,#7042d9,#9659f5)}.apx-admin-kpi:nth-child(4){background:linear-gradient(120deg,#ed9900,#ffbd24)}
+          .apx-admin-kpi .symbol{font-size:22px;opacity:.95}.apx-admin-kpi strong{display:block;font-size:27px;margin:5px 0 2px}.apx-admin-kpi small{font-size:12px;opacity:.92}
+          .apx-admin-panels{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:15px}
+          .apx-admin-panel{background:#fff;border:1px solid #e1e9f4;border-radius:16px;padding:17px;box-shadow:0 4px 14px #1b3b6410;min-width:0}
+          .apx-admin-panel h3{font-size:16px;margin:0 0 7px;color:#172d50}.apx-admin-panel p{font-size:12px;color:#7a8aa2;margin:0}
+          .apx-admin-chart-empty{height:145px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#8998ad;font-size:12px;border-bottom:1px dashed #dfe7f1;margin-top:10px}
+          .apx-admin-chart-empty .chart-icon{font-size:28px;opacity:.65}
+          .apx-admin-lower{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+          .apx-admin-module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+          .apx-admin-module{border:1px solid #e7edf5;border-radius:12px;padding:12px 8px;background:#fff;text-align:center;min-width:0;color:#203653}
+          .apx-admin-module:hover{border-color:#9bbbe8;box-shadow:0 4px 12px #1b3b6412;transform:translateY(-2px)}
+          .apx-admin-module .module-icon{font-size:22px;display:block;margin-bottom:5px}.apx-admin-module b{font-size:11px;display:block;line-height:1.35}.apx-admin-module small{display:block;font-size:10px;color:#7c8ba1;margin-top:4px}
+          .apx-admin-empty-activity{display:flex;align-items:center;justify-content:center;min-height:150px;text-align:center;color:#8795a9;font-size:12px;line-height:1.6}
+          .apx-admin-empty-activity span{font-size:25px;display:block;margin-bottom:5px}
+          .apx-admin-jobs-banner{background:linear-gradient(125deg,#073a83,#0869d5);color:white;border-radius:15px;padding:18px;display:flex;flex-direction:column;justify-content:center;min-height:190px}
+          .apx-admin-jobs-banner h3{font-size:19px;line-height:1.35;margin:0 0 8px;color:white}.apx-admin-jobs-banner p{font-size:12px;color:#d9e9ff;margin:0 0 14px}
+          .apx-admin-jobs-banner button{align-self:flex-start;border:0;border-radius:20px;background:white;color:#0a4b9d;padding:9px 13px;font-size:11px}
+          .apx-admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 15px}.apx-admin-back{border:0;background:#e5efff;color:#1459aa;border-radius:20px;padding:9px 13px}
+          .apx-admin-module-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.apx-admin-module-detail{background:#fff;border:1px solid #e1e9f4;border-radius:14px;padding:17px}.apx-admin-module-detail h3{margin:8px 0;color:#18365e}.apx-admin-module-detail p{font-size:12px;color:#71819a;line-height:1.6}
+          @media(max-width:1050px){.apx-admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.apx-admin-lower{grid-template-columns:1fr 1fr}.apx-admin-jobs-banner{grid-column:1/-1;min-height:130px}}
+          @media(max-width:760px){.apx-admin-shell{display:block;min-height:0;border-radius:0;border-left:0;border-right:0}.apx-admin-side{padding:10px 10px 8px;gap:7px;position:relative}.apx-admin-brand{display:flex;align-items:center;gap:9px;text-align:left;padding:2px 5px 9px;margin:0}.apx-admin-brand-mark{font-size:30px}.apx-admin-brand strong{font-size:14px;margin:0}.apx-admin-brand small{font-size:8px}.apx-admin-nav-wrap{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.apx-admin-nav{width:auto;flex:0 0 auto;white-space:nowrap;padding:9px 11px;font-size:11px}.apx-admin-side-note{display:none}.apx-admin-main{padding:15px 12px 24px}.apx-admin-topbar{margin-bottom:17px}.apx-admin-search{width:100%;font-size:12px}.apx-admin-user{font-size:11px}.apx-admin-avatar{width:34px;height:34px}.apx-admin-welcome{align-items:flex-start;flex-direction:column}.apx-admin-date{font-size:11px}.apx-admin-kpis{gap:9px}.apx-admin-kpi{padding:13px;min-height:100px}.apx-admin-kpi strong{font-size:23px}.apx-admin-kpi small{font-size:10px}.apx-admin-panels{grid-template-columns:1fr}.apx-admin-lower{grid-template-columns:1fr}.apx-admin-jobs-banner{grid-column:auto;min-height:145px}.apx-admin-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apx-admin-empty-activity{min-height:95px}}
+        `}</style>
+        <aside className="apx-admin-side">
+          <div className="apx-admin-brand"><div className="apx-admin-brand-mark">A</div><div><strong>APX WORK’S</strong><small>LET’S WORK TOGETHER</small></div></div>
+          <div className="apx-admin-nav-wrap">
+            {['Dashboard','Training Management','Placements','Jobs & Careers','HRMS Portal','Financial Information','Colleges','Empanelment','Recycle Bin','Analytics & Reports','Settings & Security'].map((name,i) => (
+              <button key={name} className={`apx-admin-nav ${dashboardSection===name?'active':''}`} onClick={() => goToModule(name)}>
+                <span>{['⌂','🎓','👥','💼','🧑‍💼','₹','🏛️','🛡️','▤','▥','⚙️'][i]}</span><span>{name}</span>
+              </button>
+            ))}
+          </div>
+          <div className="apx-admin-side-note">🚀<b>Grow Together<br/>With APX WORK’S</b><span>Admin Workspace</span></div>
+        </aside>
+        <main className="apx-admin-main">
+          <div className="apx-admin-topbar">
+            <input className="apx-admin-search" placeholder="⌕  Search dashboard modules..." value={dashboardSearch} onChange={e=>setDashboardSearch(e.target.value)} aria-label="Search dashboard modules"/>
+            <div className="apx-admin-user"><div className="apx-admin-avatar">A</div><div>Admin<br/><small style={{color:'#8493a8',fontWeight:500}}>Super Admin</small></div></div>
+          </div>
+          {dashboardSection==='Dashboard' ? <>
+            <div className="apx-admin-welcome"><div><h1>Welcome Back, Admin 👋</h1><p>Here’s what’s happening with APX WORK’S today.</p></div><div className="apx-admin-date">{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</div></div>
+            <div className="apx-admin-kpis">
+              <div className="apx-admin-kpi"><span className="symbol">👥</span><strong>{studentsCount.toLocaleString('en-IN')}</strong><small>Total Students</small></div>
+              <div className="apx-admin-kpi"><span className="symbol">💼</span><strong>{placementCount.toLocaleString('en-IN')}</strong><small>Placed Students</small></div>
+              <div className="apx-admin-kpi"><span className="symbol">🏛️</span><strong>{collegesCount.toLocaleString('en-IN')}</strong><small>Colleges</small></div>
+              <div className="apx-admin-kpi"><span className="symbol">₹</span><strong>₹0</strong><small>Total Revenue · No records yet</small></div>
+            </div>
+            <div className="apx-admin-panels">
+              <div className="apx-admin-panel"><h3>▥ Training Overview</h3><p>Student activity across training programs</p><div className="apx-admin-chart-empty"><span className="chart-icon">📈</span>No training activity to display yet</div></div>
+              <div className="apx-admin-panel"><h3>₹ Finance Dashboard</h3><p>Payment collection overview</p><div className="apx-admin-chart-empty"><span className="chart-icon">◉</span>No finance records yet · ₹0 collected</div></div>
+            </div>
+            <div className="apx-admin-lower">
+              <div className="apx-admin-panel"><h3>🧑‍💼 HRMS Portal</h3><p>Manage your workforce efficiently</p><div className="apx-admin-module-grid">{['Employee Management','Attendance','Leave','Performance'].map((v,i)=><button className="apx-admin-module" key={v} onClick={()=>goToModule('HRMS Portal')}><span className="module-icon">{['🗂️','🗓️','🌴','📈'][i]}</span><b>{v}</b></button>)}</div></div>
+              <div className="apx-admin-panel"><h3>⚡ Quick Access</h3><p>Open a workspace</p><div className="apx-admin-module-grid">{dashboardModules.slice(0,6).map(item=><button className="apx-admin-module" key={item.name} onClick={()=>goToModule(item.name)}><span className="module-icon">{item.icon}</span><b>{item.name}</b></button>)}</div></div>
+              <div className="apx-admin-panel"><h3>◷ Recent Activities</h3><p>Latest updates across APX WORK’S</p><div className="apx-admin-empty-activity"><div><span>📭</span>No recent activities yet</div></div></div>
+              <div className="apx-admin-jobs-banner"><h3>Build Your Career<br/>With APX JOBS</h3><p>100% Placement Assistance</p><button onClick={()=>setDashboardSection('Jobs & Careers')}>Explore Jobs →</button></div>
+            </div>
+          </> : <>
+            <div className="apx-admin-section-head"><div><h1 style={{margin:'0 0 5px',fontSize:25}}>{dashboardSection}</h1><p style={{margin:0,color:'#73839a',fontSize:13}}>APX WORK’S Admin Workspace</p></div><button className="apx-admin-back" onClick={()=>setDashboardSection('Dashboard')}>← Dashboard</button></div>
+            {dashboardSection==='Jobs & Careers' ? <div className="apx-admin-module-detail"><h3>APX JOBS</h3><p>Manage job listings and candidate applications from the Jobs & Careers workspace.</p><button className="apx-admin-back" onClick={()=>setPage('jobs')}>Open Jobs & Careers →</button></div> : <div className="apx-admin-module-list">{(dashboardSection==='HRMS Portal'?['Employee Management','Attendance & Leave','Payroll & Payslips','Employee Performance','Staff Documents','Offer Letter Management']:dashboardSection==='Financial Information'?['Revenue Overview','Fee Collections','Expenses','Payment History','Finance Reports']:dashboardSection==='Training Management'?['Student Records','Training Batches','Attendance','Demo Sessions','Training Reports']:dashboardSection==='Colleges'?['College Partners','Workshops','College Payments','Follow-ups']:dashboardSection==='Placements'?['Eligible Candidates','Interview Tracking','Selected Candidates','Joining Status']:dashboardSection==='Empanelment'?['Company Records','Candidate Profiles','Resume Documents','Follow-ups']:dashboardSection==='Recycle Bin'?['Deleted Students','Deleted Employees','Deleted Colleges','Deleted Jobs']:dashboardSection==='Analytics & Reports'?['Business Overview','Training Reports','Finance Reports','Placement Reports']:['Admin Profile','Staff Access','Role Permissions','Security Settings']).map(label=><div className="apx-admin-module-detail" key={label}><span>◇</span><h3>{label}</h3><p>No records available yet. This workspace is ready for new entries.</p></div>)}</div>}
+          </>}
+        </main>
+      </section>
     )
   }
 
