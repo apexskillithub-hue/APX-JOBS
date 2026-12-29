@@ -69,18 +69,8 @@ const courses = [
 ]
 
 const collegeServices = [
-  { name: 'Full Stack Web Development Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'HTML, CSS, JavaScript, React, Node.js and practical project exposure.' },
-  { name: 'Python Programming Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Python fundamentals, programming exercises and mini projects.' },
-  { name: 'AI & Machine Learning Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Artificial Intelligence and Machine Learning fundamentals with practical exposure.' },
-  { name: 'Data Analytics Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Excel, SQL, Power BI and data analysis projects.' },
-  { name: 'Cyber Security Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Cyber security fundamentals, security awareness and practical learning.' },
-  { name: 'Software Testing Internship', fee: 1999, category: 'IT', duration: '4 Weeks', description: 'Manual testing, test cases and software quality assurance basics.' },
-  { name: 'HR & Recruitment Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'HR operations, recruitment process, screening and interview coordination.' },
-  { name: 'Digital Marketing Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Digital marketing, social media and online campaign fundamentals.' },
-  { name: 'Business Administration Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Business operations, administration and professional skills.' },
-  { name: 'Business Development Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Business development, communication and client relationship skills.' },
-  { name: 'Finance & Accounting Internship', fee: 1999, category: 'Non-IT', duration: '4 Weeks', description: 'Finance, accounting and basic business reporting exposure.' },
-  { name: 'College Workshops', fee: 3500, category: 'College Program', duration: 'As per college schedule', description: 'Customised college workshops covering AI tools, AI content and video creation, website creation, coding, resume building, interview skills and career guidance. Internship opportunities will be provided after workshop completion. Topics and schedule can be tailored to college requirements.' }
+  { name: 'IT College Workshop', fee: 4999, category: 'IT', duration: 'As per college schedule', description: 'Practical workshops covering coding, web development, AI tools, AI content creation, website creation and career-ready technical skills. Internship opportunities will be provided to participating students after the workshop.' },
+  { name: 'Non-IT College Workshop', fee: 3499, category: 'Non-IT', duration: 'As per college schedule', description: 'Practical workshops covering communication, resume building, interview preparation, HR and recruitment basics, digital skills and career guidance. Internship opportunities will be provided to participating students after the workshop.' }
 ]
 
 const companyOpenings = []
@@ -4656,7 +4646,7 @@ function App() {
 
         {page === 'college' && (
           <section className="apx-section">
-            <h2>College Programs</h2><p>Internships and workshops for colleges and students.</p>
+            <h2>College Workshops</h2><p>Practical IT and Non-IT workshops for college students, with internship opportunities for participating students.</p>
             {CollegeCards()}
             <div className="apx-card"><h3>For Colleges</h3><p>Contact APX to discuss campus programs, student batches and workshop scheduling.</p>
               <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'College Partnership Enquiry' }); setPage('enquiry') }}>College Partnership Enquiry</button>
