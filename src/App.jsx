@@ -4532,7 +4532,7 @@ function App() {
 
           <section className="apx-netlify-section apx-netlify-training" id="training">
             <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">LEARN WITH APX</p><h2>Build skills. Prepare for opportunity.</h2><p>Practical concepts, guided learning and career readiness.</p></div>
-            <div className="apx-netlify-feature"><div><span className="apx-netlify-pill">PRACTICAL IT TRAINING</span><h3>Learn with purpose. Grow with confidence.</h3><p>Practical, career-focused learning pathways designed around learner goals and the programmes currently available.</p><p className="apx-netlify-muted">Course availability, schedules and fees are shared directly. Contact us for upcoming batches.</p><button className="apx-netlify-primary" onClick={() => setPage('training')}>Ask About Training</button></div><div className="apx-netlify-feature-art" aria-hidden="true">01 <span>LEARN<br/>BUILD<br/>GROW</span></div></div>
+            <div className="apx-netlify-feature"><div><span className="apx-netlify-pill">PRACTICAL IT TRAINING</span><h3>Learn with purpose. Grow with confidence.</h3><p>Practical, career-focused learning pathways designed around learner goals and the programmes currently available.</p><p className="apx-netlify-muted">Course availability, schedules and fees are shared directly. Contact us for upcoming batches.</p><button className="apx-netlify-primary" onClick={() => setPage('training')}>Ask About Training</button></div><div className="apx-netlify-feature-art" aria-hidden="true">01 <span>LEARN | BUILD | GROW</span></div></div>
           </section>
 
           <section className="apx-netlify-section" id="hire">
