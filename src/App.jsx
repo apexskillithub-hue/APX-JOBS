@@ -1904,7 +1904,7 @@ function App() {
     year_of_study: '', registration_status: 'Registered', attendance_status: 'Pending',
     payment_status: 'Not Applicable', amount_paid: '0', certificate_issued: false, notes: ''
   })
-  const [demoSessionForm, setDemoSessionForm] = useState({ full_name: '', mobile: '', email: '', course_name: 'Java + AI', reference_source: '', demo_date: new Date().toISOString().slice(0, 10), attendance_status: 'Pending', status: 'Interested', notes: '' })
+  const [demoSessionForm, setDemoSessionForm] = useState({ full_name: '', mobile: '', email: '', course_name: 'Full Stack Development', reference_source: '', demo_date: new Date().toISOString().slice(0, 10), attendance_status: 'Pending', status: 'Interested', notes: '' })
   const [financeUnlocked, setFinanceUnlocked] = useState(false)
   const [financeChangeOpen, setFinanceChangeOpen] = useState(false)
   const [financePassword, setFinancePassword] = useState('')
@@ -1912,7 +1912,7 @@ function App() {
   const [financeConfirmPassword, setFinanceConfirmPassword] = useState('')
   const [financeExpenseForm, setFinanceExpenseForm] = useState({ expense_date: new Date().toISOString().slice(0, 10), category: 'Rent', description: '', amount: '' })
   const [trainingStudentForm, setTrainingStudentForm] = useState({
-    full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
+    full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Full Stack Development',
     course_fee: '14999', batch_name: '', training_start_date: '',
     training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
   })
@@ -2654,7 +2654,7 @@ function App() {
     const { error } = await supabase.from('training_students').insert(payload)
     if (error) return notice(error.message, true)
     setTrainingStudentForm({
-      full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Java + AI',
+      full_name: '', mobile: '', email: '', training_category: 'IT', course_name: 'Full Stack Development',
       course_fee: '18999', batch_name: '', training_start_date: '',
       training_end_date: '', status: 'Enrolled', notes: '', reference_source: ''
     })
@@ -2822,7 +2822,7 @@ function App() {
     if (!demoSessionForm.full_name.trim() || !demoSessionForm.mobile.trim()) return notice('Demo student name and mobile enter cheyyandi.', true)
     const { error } = await supabase.from('apx_demo_sessions').insert({ ...demoSessionForm, created_by: session.user.id, email: demoSessionForm.email || null, reference_source: demoSessionForm.reference_source || null, notes: demoSessionForm.notes || null })
     if (error) return notice(error.message, true)
-    setDemoSessionForm({ full_name: '', mobile: '', email: '', course_name: 'Java + AI', reference_source: '', demo_date: new Date().toISOString().slice(0, 10), attendance_status: 'Pending', status: 'Interested', notes: '' })
+    setDemoSessionForm({ full_name: '', mobile: '', email: '', course_name: 'Full Stack Development', reference_source: '', demo_date: new Date().toISOString().slice(0, 10), attendance_status: 'Pending', status: 'Interested', notes: '' })
     notice('Demo session record saved.')
     await loadAdmin({ silent: true })
   }
