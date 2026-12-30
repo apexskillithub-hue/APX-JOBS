@@ -7,6 +7,7 @@ Separate Expo / React Native app for APX WORK'S administrators. It uses the exis
 - Authorization check against `public.app_admins` for every signed-in user
 - Dashboard counts for candidates, companies, jobs, applications, course enquiries, and training students
 - Read-only lists for jobs, applications, course enquiries, and training students
+- Final-Year Projects: student intake, project scope, quotation and advance/balance tracking, mentor assignment, milestones/status, demo and delivery dates, and handover links
 - Session persistence with AsyncStorage
 - Android APK build profile through EAS
 
