@@ -1450,6 +1450,19 @@ html,body,#root{min-height:100%;background:#f7faf8}
 }
 
 
+/* Keep APX WORK'S logo area fully transparent in every theme */
+#root .apx-app .apx-clean-brand,
+#root .apx-app .apx-clean-brand .apx-brand-mark,
+#root .apx-app .apx-clean-brand .apx-brand-stack,
+#root .apx-app .apx-clean-brand .apx-brand-name,
+#root .apx-app .apx-clean-brand .apx-brand-tagline{
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border:0!important;
+  outline:0!important;
+}
+
 /* Dark-mode-only contrast corrections for brand, about and contact sections */
 #root .apx-app[data-theme="dark"] .apx-clean-nav{
   background:#10243a!important;color:#edf4ff!important;
