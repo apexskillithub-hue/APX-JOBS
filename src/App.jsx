@@ -24,6 +24,16 @@ function getFestivalTheme(date = new Date()) {
   const key = `${p.month}-${p.day}`
   const year = Number(p.year)
 
+  // Show a seasonal advance greeting now, then automatically return to the usual theme.
+  if ((year === 2026 && key === '12-31') || (year === 2027 && key <= '01-16')) {
+    return {
+      key: 'sankranti',
+      title: year === 2027 && key >= '01-14' ? 'Happy Makara Sankranti!' : 'Advance Happy Makara Sankranti!',
+      icons: ['🪁', '🌾', '☀️'],
+      message: 'Bhogi • Makara Sankranti • Kanuma'
+    }
+  }
+
   const annual = [
     { start: '01-01', end: '01-03', key: 'new-year', title: 'Happy New Year!', icons: ['🎆', '✨', '🥳'], message: 'New Year • New Goals • New Careers' },
     { start: '01-26', end: '01-26', key: 'republic', title: 'Happy Republic Day!', icons: ['🇮🇳', '🧡', '💚'], message: 'Celebrating the spirit of India' },
@@ -4948,6 +4958,59 @@ function App() {
 @media(max-width:760px){#root .apx-app.is-admin .apx-admin-shell{display:flex!important;flex-direction:column!important;min-height:100dvh}#root .apx-app.is-admin .apx-admin-side{position:sticky;top:0;width:100%;height:auto;z-index:100;padding:9px 10px!important;gap:5px!important;overflow:hidden}#root .apx-app.is-admin .apx-admin-brand{padding:2px 5px!important;gap:7px}#root .apx-app.is-admin .apx-admin-brand img{height:28px;width:28px}#root .apx-app.is-admin .apx-admin-brand strong{font-size:14px!important}#root .apx-app.is-admin .apx-admin-nav-wrap{flex-direction:row!important;overflow-x:auto!important;scrollbar-width:thin;padding-bottom:4px}#root .apx-app.is-admin .apx-admin-nav{flex:0 0 auto;width:auto!important;padding:9px 10px!important;font-size:12px!important}#root .apx-app.is-admin .apx-admin-side-actions{display:flex;position:absolute;top:7px;right:7px;border:0;padding:0;margin:0}#root .apx-app.is-admin .apx-admin-side-actions button{font-size:10px!important;padding:6px!important;gap:3px}#root .apx-app.is-admin .apx-admin-main{padding:13px!important;width:100%;box-sizing:border-box}#root .apx-app.is-admin .apx-analytics-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px}#root .apx-app.is-admin .apx-admin-top-actions .apx-admin-user{display:none}#root .apx-app.is-admin .apx-admin-heading h1{font-size:23px!important}#root .apx-app.is-admin .apx-quick-modules{grid-template-columns:repeat(3,minmax(0,1fr))}#root .apx-app.is-admin .apx-ring-wrap{justify-content:center}#root .apx-app.is-admin .apx-admin-panel{padding:13px!important}#root .apx-app.is-admin .apx-chart-legend{font-size:10px}#root .apx-app.is-admin .apx-admin-drawer{z-index:10000}}
 @media(max-width:360px){#root .apx-app.is-admin .apx-admin-side-actions button span:first-child{display:none}#root .apx-app.is-admin .apx-admin-side-actions button{padding:5px!important}}
 
+
+/* Makara Sankranti: seasonal, self-contained and accessible in both device themes. */
+#root .apx-app .apx-sankranti{
+  --sk-ink:#602b12;--sk-wish:#704025;--sk-gold:#e7a229;--sk-seal:#8b3c14;
+  position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+  padding:41px clamp(82px,17vw,260px) 33px;min-height:212px;text-align:center;
+  background:radial-gradient(ellipse at 50% 5%,#fff9e7 0%,transparent 65%),linear-gradient(112deg,#ffdfa5 0%,#fff3d6 35%,#fff4dd 65%,#fbc77f 100%)!important;
+  border-bottom:3px solid #dd9432;color:var(--sk-ink)!important;
+}
+#root .apx-app .apx-sankranti-content{position:relative;z-index:3;width:100%;max-width:790px;margin:auto}
+#root .apx-app .apx-sankranti-days{color:var(--sk-seal)!important;-webkit-text-fill-color:var(--sk-seal)!important;font-size:clamp(10px,1.35vw,14px);font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin:0 0 9px;line-height:1.5}
+#root .apx-app .apx-sankranti h2{color:var(--sk-ink)!important;-webkit-text-fill-color:var(--sk-ink)!important;font-family:Georgia,'Times New Roman',serif;font-size:clamp(29px,4.3vw,55px)!important;font-weight:700;letter-spacing:-.035em;line-height:1.08;margin:0 0 11px}
+#root .apx-app .apx-sankranti-wish{color:var(--sk-wish)!important;-webkit-text-fill-color:var(--sk-wish)!important;max-width:570px;margin:0 auto;font-size:clamp(13px,1.5vw,17px);line-height:1.6}
+#root .apx-app .apx-sankranti-signoff{color:var(--sk-seal)!important;-webkit-text-fill-color:var(--sk-seal)!important;margin-top:12px;font-size:11px;letter-spacing:.02em}
+#root .apx-app .apx-sankranti-signoff strong{color:var(--sk-seal)!important;-webkit-text-fill-color:var(--sk-seal)!important;letter-spacing:.08em;font-weight:800}
+#root .apx-app .apx-sankranti-garland{position:absolute;inset:0 0 auto;height:24px;pointer-events:none;z-index:2;background:radial-gradient(circle at 10px 1px,#1a754c 0 4px,transparent 5px) 0 0/20px 12px repeat-x,radial-gradient(circle at 10px 8px,#ee8b13 0 5px,#ffbb39 6px 8px,transparent 9px) 0 2px/20px 21px repeat-x;filter:drop-shadow(0 2px 2px #7a40002c)}
+#root .apx-app .apx-sankranti-art{position:absolute;z-index:1;top:20px;bottom:0;width:min(24%,300px);pointer-events:none}
+#root .apx-app .apx-sankranti-left{left:0}
+#root .apx-app .apx-sankranti-right{right:0}
+#root .apx-app .apx-sankranti-kite{position:absolute;width:var(--kite-size);height:var(--kite-size);transform:rotate(var(--kite-angle));transform-origin:50% 50%;filter:drop-shadow(2px 5px 4px #703f2229)}
+#root .apx-app .apx-sankranti-kite>span{display:block;position:absolute;inset:0;background:conic-gradient(from 90deg,var(--kite-a) 0 25%,var(--kite-b) 0 50%,var(--kite-a) 0 75%,var(--kite-b) 0);clip-path:polygon(50% 0,100% 43%,50% 100%,0 43%);box-shadow:inset 0 0 0 1px #fff5}
+#root .apx-app .apx-sankranti-kite>span:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(50% - .7px),#fff9 50%,transparent calc(50% + .7px)),linear-gradient(180deg,transparent 42%,#fff7 43%,transparent 44%)}
+#root .apx-app .apx-sankranti-kite:after{content:"";position:absolute;width:35%;height:80%;top:95%;left:49%;border-left:1.5px solid #975929;transform:rotate(15deg);border-radius:50%;opacity:.6}
+#root .apx-app .kite-one{--kite-size:clamp(47px,8vw,102px);--kite-angle:-17deg;--kite-a:#cc3b3c;--kite-b:#f5aa24;top:12%;left:22%}
+#root .apx-app .kite-two{--kite-size:clamp(27px,4.8vw,65px);--kite-angle:15deg;--kite-a:#147e70;--kite-b:#47b3a1;top:2%;left:65%}
+#root .apx-app .kite-three{--kite-size:clamp(48px,8vw,108px);--kite-angle:19deg;--kite-a:#265c98;--kite-b:#f6bd3d;top:8%;right:23%}
+#root .apx-app .kite-four{--kite-size:clamp(28px,4.8vw,60px);--kite-angle:-12deg;--kite-a:#d84b72;--kite-b:#f6a666;top:37%;right:67%}
+#root .apx-app .apx-sankranti-sun{position:absolute;bottom:-25%;left:-14%;width:85%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffe3a1 0 32%,#f7b74b 33% 34%,#f9d181 35% 48%,#eaaa40 49% 50%,transparent 51%);opacity:.7;transform:rotate(-9deg)}
+#root .apx-app .apx-sankranti-rangoli{position:absolute;right:-10%;bottom:-34%;width:80%;aspect-ratio:1;border:2px solid #faefc0;border-radius:50%;background:repeating-conic-gradient(from 15deg,#cf4a50 0 15deg,#f2bc3d 15deg 30deg,#1a8b75 30deg 45deg,#f9e2ad 45deg 60deg);box-shadow:0 0 0 5px #d98c38,0 0 0 9px #fff0c7;opacity:.93;transform:rotate(7deg)}
+#root .apx-app .apx-sankranti-rangoli:before{content:"";position:absolute;inset:13%;border:3px dotted #fff5dd;border-radius:50%;background:repeating-conic-gradient(from 30deg,#fbd36d 0 20deg,#cd4e46 20deg 40deg,#174f5c 40deg 60deg);box-shadow:0 0 0 3px #ec9840}
+#root .apx-app .apx-sankranti-rangoli i{position:absolute;inset:38%;border:3px solid #f2be44;border-radius:50%;background:#fff2c5;box-shadow:0 0 0 4px #ce4a47}
+#root .apx-app[data-theme="dark"] .apx-sankranti{--sk-ink:#ffebbf;--sk-wish:#f5d9b4;--sk-seal:#ffd084;background:radial-gradient(ellipse at 50% 10%,#56351c 0%,transparent 65%),linear-gradient(115deg,#2d211a,#3e2a20 45%,#382218 70%,#694020)!important;border-bottom-color:#c18a3f}
+#root .apx-app[data-theme="dark"] .apx-sankranti-sun{opacity:.52}
+#root .apx-app[data-festival="sankranti"]:not(.is-admin) .apx-clean-nav{border-bottom-color:#d9a84f!important}
+#root .apx-app[data-festival="sankranti"]:not(.is-admin) footer.apx-footer{border-top:3px solid #dca34e!important}
+#root .apx-app[data-festival="sankranti"][data-theme="light"]:not(.is-admin) .apx-home-hero-expanded{background:linear-gradient(120deg,#fffaf1 0%,#fffcf7 62%,#f2f5f1 100%)!important;border-top:1px solid #e7cfab!important}
+@media(max-width:680px){
+  #root .apx-app .apx-sankranti{min-height:0;padding:35px 28px 25px}
+  #root .apx-app .apx-sankranti-content{max-width:440px}
+  #root .apx-app .apx-sankranti-art{width:19%;opacity:.7;top:24px}
+  #root .apx-app .apx-sankranti-left{left:-12px}
+  #root .apx-app .apx-sankranti-right{right:-12px}
+  #root .apx-app .apx-sankranti-kite{--kite-size:26px}
+  #root .apx-app .kite-two,#root .apx-app .kite-four{display:none}
+  #root .apx-app .apx-sankranti-rangoli{width:90%;bottom:-8%}
+  #root .apx-app .apx-sankranti-sun{width:95%;bottom:-8%}
+  #root .apx-app .apx-sankranti h2{font-size:clamp(27px,7vw,38px)!important;max-width:365px;margin-inline:auto}
+  #root .apx-app .apx-sankranti-wish{max-width:310px}
+  #root .apx-app .apx-sankranti-days{font-size:10px;letter-spacing:.06em}
+  #root .apx-app .apx-sankranti-signoff{max-width:250px;margin-inline:auto;line-height:1.5}
+}
+@media(prefers-reduced-motion:reduce){#root .apx-app .apx-sankranti *{animation:none!important;transition:none!important}}
+
 /* Preserve the APX monogram on mobile: the old broad hero-art span rule
    gave its caption an extra circle, distorting the whole brand mark. */
 #root .apx-app .apx-hero-apx-mark{width:clamp(156px,55%,268px)!important;aspect-ratio:1!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;flex-shrink:0;padding:clamp(14px,3vw,24px)!important;overflow:hidden}
@@ -4957,6 +5020,27 @@ function App() {
       <div className={'apx-app'+(page==='admin'&&role==='admin'?' is-admin':'')} data-theme={themeMode} data-festival={festivalTheme.key}>
 
       {!(page==='admin'&&role==='admin')&&Header()}
+      {!['admin','staff','candidate','company','recruiter','auth','profile-setup','thank-you'].includes(page) && festivalTheme.key === 'sankranti' && (
+        <section className="apx-sankranti" aria-label="Makara Sankranti festival greeting">
+          <div className="apx-sankranti-garland" aria-hidden="true"></div>
+          <div className="apx-sankranti-art apx-sankranti-left" aria-hidden="true">
+            <div className="apx-sankranti-kite kite-one"><span></span></div>
+            <div className="apx-sankranti-kite kite-two"><span></span></div>
+            <div className="apx-sankranti-sun"></div>
+          </div>
+          <div className="apx-sankranti-content">
+            <p className="apx-sankranti-days">{festivalTheme.message}</p>
+            <h2>{festivalTheme.title}</h2>
+            <p className="apx-sankranti-wish">May this harvest festival bring happiness, prosperity and new opportunities.</p>
+            <div className="apx-sankranti-signoff">Warm wishes from <strong>APX WORKS &amp; APX JOBS</strong></div>
+          </div>
+          <div className="apx-sankranti-art apx-sankranti-right" aria-hidden="true">
+            <div className="apx-sankranti-kite kite-three"><span></span></div>
+            <div className="apx-sankranti-kite kite-four"><span></span></div>
+            <div className="apx-sankranti-rangoli"><i></i></div>
+          </div>
+        </section>
+      )}
       {page!=='admin'&&festivalTheme.key === 'new-year' && (
         <section className="apx-festive-banner" aria-label="New Year 2027 celebration">
           <div className="apx-festive-inner">
