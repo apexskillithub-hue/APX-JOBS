@@ -1854,6 +1854,85 @@ function ApxRing({items,totalLabel='Total',format=v=>String(v)}) {
 }
 function ApxEmpty({text='No records yet.'}) { return <p className="apx-chart-empty">{text}</p> }
 
+const employeeIdCardCss = `
+.apx-id-pair{display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:18px;font-family:Inter,Arial,sans-serif;padding:10px 0}
+.apx-id-side{width:272px;max-width:100%;display:flex;flex-direction:column;gap:8px}
+.apx-id-side-label{font-size:13px;font-weight:700;color:var(--dash-muted,#56647a)}
+.apx-id-face{box-sizing:border-box;position:relative;overflow:hidden;isolation:isolate;background:#fff!important;color:#182c45!important;border-radius:13px;border:1px solid #d5dce7;box-shadow:0 9px 18px #071a301b;display:flex;flex-direction:column;align-items:center;height:432px;width:272px;max-width:100%;text-align:center}
+.apx-id-face *{box-sizing:border-box}
+.apx-id-face :is(strong,b,span,div,p,small){color:inherit}
+.apx-id-front:before{content:"";position:absolute;left:0;right:0;top:0;height:185px;z-index:-1;background:linear-gradient(142deg,#edf4ff,#fff 48%,#e9fcf6);clip-path:polygon(0 0,100% 0,100% 65%,0 100%)}
+.apx-id-slot{position:absolute;top:10px;width:43px;height:7px;border-radius:8px;left:50%;transform:translateX(-50%);background:#e5eaf1;border:1px solid #cbd3df}
+.apx-id-brand{display:flex;align-items:center;gap:9px;margin-top:26px;line-height:.9}
+.apx-id-brand img{width:44px;height:44px;object-fit:contain}
+.apx-id-face .apx-id-brand strong{display:block;font-size:33px;font-weight:900;letter-spacing:-1.8px;line-height:.9;color:#182c45!important;-webkit-text-fill-color:#182c45!important}
+.apx-id-face .apx-id-brand span{display:block;font-size:10px;letter-spacing:4.6px;font-weight:850;color:#385c80!important;-webkit-text-fill-color:#385c80!important;margin-top:5px}
+.apx-id-face .apx-id-type{font-size:10px;letter-spacing:.11em;font-weight:800;color:#536c85!important;-webkit-text-fill-color:#536c85!important;margin-top:12px}
+.apx-id-photo{position:relative;width:105px;height:111px;flex-shrink:0;border:3px solid white;border-radius:12px;box-shadow:0 0 0 2px #3b80d3,0 5px 12px #123d6b23;background:#dce9f4!important;overflow:hidden;margin:17px auto 12px;display:grid;place-items:center}
+.apx-id-photo img{width:100%;height:100%;display:block;object-fit:cover}
+.apx-id-photo span{font-size:11px;font-weight:700;color:#47627d!important;-webkit-text-fill-color:#47627d!important}
+.apx-id-face .apx-id-name{font-size:18px;max-width:calc(100% - 16px);font-weight:850;letter-spacing:-.02em;text-align:center;color:#182c45!important;-webkit-text-fill-color:#182c45!important;margin-top:5px;line-height:1.2;overflow-wrap:anywhere}
+.apx-id-face .apx-id-role{color:#1765b0!important;-webkit-text-fill-color:#1765b0!important;font-size:14px;font-weight:700;margin:5px 12px 16px;line-height:1.2;max-width:calc(100% - 20px);overflow-wrap:anywhere}
+.apx-id-information{width:calc(100% - 42px);display:grid;gap:7px;text-align:left;padding:11px 12px;border-top:1px solid #e0e9f1;border-bottom:1px solid #e0e9f1;background:#f5f8fc!important;border-radius:7px;margin-bottom:12px}
+.apx-id-information>div{display:flex;justify-content:space-between;gap:7px;align-items:center}
+.apx-id-face .apx-id-information span{font-size:10px;color:#64758b!important;-webkit-text-fill-color:#64758b!important;white-space:nowrap}
+.apx-id-face .apx-id-information strong{font-size:11px;font-weight:750;color:#182c45!important;-webkit-text-fill-color:#182c45!important;text-align:right;overflow-wrap:anywhere}
+.apx-id-face .apx-id-bottom{margin-top:auto;position:relative;background:#142a45!important;color:#fff!important;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9px;padding:14px 12px 12px;min-height:42px;line-height:1.2}
+.apx-id-face .apx-id-bottom :is(strong,span){font-size:9px;letter-spacing:.04em;font-weight:750;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.apx-id-colorline{position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#ea4335 0 20%,#f4b400 20% 40%,#34a853 40% 60%,#4285f4 60% 80%,#00a6a6 80%)}
+.apx-id-back-brand{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:26px;padding:0 12px 14px;border-bottom:1px solid #dce5ee}
+.apx-id-back-brand img{width:37px;height:37px}
+.apx-id-face .apx-id-back-brand strong{font-size:19px;font-weight:850;letter-spacing:-.03em;color:#182c45!important;-webkit-text-fill-color:#182c45!important}
+.apx-id-back-body{width:100%;padding:15px 20px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;text-align:left}
+.apx-id-face .apx-id-valid{align-self:stretch;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;background:#e8f3fd!important;border-radius:6px;padding:9px;font-size:12px;color:#174e85!important}
+.apx-id-face .apx-id-valid :is(small,b){color:#174e85!important;-webkit-text-fill-color:#174e85!important}.apx-id-valid small{font-size:10px;font-weight:800;letter-spacing:.04em}.apx-id-valid b{font-weight:700}
+.apx-id-face .apx-id-back-body p{font-size:12px;line-height:1.4;color:#40556d!important;-webkit-text-fill-color:#40556d!important;margin:0}
+.apx-id-contact{display:flex;flex-direction:column;width:100%;gap:3px;overflow-wrap:anywhere;padding-top:9px;border-top:1px solid #dce5ee;text-align:left}
+.apx-id-face .apx-id-contact strong{font-size:10px;letter-spacing:.06em;color:#1765b0!important;-webkit-text-fill-color:#1765b0!important;font-weight:800;margin-top:4px}
+.apx-id-face .apx-id-contact span{font-size:11px;color:#283e59!important;-webkit-text-fill-color:#283e59!important;line-height:1.3}
+.apx-id-face .apx-id-sign{align-self:flex-end;text-align:center;margin-top:3px;color:#576d86!important;-webkit-text-fill-color:#576d86!important;font-size:10px}
+.apx-id-sign div{border-bottom:1px solid #69829b;width:112px;height:21px;margin-bottom:4px}
+.apx-id-workspace-form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));align-items:end}
+.apx-id-workspace-form .apx-id-full{grid-column:1/-1}
+.apx-id-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#root .apx-app.is-admin .apx-id-face :is(.apx-id-brand strong,.apx-id-name,.apx-id-information strong,.apx-id-back-brand strong){color:#182c45!important;-webkit-text-fill-color:#182c45!important}
+#root .apx-app.is-admin .apx-id-face .apx-id-brand span{color:#385c80!important;-webkit-text-fill-color:#385c80!important}
+#root .apx-app.is-admin .apx-id-face .apx-id-role{color:#1765b0!important;-webkit-text-fill-color:#1765b0!important}
+#root .apx-app.is-admin .apx-id-face .apx-id-bottom :is(strong,span){color:#fff!important;-webkit-text-fill-color:#fff!important}
+#root .apx-app.is-admin .apx-id-face .apx-id-valid :is(small,b){color:#174e85!important;-webkit-text-fill-color:#174e85!important}
+#root .apx-app.is-admin .apx-id-face .apx-id-back-body p{color:#40556d!important;-webkit-text-fill-color:#40556d!important}
+#root .apx-app.is-admin .apx-id-face .apx-id-contact strong{color:#1765b0!important;-webkit-text-fill-color:#1765b0!important}
+#root .apx-app.is-admin .apx-id-face .apx-id-contact span{color:#283e59!important;-webkit-text-fill-color:#283e59!important}
+#root .apx-app.is-admin .apx-id-face .apx-id-sign{color:#576d86!important;-webkit-text-fill-color:#576d86!important}
+@media(max-width:350px){.apx-id-side,.apx-id-face{width:255px}}
+@media print{@page{size:A4;margin:12mm}html,body{margin:0;background:white;color:#182c45}.apx-id-pair{display:flex;gap:8mm;justify-content:flex-start;padding:0;align-items:flex-start;flex-wrap:nowrap}.apx-id-side{width:272px;flex:0 0 auto;zoom:.75}.apx-id-side-label{display:none}.apx-id-face{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:10px;break-inside:avoid}}
+`
+function ApxEmployeeIdCard({employee,card}) {
+  const zoom=Math.min(3,Math.max(1,Number(card.photo_zoom)||1))
+  const pos=Math.min(100,Math.max(0,Number(card.photo_position??35)))
+  const safePhoto=typeof card.photo_data==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(card.photo_data)?card.photo_data:null
+  const validity=card.valid_until ? card.valid_until.split('-').reverse().join('/') : 'Not specified'
+  return <div className="apx-id-pair" id="apx-employee-id-print">
+    <div className="apx-id-side"><div className="apx-id-side-label">Front</div><article className="apx-id-face apx-id-front" aria-label="Employee ID card front">
+      <div className="apx-id-slot" aria-hidden="true"/>
+      <div className="apx-id-brand"><img src="/apx-logo.svg" alt="APX original logo"/><div><strong>APX</strong><span>WORKS</span></div></div>
+      <div className="apx-id-type">EMPLOYEE IDENTITY CARD</div>
+      <div className="apx-id-photo">{safePhoto?<img src={safePhoto} alt="Employee portrait" style={{objectPosition:'50% '+pos+'%',transform:'scale('+zoom+')',transformOrigin:'50% '+pos+'%'}}/>:<span>PHOTO</span>}</div>
+      <div className="apx-id-name">{card.display_name||employee.full_name}</div><div className="apx-id-role">{card.designation||employee.designation||'Employee'}</div>
+      <div className="apx-id-information"><div><span>Employee ID</span><strong>{employee.employee_code||'Not assigned'}</strong></div>{employee.department&&<div><span>Department</span><strong>{employee.department}</strong></div>}</div>
+      <div className="apx-id-bottom"><span className="apx-id-colorline"/><span>apx-jobs.vercel.app</span><strong>APX WORKS</strong></div>
+    </article></div>
+    <div className="apx-id-side"><div className="apx-id-side-label">Back</div><article className="apx-id-face apx-id-back" aria-label="Employee ID card back">
+      <div className="apx-id-slot" aria-hidden="true"/><div className="apx-id-back-brand"><img src="/apx-logo.svg" alt="APX original logo"/><strong>APX WORKS</strong></div>
+      <div className="apx-id-back-body"><div className="apx-id-valid"><small>VALID UNTIL</small><b>{validity}</b></div>
+        <p>This card is the property of APX WORKS and must be returned when employment ends.</p><p>If found, please contact our HR team.</p>
+        <div className="apx-id-contact"><strong>HR CONTACT</strong><span>hr@apxworks.onmicrosoft.com</span><strong>WEBSITE</strong><span>apx-jobs.vercel.app</span><strong>OPERATIONS</strong><span>Hyderabad, India</span></div>
+        <div className="apx-id-sign"><div/><span>Authorised Signatory</span></div>
+      </div><div className="apx-id-bottom"><span className="apx-id-colorline"/><span>APX WORKS</span><strong>EMPLOYEE ID</strong></div>
+    </article></div>
+  </div>
+}
+
 function App() {
   const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : 'home' })
   const [dashboardSection, setDashboardSection] = useState('Dashboard')
@@ -1954,6 +2033,11 @@ function App() {
   })
   const [trainingStudents, setTrainingStudents] = useState([])
   const [staffEmployees, setStaffEmployees] = useState([])
+  const [idCardForm, setIdCardForm] = useState(null)
+  const [idCardLoading, setIdCardLoading] = useState(false)
+  const [idCardSaving, setIdCardSaving] = useState(false)
+  const [idCardSaved, setIdCardSaved] = useState(false)
+  const idCardRequest = useRef(0)
   const [staffEmployeeForm, setStaffEmployeeForm] = useState({ employee_code: '', full_name: '', mobile: '', email: '', designation: '', department: '', joining_date: new Date().toISOString().slice(0,10), duty_start_time: '09:00', duty_end_time: '18:00', hours_per_day: '8', monthly_salary: '', total_hours_month: '0', salary_month: new Date().toISOString().slice(0,7)+'-01', salary_paid_date: '', salary_status: 'Pending', employment_status: 'Active', notes: '' })
   const [staffPayslips, setStaffPayslips] = useState([])
   const [staffAttendance, setStaffAttendance] = useState([])
@@ -2502,6 +2586,11 @@ function App() {
     setFinanceConfirmPassword('')
     setFinanceChangeOpen(false)
     setAdminPasswordForm({ password:'', confirm:'' })
+    idCardRequest.current += 1
+    setIdCardForm(null)
+    setIdCardLoading(false)
+    setIdCardSaving(false)
+    setIdCardSaved(false)
     setDashboardSection('Dashboard')
     setDashboardSearch('')
     // 'local' leaves other devices (including the APX mobile app) signed in.
@@ -2885,6 +2974,102 @@ function App() {
     if (error) return notice(error.message, true)
     notice('Employee details updated.')
     await loadAdmin({ silent: true })
+  }
+
+  useEffect(() => {
+    if(role==='admin')return
+    idCardRequest.current += 1
+    setIdCardForm(null)
+    setIdCardLoading(false)
+    setIdCardSaving(false)
+    setIdCardSaved(false)
+  }, [role])
+
+  async function openEmployeeIdCard(employeeId) {
+    if (role !== 'admin') return
+    setIdCardSaving(false)
+    const request=++idCardRequest.current
+    setExpandedAdminCard('ID Cards')
+    setIdCardSaved(false)
+    const employee=staffEmployees.find(item=>item.id===employeeId)
+    if (!employee) { setIdCardForm(null);setIdCardLoading(false);return }
+    setIdCardForm({employee_id:employee.id,display_name:employee.full_name||'',designation:employee.designation||'',photo_data:null,photo_zoom:1,photo_position:35,valid_until:''})
+    setIdCardLoading(true)
+    const {data,error}=await supabase.from('apx_employee_id_cards').select('employee_id,display_name,designation,photo_data,photo_zoom,photo_position,valid_until').eq('employee_id',employee.id).maybeSingle()
+    if(request!==idCardRequest.current||!adminLoginAllowed.current)return
+    setIdCardLoading(false)
+    if(error){setIdCardForm(null);return notice('Could not load the private ID card: '+error.message,true)}
+    if(data){setIdCardForm({...data,valid_until:data.valid_until||''});setIdCardSaved(true)}
+  }
+
+  function changeIdCard(field,value) {
+    if(idCardSaving)return
+    setIdCardForm(previous=>previous?{...previous,[field]:value}:previous)
+    setIdCardSaved(false)
+  }
+
+  function selectIdCardPhoto(e) {
+    if(idCardSaving)return
+    const selectedFile=e.target.files?.[0]
+    if(!selectedFile)return
+    if(!['image/jpeg','image/png','image/webp'].includes(selectedFile.type)||selectedFile.size>1000000)return notice('Choose a JPG, PNG or WebP photo under 1 MB.',true)
+    const request=idCardRequest.current
+    const reader=new FileReader()
+    reader.onload=()=>{if(request===idCardRequest.current&&adminLoginAllowed.current){setIdCardForm(previous=>previous?{...previous,photo_data:String(reader.result),photo_zoom:1,photo_position:35}:previous);setIdCardSaved(false)}}
+    reader.onerror=()=>notice('Photo could not be read. Please choose another image.',true)
+    reader.readAsDataURL(selectedFile)
+  }
+
+  async function saveEmployeeIdCard(e) {
+    e.preventDefault()
+    if(role!=='admin'||!idCardForm||idCardLoading||idCardSaving)return
+    const employee=staffEmployees.find(item=>item.id===idCardForm.employee_id)
+    if(!employee?.employee_code)return notice('Assign an employee code in HRMS before saving an ID card.',true)
+    if(employee.employment_status==='Inactive')return notice('Inactive employees cannot be issued a new ID card.',true)
+    if(!idCardForm.display_name.trim()||!idCardForm.designation.trim())return notice('Enter the employee name and designation.',true)
+    const request=idCardRequest.current
+    setIdCardSaving(true)
+    try {
+      const payload={employee_id:employee.id,display_name:idCardForm.display_name.trim(),designation:idCardForm.designation.trim(),photo_data:idCardForm.photo_data||null,photo_zoom:Number(idCardForm.photo_zoom)||1,photo_position:Number(idCardForm.photo_position??35),valid_until:idCardForm.valid_until||null,updated_at:new Date().toISOString()}
+      const {error}=await supabase.from('apx_employee_id_cards').upsert(payload,{onConflict:'employee_id'})
+      if(request!==idCardRequest.current||!adminLoginAllowed.current)return
+      if(error)return notice(error.message,true)
+      setIdCardSaved(true);notice('Employee ID card saved privately.')
+    }finally{if(request===idCardRequest.current)setIdCardSaving(false)}
+  }
+
+  function printEmployeeIdCard() {
+    if(role!=='admin'||!idCardSaved||idCardLoading||idCardSaving)return
+    const employee=staffEmployees.find(item=>item.id===idCardForm?.employee_id)
+    if(!employee?.employee_code||employee.employment_status==='Inactive')return notice('Select an active employee with an employee code.',true)
+    const preview=document.getElementById('apx-employee-id-print')
+    if(!preview)return notice('ID card preview is unavailable.',true)
+    const printWindow=window.open('','_blank','width=760,height=650')
+    if(!printWindow)return notice('Please allow pop-ups to print or save your ID card as PDF.',true)
+    const snapshot=preview.cloneNode(true)
+    snapshot.querySelectorAll('img').forEach(img=>{if(img.getAttribute('src')?.startsWith('/'))img.src=new URL(img.getAttribute('src'),window.location.origin).href})
+    printWindow.document.open()
+    printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APX Employee ID Card</title><style>'+employeeIdCardCss+'</style></head><body>'+snapshot.outerHTML+'</body></html>')
+    printWindow.document.close()
+    const images=Array.from(printWindow.document.images)
+    Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve}))).then(()=>{printWindow.focus();printWindow.print()})
+  }
+
+  function EmployeeIdWorkspace() {
+    const employee=staffEmployees.find(item=>item.id===idCardForm?.employee_id)
+    return <div className="hrms-card"><style>{employeeIdCardCss}</style><div className="apx-workspace-toolbar"><h3>Employee ID Cards</h3><span className="hrms-muted">Private APX admin workspace</span></div>
+      <label>Employee<select disabled={idCardSaving} value={idCardForm?.employee_id||''} onChange={e=>openEmployeeIdCard(e.target.value)}><option value="">Choose an employee</option>{[...staffEmployees].sort((a,b)=>String(a.employee_code||a.full_name).localeCompare(String(b.employee_code||b.full_name))).map(item=><option key={item.id} value={item.id}>{item.employee_code?item.employee_code+' · ':''}{item.full_name}</option>)}</select></label>
+      {idCardLoading?<p className="hrms-muted">Loading private ID card…</p>:employee&&idCardForm?<><form className="apx-id-workspace-form" onSubmit={saveEmployeeIdCard}>
+        <label>Employee code<input readOnly value={employee.employee_code||'Not assigned'}/></label>
+        <label>Name on card<input required maxLength="120" value={idCardForm.display_name} onChange={e=>changeIdCard('display_name',e.target.value)}/></label>
+        <label>Designation<input required maxLength="120" value={idCardForm.designation} onChange={e=>changeIdCard('designation',e.target.value)}/></label>
+        <label>Valid until (optional)<input type="date" value={idCardForm.valid_until||''} onChange={e=>changeIdCard('valid_until',e.target.value)}/></label>
+        <label>Employee photo (JPG / PNG / WebP)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={selectIdCardPhoto}/></label>
+        {idCardForm.photo_data&&<><label>Photo zoom<input type="range" min="1" max="3" step=".05" value={idCardForm.photo_zoom} onChange={e=>changeIdCard('photo_zoom',Number(e.target.value))}/></label><label>Photo vertical position<input type="range" min="0" max="100" value={idCardForm.photo_position} onChange={e=>changeIdCard('photo_position',Number(e.target.value))}/></label></>}
+        <div className="apx-id-full apx-id-actions"><button type="submit" className="apx-train-primary" disabled={idCardSaving||!employee.employee_code||employee.employment_status==='Inactive'}>{idCardSaving?'Saving…':'Save ID Card'}</button><button type="button" className="apx-admin-back" disabled={!idCardSaved||idCardSaving||employee.employment_status==='Inactive'} onClick={printEmployeeIdCard}>Print / Save PDF</button>{idCardSaved&&<span className="hrms-muted">Saved</span>}{idCardForm.photo_data&&<button type="button" className="apx-admin-back" onClick={()=>changeIdCard('photo_data',null)}>Remove Photo</button>}</div>
+        {!employee.employee_code&&<p className="hrms-muted apx-id-full">Assign an employee code before issuing an ID card.</p>}
+      </form><ApxEmployeeIdCard employee={employee} card={idCardForm}/></>:<p className="hrms-muted">Select an employee to automatically generate the front and back of their ID card.</p>}
+    </div>
   }
 
   async function createStaffPayslip(e) {
@@ -4535,7 +4720,8 @@ function App() {
               </> : trainingTab==='Batches' ? <div className="apx-train-card"><h3>Training Batches</h3><div className="apx-train-table-wrap"><table className="apx-train-table"><thead><tr><th>Batch</th><th>Category</th><th>Students</th><th>Courses</th></tr></thead><tbody>{[...new Set(trainingStudents.map(s=>s.batch_name||'Unassigned'))].map(batch=>{const rows=trainingStudents.filter(s=>(s.batch_name||'Unassigned')===batch);return <tr key={batch}><td><b>{batch}</b></td><td>{[...new Set(rows.map(s=>s.training_category))].join(', ')}</td><td>{rows.length}</td><td>{[...new Set(rows.map(s=>s.course_name))].join(', ')}</td></tr>})}</tbody></table>{!trainingStudents.length&&<p className="apx-train-muted">No batches yet. Add a student and assign a batch name.</p>}</div></div> : trainingTab==='Attendance' ? <><div className="apx-train-card"><h3>＋ Mark Attendance</h3><form className="apx-train-form" onSubmit={addTrainingAttendance}><label>Student<select required value={trainingAttendanceForm.student_id} onChange={e=>setTrainingAttendanceForm(p=>({...p,student_id:e.target.value}))}><option value="">Select student</option>{trainingStudents.map(s=><option value={s.id} key={s.id}>{s.full_name} · {s.batch_name||'Unassigned'}</option>)}</select></label><label>Date<input type="date" value={trainingAttendanceForm.attendance_date} onChange={e=>setTrainingAttendanceForm(p=>({...p,attendance_date:e.target.value}))}/></label><label>Status<select value={trainingAttendanceForm.attendance_status} onChange={e=>setTrainingAttendanceForm(p=>({...p,attendance_status:e.target.value}))}><option>Present</option><option>Absent</option><option>Late</option><option>Leave</option></select></label><label>Topic<input value={trainingAttendanceForm.topic} onChange={e=>setTrainingAttendanceForm(p=>({...p,topic:e.target.value}))}/></label><label className="wide">Notes<input value={trainingAttendanceForm.notes} onChange={e=>setTrainingAttendanceForm(p=>({...p,notes:e.target.value}))}/></label><div className="wide"><button className="apx-train-primary">Save Attendance</button></div></form></div><div className="apx-train-card"><h3>Attendance History</h3><div className="apx-train-table-wrap"><table className="apx-train-table"><thead><tr><th>Date</th><th>Student</th><th>Batch</th><th>Status</th><th>Topic</th></tr></thead><tbody>{trainingAttendance.map(a=>{const s=trainingStudents.find(x=>x.id===a.student_id);return <tr key={a.id}><td>{a.attendance_date}</td><td>{s?.full_name||'Student record unavailable'}</td><td>{s?.batch_name||'—'}</td><td>{a.attendance_status}</td><td>{a.topic||'—'}</td></tr>})}</tbody></table>{!trainingAttendance.length&&<p className="apx-train-muted">No attendance records yet.</p>}</div></div></> : trainingTab==='Fees' ? <><div className="apx-train-stats"><div className="apx-train-stat"><b>₹{trainingTotalFees.toLocaleString('en-IN')}</b><span>Total Course Fees</span></div><div className="apx-train-stat"><b>₹{trainingTotalPaid.toLocaleString('en-IN')}</b><span>Fees Collected</span></div><div className="apx-train-stat"><b>₹{trainingTotalBalance.toLocaleString('en-IN')}</b><span>Outstanding Balance</span></div><div className="apx-train-stat"><b>{trainingStudents.length}</b><span>Students</span></div></div><div className="apx-train-card"><h3>Student Fee Balances</h3><div className="apx-train-table-wrap"><table className="apx-train-table"><thead><tr><th>Student</th><th>Course</th><th>Total Fee</th><th>Paid</th><th>Balance</th></tr></thead><tbody>{trainingStudents.map(student=>{const paid=getTrainingStudentPaid(student.id);return <tr key={student.id}><td>{student.full_name}</td><td>{student.course_name}</td><td>₹{Number(student.course_fee||0).toLocaleString('en-IN')}</td><td>₹{paid.toLocaleString('en-IN')}</td><td><b>₹{Math.max(0,Number(student.course_fee||0)-paid).toLocaleString('en-IN')}</b></td></tr>})}</tbody></table>{!trainingStudents.length&&<p className="apx-train-muted">No student fee records yet.</p>}</div></div><div className="apx-train-card"><h3>＋ Record Fee Payment</h3><form className="apx-train-form" onSubmit={addTrainingPayment}><label>Student<select required value={trainingPaymentForm.student_id} onChange={e=>setTrainingPaymentForm(p=>({...p,student_id:e.target.value}))}><option value="">Select student</option>{trainingStudents.map(s=><option value={s.id} key={s.id}>{s.full_name} · ₹{Number(s.course_fee||0).toLocaleString('en-IN')}</option>)}</select></label><label>Amount (₹)<input type="number" min="1" required value={trainingPaymentForm.amount} onChange={e=>setTrainingPaymentForm(p=>({...p,amount:e.target.value}))}/></label><label>Payment Date<input type="date" value={trainingPaymentForm.payment_date} onChange={e=>setTrainingPaymentForm(p=>({...p,payment_date:e.target.value}))}/></label><label>Installment<select value={trainingPaymentForm.installment_no} onChange={e=>setTrainingPaymentForm(p=>({...p,installment_no:e.target.value}))}><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label>Method<select value={trainingPaymentForm.payment_method} onChange={e=>setTrainingPaymentForm(p=>({...p,payment_method:e.target.value}))}><option>UPI</option><option>Bank Transfer</option><option>Cash</option></select></label><label>UPI / Transaction Reference<input value={trainingPaymentForm.reference_no} onChange={e=>setTrainingPaymentForm(p=>({...p,reference_no:e.target.value}))}/></label><label className="wide">Notes<input value={trainingPaymentForm.notes} onChange={e=>setTrainingPaymentForm(p=>({...p,notes:e.target.value}))}/></label><div className="wide"><button className="apx-train-primary">Save Payment</button></div></form></div><div className="apx-train-card"><h3>Payment History</h3><div className="apx-train-table-wrap"><table className="apx-train-table"><thead><tr><th>Date</th><th>Student</th><th>Amount</th><th>Installment</th><th>Method</th><th>Reference</th></tr></thead><tbody>{trainingPayments.map(p=><tr key={p.id}><td>{p.payment_date}</td><td>{trainingStudents.find(s=>s.id===p.student_id)?.full_name||'Student'}</td><td>₹{Number(p.amount).toLocaleString('en-IN')}</td><td>{p.installment_no||'—'}</td><td>{p.payment_method}</td><td>{p.reference_no||'—'}</td></tr>)}</tbody></table>{!trainingPayments.length&&<p className="apx-train-muted">No fee payments recorded yet.</p>}</div></div></> : <><div className="apx-train-card"><h3>＋ Add Demo Session</h3><form className="apx-train-form" onSubmit={addDemoSession}><label>Student Name<input required value={demoSessionForm.full_name} onChange={e=>setDemoSessionForm(p=>({...p,full_name:e.target.value}))}/></label><label>Mobile<input required value={demoSessionForm.mobile} onChange={e=>setDemoSessionForm(p=>({...p,mobile:e.target.value}))}/></label><label>Email<input type="email" value={demoSessionForm.email} onChange={e=>setDemoSessionForm(p=>({...p,email:e.target.value}))}/></label><label>Course<select value={demoSessionForm.course_name} onChange={e=>setDemoSessionForm(p=>({...p,course_name:e.target.value}))}><option>Full Stack Development</option><option>Data Analytics with AI Tools</option><option>HR Training</option><option>Voice Process</option><option>Non-Voice Process</option></select></label><label>Demo Date<input type="date" value={demoSessionForm.demo_date} onChange={e=>setDemoSessionForm(p=>({...p,demo_date:e.target.value}))}/></label><label>Attendance<select value={demoSessionForm.attendance_status} onChange={e=>setDemoSessionForm(p=>({...p,attendance_status:e.target.value}))}><option>Pending</option><option>Attended</option><option>Absent</option></select></label><label>Enquiry Status<select value={demoSessionForm.status} onChange={e=>setDemoSessionForm(p=>({...p,status:e.target.value}))}><option>Interested</option><option>Follow-up</option><option>Joined</option><option>Not Interested</option></select></label><label>Reference<input value={demoSessionForm.reference_source} onChange={e=>setDemoSessionForm(p=>({...p,reference_source:e.target.value}))}/></label><label className="wide">Notes<input value={demoSessionForm.notes} onChange={e=>setDemoSessionForm(p=>({...p,notes:e.target.value}))}/></label><div className="wide"><button className="apx-train-primary">Save Demo Session</button></div></form></div><div className="apx-train-card"><h3>Demo Sessions</h3><div className="apx-train-table-wrap"><table className="apx-train-table"><thead><tr><th>Date</th><th>Student</th><th>Mobile</th><th>Course</th><th>Attendance</th><th>Status</th></tr></thead><tbody>{demoSessions.map(d=><tr key={d.id}><td>{d.demo_date}</td><td>{d.full_name}</td><td>{d.mobile}</td><td>{d.course_name||'—'}</td><td>{d.attendance_status}</td><td>{d.status}</td></tr>)}</tbody></table>{!demoSessions.length&&<p className="apx-train-muted">No demo sessions yet.</p>}</div></div></>}
             </section> : dashboardSection==='HRMS Portal' ? <section className="apx-staff-hrms">
               <style>{`.apx-staff-hrms{display:grid;gap:14px}.apx-staff-hrms .hrms-card{background:#fff;border:1px solid #dce5f1;border-radius:15px;padding:16px;min-width:0}.apx-staff-hrms .hrms-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.apx-staff-hrms label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#43546d}.apx-staff-hrms input,.apx-staff-hrms select,.apx-staff-hrms textarea{width:100%;padding:10px;border:1px solid #d5deeb;border-radius:9px;background:white;color:#1c2b42}.apx-staff-hrms table{width:100%;border-collapse:collapse;font-size:12px}.apx-staff-hrms th,.apx-staff-hrms td{padding:10px;border-bottom:1px solid #e7edf5;text-align:left;white-space:nowrap}.apx-staff-hrms .hrms-table{overflow-x:auto}.apx-staff-hrms .hrms-actions{display:flex;gap:6px;flex-wrap:wrap}.apx-staff-hrms .hrms-tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 8px}.apx-staff-hrms .hrms-tabs button{border:1px solid #d6e1f0;border-radius:20px;padding:9px 13px;background:#fff;color:#1e477b;white-space:nowrap}.apx-staff-hrms .hrms-tabs button.active{background:#1769d2;color:white}.apx-staff-hrms .hrms-stat{padding:13px;border-radius:12px;background:#edf4ff}.apx-staff-hrms .hrms-stat b{display:block;font-size:23px;color:#164d91}.apx-staff-hrms .hrms-muted{font-size:12px;color:#73839a}@media(max-width:600px){.apx-staff-hrms .hrms-card{padding:12px}}`}</style>
-              <div className="apx-analytics-grid"><ApxChartPanel title="Attendance Trend" subtitle="Recorded staff attendance over the last seven days"><ApxTrend items={staffTrend} series={[{key:'present',label:'Present'},{key:'absent',label:'Absent'}]}/></ApxChartPanel><ApxChartPanel title="Leave Requests Summary" subtitle="By leave type"><ApxBars items={apxRowsBy(staffLeaves,'leave_type')} horizontal/></ApxChartPanel></div><div className="apx-analytics-grid"><ApxChartPanel title="Document Verification"><ApxRing items={['Verified','Pending','Rejected'].map(label=>({label,value:staffDocuments.filter(d=>d.status===label).length}))} totalLabel="Documents"/></ApxChartPanel><ApxChartPanel title="Pending Leave Requests"><div className="apx-activity-list">{staffLeaves.filter(l=>l.status==='Pending').slice(0,5).map(l=><div key={l.id}><div><b>{staffEmployees.find(e=>e.id===l.employee_id)?.full_name||'Employee'}</b><small>{l.leave_type} · {l.start_date} to {l.end_date}</small></div><button className="apx-admin-back" onClick={()=>setExpandedAdminCard('Attendance & Leave')}>Review</button></div>)}{!staffLeaves.some(l=>l.status==='Pending')&&<ApxEmpty text="No pending leave requests."/>}</div></ApxChartPanel></div><div className="hrms-tabs">{['Employee Management','Attendance & Leave','Payroll & Payslips','Employee Performance','Staff Documents','Offer Letter Management'].map(label=><button type="button" className={expandedAdminCard===label?'active':''} key={label} onClick={()=>setExpandedAdminCard(label)}>{label}</button>)}</div>
+              <div className="apx-analytics-grid"><ApxChartPanel title="Attendance Trend" subtitle="Recorded staff attendance over the last seven days"><ApxTrend items={staffTrend} series={[{key:'present',label:'Present'},{key:'absent',label:'Absent'}]}/></ApxChartPanel><ApxChartPanel title="Leave Requests Summary" subtitle="By leave type"><ApxBars items={apxRowsBy(staffLeaves,'leave_type')} horizontal/></ApxChartPanel></div><div className="apx-analytics-grid"><ApxChartPanel title="Document Verification"><ApxRing items={['Verified','Pending','Rejected'].map(label=>({label,value:staffDocuments.filter(d=>d.status===label).length}))} totalLabel="Documents"/></ApxChartPanel><ApxChartPanel title="Pending Leave Requests"><div className="apx-activity-list">{staffLeaves.filter(l=>l.status==='Pending').slice(0,5).map(l=><div key={l.id}><div><b>{staffEmployees.find(e=>e.id===l.employee_id)?.full_name||'Employee'}</b><small>{l.leave_type} · {l.start_date} to {l.end_date}</small></div><button className="apx-admin-back" onClick={()=>setExpandedAdminCard('Attendance & Leave')}>Review</button></div>)}{!staffLeaves.some(l=>l.status==='Pending')&&<ApxEmpty text="No pending leave requests."/>}</div></ApxChartPanel></div><div className="hrms-tabs">{['Employee Management','ID Cards','Attendance & Leave','Payroll & Payslips','Employee Performance','Staff Documents','Offer Letter Management'].map(label=><button type="button" className={expandedAdminCard===label?'active':''} key={label} onClick={()=>{if(label==='ID Cards'&&!idCardForm){const first=[...staffEmployees].sort((a,b)=>String(a.employee_code||a.full_name).localeCompare(String(b.employee_code||b.full_name)))[0];if(first)void openEmployeeIdCard(first.id);else setExpandedAdminCard(label)}else setExpandedAdminCard(label)}}>{label}</button>)}</div>
+              {expandedAdminCard==='ID Cards' && EmployeeIdWorkspace()}
               {expandedAdminCard==='Employee Management' && <div className="hrms-card"><details className="apx-add-record"><summary>＋ Add Employee</summary><form className="hrms-form" onSubmit={addStaffEmployee}>
                 <label>Employee Code<input value={staffEmployeeForm.employee_code} onChange={e=>setStaffEmployeeForm(p=>({...p,employee_code:e.target.value}))}/></label>
                 <label>Full Name<input required value={staffEmployeeForm.full_name} onChange={e=>setStaffEmployeeForm(p=>({...p,full_name:e.target.value}))}/></label>
@@ -4548,7 +4734,7 @@ function App() {
                 <label>Employment Status<select value={staffEmployeeForm.employment_status} onChange={e=>setStaffEmployeeForm(p=>({...p,employment_status:e.target.value}))}><option>Active</option><option>Inactive</option></select></label>
                 <label>Notes<input value={staffEmployeeForm.notes} onChange={e=>setStaffEmployeeForm(p=>({...p,notes:e.target.value}))}/></label>
                 <div><button className="apx-btn" type="submit">Add Employee</button></div>
-              </form></details><div className="apx-workspace-toolbar"><h3>Employee Directory</h3><input className="apx-workspace-search" value={employeeSearch} onChange={e=>setEmployeeSearch(e.target.value)} placeholder="Search employee or department"/></div><div className="hrms-table"><table><thead><tr><th>Employee</th><th>Code</th><th>Contact</th><th>Role</th><th>Department</th><th>Salary</th><th>Status</th><th>Update</th></tr></thead><tbody>{staffEmployees.filter(emp=>[emp.full_name,emp.employee_code,emp.designation,emp.department].join(' ').toLowerCase().includes(employeeSearch.toLowerCase())).map(emp=><tr key={emp.id}><td>{emp.full_name}</td><td>{emp.employee_code||'—'}</td><td>{emp.mobile||emp.email||'—'}</td><td>{emp.designation||'—'}</td><td>{emp.department||'—'}</td><td>₹{Number(emp.monthly_salary||0).toLocaleString('en-IN')}</td><td>{emp.employment_status}</td><td><select aria-label={'Update '+emp.full_name+' status'} value={emp.employment_status||'Active'} onChange={e=>updateStaffEmployee(emp.id,'employment_status',e.target.value)}><option>Active</option><option>Inactive</option></select></td></tr>)}</tbody></table>{!staffEmployees.length&&<p className="hrms-muted">No employees added yet.</p>}</div></div>}
+              </form></details><div className="apx-workspace-toolbar"><h3>Employee Directory</h3><input className="apx-workspace-search" value={employeeSearch} onChange={e=>setEmployeeSearch(e.target.value)} placeholder="Search employee or department"/></div><div className="hrms-table"><table><thead><tr><th>Employee</th><th>Code</th><th>Contact</th><th>Role</th><th>Department</th><th>Salary</th><th>Status</th><th>Update</th></tr></thead><tbody>{staffEmployees.filter(emp=>[emp.full_name,emp.employee_code,emp.designation,emp.department].join(' ').toLowerCase().includes(employeeSearch.toLowerCase())).map(emp=><tr key={emp.id}><td>{emp.full_name}</td><td>{emp.employee_code||'—'}</td><td>{emp.mobile||emp.email||'—'}</td><td>{emp.designation||'—'}</td><td>{emp.department||'—'}</td><td>₹{Number(emp.monthly_salary||0).toLocaleString('en-IN')}</td><td>{emp.employment_status}</td><td><select aria-label={'Update '+emp.full_name+' status'} value={emp.employment_status||'Active'} onChange={e=>updateStaffEmployee(emp.id,'employment_status',e.target.value)}><option>Active</option><option>Inactive</option></select><button type="button" className="apx-admin-back" onClick={()=>openEmployeeIdCard(emp.id)}>ID Card</button></td></tr>)}</tbody></table>{!staffEmployees.length&&<p className="hrms-muted">No employees added yet.</p>}</div></div>}
               {expandedAdminCard==='Attendance & Leave' && <div className="hrms-card"><h3>Staff Attendance</h3><form className="hrms-form" onSubmit={saveStaffAttendance}><label>Employee<select required value={staffHRMSForm.employee_id} onChange={e=>setStaffHRMSForm(p=>({...p,employee_id:e.target.value}))}><option value="">Select employee</option>{staffEmployees.map(emp=><option key={emp.id} value={emp.id}>{emp.full_name}</option>)}</select></label><label>Date<input type="date" value={staffHRMSForm.attendance_date} onChange={e=>setStaffHRMSForm(p=>({...p,attendance_date:e.target.value}))}/></label><label>Status<select value={staffHRMSForm.status} onChange={e=>setStaffHRMSForm(p=>({...p,status:e.target.value}))}><option>Present</option><option>Absent</option><option>Half Day</option><option>Leave</option></select></label><label>Check In<input type="time" value={staffHRMSForm.check_in} onChange={e=>setStaffHRMSForm(p=>({...p,check_in:e.target.value}))}/></label><label>Check Out<input type="time" value={staffHRMSForm.check_out} onChange={e=>setStaffHRMSForm(p=>({...p,check_out:e.target.value}))}/></label><label>Notes<input value={staffHRMSForm.notes} onChange={e=>setStaffHRMSForm(p=>({...p,notes:e.target.value}))}/></label><div><button className="apx-btn">Save Attendance</button></div></form><div className="hrms-table"><table><thead><tr><th>Date</th><th>Employee</th><th>Status</th><th>In</th><th>Out</th></tr></thead><tbody>{staffAttendance.map(a=><tr key={a.id}><td>{a.attendance_date}</td><td>{staffEmployees.find(x=>x.id===a.employee_id)?.full_name||'Employee'}</td><td>{a.status}</td><td>{a.check_in||'—'}</td><td>{a.check_out||'—'}</td></tr>)}</tbody></table></div><h3>Leave Requests</h3><form className="hrms-form" onSubmit={submitStaffLeave}><label>Employee<select required value={staffLeaveForm.employee_id} onChange={e=>setStaffLeaveForm(p=>({...p,employee_id:e.target.value}))}><option value="">Select employee</option>{staffEmployees.map(emp=><option key={emp.id} value={emp.id}>{emp.full_name}</option>)}</select></label><label>Leave Type<select value={staffLeaveForm.leave_type} onChange={e=>setStaffLeaveForm(p=>({...p,leave_type:e.target.value}))}><option>Casual Leave</option><option>Sick Leave</option><option>Unpaid Leave</option><option>Other</option></select></label><label>From<input required type="date" value={staffLeaveForm.start_date} onChange={e=>setStaffLeaveForm(p=>({...p,start_date:e.target.value}))}/></label><label>To<input required type="date" value={staffLeaveForm.end_date} onChange={e=>setStaffLeaveForm(p=>({...p,end_date:e.target.value}))}/></label><label>Reason<input value={staffLeaveForm.reason} onChange={e=>setStaffLeaveForm(p=>({...p,reason:e.target.value}))}/></label><div><button className="apx-btn">Add Leave Request</button></div></form><div className="hrms-table"><table><thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Status</th><th>Review</th></tr></thead><tbody>{staffLeaves.map(l=><tr key={l.id}><td>{staffEmployees.find(x=>x.id===l.employee_id)?.full_name||'Employee'}</td><td>{l.leave_type}</td><td>{l.start_date} – {l.end_date}</td><td>{l.status}</td><td className="hrms-actions"><button type="button" className="apx-admin-back" onClick={()=>reviewStaffLeave(l.id,'Approved')}>Approve</button><button type="button" className="apx-admin-back" onClick={()=>reviewStaffLeave(l.id,'Rejected')}>Reject</button></td></tr>)}</tbody></table></div></div>}
               {expandedAdminCard==='Payroll & Payslips' && <div className="hrms-card"><h3>Payroll & Payslips</h3><form className="hrms-form" onSubmit={createStaffPayslip}><label>Employee<select required value={payslipForm.employee_id} onChange={e=>setPayslipForm(p=>({...p,employee_id:e.target.value}))}><option value="">Select employee</option>{staffEmployees.map(emp=><option key={emp.id} value={emp.id}>{emp.full_name}</option>)}</select></label><label>Salary Month<input type="date" value={payslipForm.salary_month} onChange={e=>setPayslipForm(p=>({...p,salary_month:e.target.value}))}/></label><label>Basic Salary<input type="number" min="0" value={payslipForm.basic_salary} onChange={e=>setPayslipForm(p=>({...p,basic_salary:e.target.value}))}/></label><label>Allowances<input type="number" min="0" value={payslipForm.allowances} onChange={e=>setPayslipForm(p=>({...p,allowances:e.target.value}))}/></label><label>Deductions<input type="number" min="0" value={payslipForm.deductions} onChange={e=>setPayslipForm(p=>({...p,deductions:e.target.value}))}/></label><label>Working Days<input type="number" min="0" value={payslipForm.working_days} onChange={e=>setPayslipForm(p=>({...p,working_days:e.target.value}))}/></label><label>Paid Days<input type="number" min="0" value={payslipForm.paid_days} onChange={e=>setPayslipForm(p=>({...p,paid_days:e.target.value}))}/></label><div><button className="apx-btn">Save Payslip</button></div></form><div className="hrms-table"><table><thead><tr><th>Employee</th><th>Month</th><th>Gross</th><th>Net</th><th>Action</th></tr></thead><tbody>{staffPayslips.map(p=><tr key={p.id}><td>{p.employee_name}</td><td>{p.salary_month}</td><td>₹{Number(p.gross_salary||0).toLocaleString('en-IN')}</td><td>₹{Number(p.net_salary||0).toLocaleString('en-IN')}</td><td><button type="button" className="apx-admin-back" onClick={()=>printStaffPayslip(p)}>View / Print PDF</button></td></tr>)}</tbody></table></div></div>}
               {expandedAdminCard==='Employee Performance' && <div className="hrms-card"><h3>Employee Performance Review</h3><form className="hrms-form" onSubmit={saveStaffPerformance}><label>Employee<select required value={staffPerformanceForm.employee_id} onChange={e=>setStaffPerformanceForm(p=>({...p,employee_id:e.target.value}))}><option value="">Select employee</option>{staffEmployees.map(emp=><option key={emp.id} value={emp.id}>{emp.full_name}</option>)}</select></label><label>Review Date<input type="date" value={staffPerformanceForm.review_date} onChange={e=>setStaffPerformanceForm(p=>({...p,review_date:e.target.value}))}/></label><label>Review Period<input placeholder="e.g. Dec 2026" value={staffPerformanceForm.review_period} onChange={e=>setStaffPerformanceForm(p=>({...p,review_period:e.target.value}))}/></label><label>Rating (1–5)<select value={staffPerformanceForm.rating} onChange={e=>setStaffPerformanceForm(p=>({...p,rating:e.target.value}))}><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><label>Strengths<textarea value={staffPerformanceForm.strengths} onChange={e=>setStaffPerformanceForm(p=>({...p,strengths:e.target.value}))}/></label><label>Improvement Areas<textarea value={staffPerformanceForm.improvement_areas} onChange={e=>setStaffPerformanceForm(p=>({...p,improvement_areas:e.target.value}))}/></label><label>Goals<textarea value={staffPerformanceForm.goals} onChange={e=>setStaffPerformanceForm(p=>({...p,goals:e.target.value}))}/></label><div><button className="apx-btn">Save Review</button></div></form><div className="hrms-table"><table><thead><tr><th>Employee</th><th>Date</th><th>Period</th><th>Rating</th><th>Goals</th></tr></thead><tbody>{staffPerformance.map(p=><tr key={p.id}><td>{staffEmployees.find(x=>x.id===p.employee_id)?.full_name||'Employee'}</td><td>{p.review_date}</td><td>{p.review_period||'—'}</td><td>{p.rating}/5</td><td>{p.goals||'—'}</td></tr>)}</tbody></table></div></div>}
