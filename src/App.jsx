@@ -3463,9 +3463,10 @@ function App() {
 
   function CourseCards() {
     return (
-      <div className="apx-grid">
+      <div className="apx-grid apx-course-photo-grid">
         {courses.map(c => (
-          <div className="apx-card" key={c.name}>
+          <div className="apx-card apx-course-photo-card" key={c.name}>
+            <img src={/HR/i.test(c.name) ? "https://media.theportugalpost.com/yychvcS2f4XNLCAkAxUCJlQczjWklVBlTEu0oP_Nifw/rs%3Afit%3A1400%3A0%3A0/q%3A80/Z3M6Ly9wb3J0dWdhbC1wb3N0LXByb2R1Y3Rpb24tbWVkaWEvMGU2NWY3N2ItYjFkOS00ZjFjLTk2MzctMmQ0MTZiNjg2NWIyLndlYnA?updatedAt=2026-02-23T16%3A16%3A02.464Z" : /Non.?IT|Voice|Process/i.test(c.name) ? "https://media.theportugalpost.com/yychvcS2f4XNLCAkAxUCJlQczjWklVBlTEu0oP_Nifw/rs%3Afit%3A1400%3A0%3A0/q%3A80/Z3M6Ly9wb3J0dWdhbC1wb3N0LXByb2R1Y3Rpb24tbWVkaWEvMGU2NWY3N2ItYjFkOS00ZjFjLTk2MzctMmQ0MTZiNjg2NWIyLndlYnA?updatedAt=2026-02-23T16%3A16%3A02.464Z" : "https://imageio.forbes.com/specials-images/dam/imageserve/41612092/0x0.jpg?fit=bounds&format=jpg&height=600&width=1200"} alt={/HR/i.test(c.name) ? "HR and interview skills workshop" : /Non.?IT|Voice|Process/i.test(c.name) ? "Career readiness and recruitment preparation" : "Students learning practical IT skills in a computer classroom"} loading="lazy" style={{width:'calc(100% + 40px)',height:180,objectFit:'cover',display:'block',margin:'-20px -20px 20px',borderRadius:'12px 12px 0 0'}}/>
             <p className="apx-muted">{c.category} TRAINING</p>
             <h3>{c.name}</h3>
             <p>{c.duration}</p>
@@ -3483,9 +3484,10 @@ function App() {
 
   function CollegeCards() {
     return (
-      <div className="apx-grid">
+      <div className="apx-grid apx-college-photo-grid">
         {collegeServices.map(c => (
-          <div className="apx-card" key={c.name}>
+          <div className="apx-card apx-college-photo-card" key={c.name}>
+            <img src="https://imageio.forbes.com/specials-images/dam/imageserve/41612092/0x0.jpg?fit=bounds&format=jpg&height=600&width=1200" alt="College students attending a practical technology workshop" loading="lazy" style={{width:'calc(100% + 40px)',height:180,objectFit:'cover',display:'block',margin:'-20px -20px 20px',borderRadius:'12px 12px 0 0'}}/>
             <p className="apx-muted">{c.category}</p>
             <h3>{c.name}</h3>
             <div className="apx-price">₹{c.fee.toLocaleString('en-IN')}</div>
@@ -4344,8 +4346,8 @@ function App() {
           </section>
 
           <section className="apx-netlify-about" id="about">
-            <div><p className="apx-netlify-eyebrow">ABOUT APX WORKS</p><h2>A practical partner for people, skills and business technology.</h2></div>
-            <div><p>APX WORKS is a Hyderabad-based services business supporting employers, job seekers, students and growing teams through recruitment support, IT consultancy and practical training.</p><ul><li>Business-focused support</li><li>Practical learning</li><li>Talent connections</li><li>Technology services</li></ul></div>
+            <div><p className="apx-netlify-eyebrow">ABOUT APX WORKS</p><h2>A practical partner for people, skills and business technology.</h2><img src="https://d31fl6kv41tqjh.cloudfront.net/v2/pages/case-studies/Smiths/Desks-with-a-view-over-the-city-of-London.jpg" alt="Modern collaborative business office" loading="lazy" style={{width:'100%',maxWidth:460,height:210,objectFit:'cover',borderRadius:14,marginTop:18}}/></div>
+            <div><p>APX WORKS is a Hyderabad-based services business supporting employers, job seekers, students and growing teams through recruitment support, IT services and practical training.</p><ul><li>Business-focused support</li><li>Practical learning</li><li>Talent connections</li><li>Technology services</li></ul></div>
           </section>
 
           <section className="apx-netlify-section" id="global-presence">
@@ -4353,7 +4355,7 @@ function App() {
             <div className="apx-netlify-grid apx-netlify-three">
               <article className="apx-netlify-card"><img src="https://res.cloudinary.com/jll-global-ods/image/upload/v1734580278/prd/Focus/Property/d6uamf9llwvfpzhvolbw.jpg" alt="Modern commercial office buildings in Hyderabad HITEC City" loading="lazy" style={{width:'100%',height:190,objectFit:'cover',borderRadius:14,marginBottom:16}}/><span className="apx-netlify-index">01</span><h3>India – Head Office</h3><p>Hyderabad, Telangana, India. Business administration, training, technology services and candidate coordination.</p><strong>Primary Operations</strong></article>
               <article className="apx-netlify-card"><img src="https://productionflexioffices.s3.amazonaws.com/uploads/blog_record/image/827/London_Business_Rates_2026_Early_Preview_for_HQs.webp" alt="Modern London office workspace with city views" loading="lazy" style={{width:'100%',height:190,objectFit:'cover',borderRadius:14,marginBottom:16}}/><span className="apx-netlify-index">02</span><h3>United Kingdom – Virtual Presence</h3><p>Cloud-based international coordination, employer connections and recruitment opportunity sourcing through UK-based local representation.</p><strong>Virtual / Remote Operations</strong></article>
-              <article className="apx-netlify-card"><span className="apx-netlify-index">03</span><h3>International Talent Network</h3><p>Exploring employer partnerships and suitable overseas opportunities, subject to employer requirements and applicable work authorisation.</p><strong>Employer &amp; Talent Connections</strong></article>
+              <article className="apx-netlify-card"><img src="https://d31fl6kv41tqjh.cloudfront.net/v2/pages/case-studies/Smiths/Desks-with-a-view-over-the-city-of-London.jpg" alt="International business professionals and office workspace" loading="lazy" style={{width:'100%',height:190,objectFit:'cover',borderRadius:14,marginBottom:16}}/><span className="apx-netlify-index">03</span><h3>International Talent Network</h3><p>Exploring employer partnerships and suitable overseas opportunities, subject to employer requirements and applicable work authorisation.</p><strong>Employer &amp; Talent Connections</strong></article>
             </div>
             <p className="apx-netlify-muted">The United Kingdom presence is virtual and cloud-based. APX WORK’S does not currently claim a UK physical office or registered UK branch. Any recruitment opportunity is subject to employer verification, eligibility and applicable immigration rules.</p>
           </section>
@@ -4575,3 +4577,8 @@ function App() {
 }
 
 export default App
+
+/* APX 2.0 responsive photography layout */
+.apx-course-photo-card,.apx-college-photo-card{overflow:hidden}
+.apx-course-photo-grid,.apx-college-photo-grid{align-items:stretch}
+@media(max-width:760px){.apx-course-photo-card img,.apx-college-photo-card img{height:165px!important}}
