@@ -2038,6 +2038,20 @@ function App() {
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  function goHome() {
+    setPage('home')
+    // Home may already be active, so the page effect will not run in that case.
+    // Reset every possible document scroll root immediately and after React paints.
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
+    document.documentElement.scrollTo?.({ top: 0, left: 0, behavior: 'smooth' })
+    document.body.scrollTo?.({ top: 0, left: 0, behavior: 'smooth' })
+    window.setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
+      document.documentElement.scrollTop = 0
+      document.body.scrollTop = 0
+    }, 220)
+  }
+
   // Keep in-app page navigation in browser history so mobile Back returns
   // to the previous APX JOBS page instead of closing the website.
   useEffect(() => {
@@ -3471,7 +3485,7 @@ function App() {
   function Header() {
     return (
       <header className="apx-nav apx-clean-nav">
-        <button className="apx-clean-brand" type="button" onClick={() => setPage('home')} aria-label="APX WORKS Home">
+        <button className="apx-clean-brand" type="button" onClick={goHome} aria-label="APX WORKS Home">
           <img className="apx-brand-mark" src="/apx-logo.svg" alt="APX original logo" />
           <span className="apx-brand-stack">
             <span className="apx-brand-name">APX</span>
@@ -3479,7 +3493,7 @@ function App() {
           </span>
         </button>
         <nav className="apx-clean-links" aria-label="Main navigation">
-          <button onClick={() => setPage('home')}>Home</button>
+          <button onClick={goHome}>Home</button>
           <button onClick={() => setPage('services')}>Services</button>
           <button onClick={() => setPage('training')}>Training</button>
           <button onClick={() => { setPage('home'); setTimeout(() => document.getElementById('global-presence')?.scrollIntoView({ behavior: 'smooth' }), 80) }}>Global Presence</button>
@@ -4555,7 +4569,7 @@ function App() {
               <p className="apx-home-eyebrow">APX</p>
               <h1>Thank You!</h1>
               <p>Your enquiry has been submitted successfully. Our team will review your details and contact you soon.</p>
-              <button className="apx-btn" type="button" onClick={() => setPage('home')}>Back to Home</button>
+              <button className="apx-btn" type="button" onClick={goHome}>Back to Home</button>
             </div>
           </section>
         )}
