@@ -4322,18 +4322,36 @@ function App() {
 
       <main className="apx-main">
         {page === 'home' && <>
-          <section className="apx-netlify-hero" id="home">
+          <style>{`
+.apx-home-hero-expanded{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);align-items:center;gap:28px;text-align:left!important;padding:clamp(30px,5vw,64px)!important}
+.apx-home-hero-expanded .apx-netlify-hero-inner{max-width:none!important}.apx-home-hero-expanded h1{font-size:clamp(38px,5.3vw,66px)!important;line-height:1.04!important}
+.apx-home-hero-expanded .apx-netlify-hero-inner>p:not(.apx-netlify-eyebrow){max-width:620px!important;font-size:16px!important;line-height:1.8}
+.apx-home-hero-photo{position:relative!important;min-height:390px!important;border-radius:24px!important;overflow:hidden!important;background:#dce6f3!important}
+.apx-home-hero-photo:before,.apx-home-hero-photo:after{display:none!important}.apx-home-hero-photo img{width:100%;height:100%;min-height:390px;object-fit:cover;display:block}
+.apx-home-photo-label{position:absolute;left:18px;right:18px;bottom:18px;padding:16px 18px;border-radius:15px;background:rgba(12,28,48,.82);color:white;display:flex;flex-direction:column;gap:5px}
+.apx-home-photo-label b{font-size:18px}.apx-home-photo-label span{font-size:12px;color:#e0eaf5}
+.apx-home-hero-points{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.apx-home-hero-points span{font-size:11px;font-weight:700;padding:9px 12px;border:1px solid #cbd9e9;border-radius:30px;background:#ffffffb8;color:#24466b}
+.apx-home-recruitment-layout{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:24px;align-items:stretch}
+.apx-home-recruitment-photo{position:relative;min-height:100%;border-radius:20px;overflow:hidden;background:#dce6f3}.apx-home-recruitment-photo img{width:100%;height:100%;min-height:520px;object-fit:cover;display:block}
+.apx-home-recruitment-photo>div{position:absolute;left:15px;right:15px;bottom:15px;padding:15px;border-radius:14px;background:#102a43e8;color:white;display:flex;flex-direction:column;gap:5px}.apx-home-recruitment-photo span{font-size:12px;color:#d7e6f5}
+.apx-home-recruitment-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.apx-home-recruitment-list article{display:flex;gap:12px;padding:16px;border:1px solid #e2e8f0;border-radius:15px;background:#fff;align-items:flex-start}
+.apx-home-recruitment-list article>span{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#eaf2ff;color:#1759a6;font-size:12px;font-weight:800}
+.apx-home-recruitment-list h3{font-size:15px;margin:2px 0 7px}.apx-home-recruitment-list p{font-size:12px;line-height:1.65;color:#65758b;margin:0}
+@media(max-width:820px){.apx-home-hero-expanded{grid-template-columns:1fr!important;text-align:left!important}.apx-home-hero-photo,.apx-home-hero-photo img{min-height:270px!important}.apx-home-recruitment-layout{grid-template-columns:1fr}.apx-home-recruitment-photo img{min-height:300px}}
+@media(max-width:560px){.apx-home-recruitment-list{grid-template-columns:1fr}.apx-home-hero-expanded{padding:28px 20px!important}.apx-home-hero-expanded h1{font-size:38px!important}}
+`}</style>
+          <section className="apx-netlify-hero apx-home-hero-expanded" id="home">
             <div className="apx-netlify-hero-inner">
               <p className="apx-netlify-eyebrow">TALENT · TECHNOLOGY · TRAINING</p>
-              <h1>Connecting talent.<br/><span>Enabling technology.</span></h1>
-              <p>APX WORKS helps businesses connect with talent and technology while supporting learners through practical, career-focused IT training.</p>
+              <h1>People. Possibilities.<br/><span>Progress with APX.</span></h1>
+              <p>APX WORK’S brings recruitment support, career-focused training, college programs, final-year project guidance and practical technology services together in one place.</p>
               <div className="apx-netlify-actions">
-                <button className="apx-netlify-primary" onClick={() => setPage('services')}>Explore Services</button>
+                <button className="apx-netlify-primary" onClick={() => setPage('services')}>Explore Our Services</button>
                 <button className="apx-netlify-secondary" onClick={() => setPage('enquiry')}>Talk to APX</button>
               </div>
-              <div className="apx-netlify-hero-note">India Operations · Expanding UK Virtual Presence</div>
+              <div className="apx-netlify-hero-note">Hyderabad, India · UK Virtual Business Presence</div><div className="apx-home-hero-points"><span>Recruitment &amp; Staffing</span><span>IT &amp; Non-IT Training</span><span>Business Technology</span></div>
             </div>
-            <div className="apx-netlify-hero-art" aria-hidden="true"><span>APX</span><i></i><b></b></div>
+            <div className="apx-netlify-hero-art apx-home-hero-photo"><img src="https://imageio.forbes.com/specials-images/dam/imageserve/41612092/0x0.jpg?fit=bounds&format=jpg&height=600&width=1200" alt="Learners and professionals working together in a modern training environment" loading="eager"/><div className="apx-home-photo-label"><b>Learn · Connect · Grow</b><span>Building skills and business connections</span></div></div>
           </section>
 
           <section className="apx-netlify-section" id="services">
@@ -4345,7 +4363,7 @@ function App() {
             </div>
           </section>
 
-          <section className="apx-netlify-about" id="about">
+          <section className="apx-home-recruitment apx-netlify-section" id="recruitment-support"><div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">RECRUITMENT &amp; STAFFING</p><h2>Connecting the right people with the right opportunities.</h2><p>Support for employers, freshers and experienced candidates through structured recruitment coordination.</p></div><div className="apx-home-recruitment-layout"><div className="apx-home-recruitment-photo"><img src="https://media.theportugalpost.com/yychvcS2f4XNLCAkAxUCJlQczjWklVBlTEu0oP_Nifw/rs%3Afit%3A1400%3A0%3A0/q%3A80/Z3M6Ly9wb3J0dWdhbC1wb3N0LXByb2R1Y3Rpb24tbWVkaWEvMGU2NWY3N2ItYjFkOS00ZjFjLTk2MzctMmQ0MTZiNjg2NWIyLndlYnA?updatedAt=2026-02-23T16%3A16%3A02.464Z" alt="Recruitment team welcoming candidates at an interview reception" loading="lazy"/><div><b>Candidate-first support</b><span>Clear communication through each recruitment stage</span></div></div><div className="apx-home-recruitment-list"><article><span>01</span><div><h3>Fresher &amp; Experienced Hiring</h3><p>Candidate sourcing and opportunity coordination across suitable experience levels.</p></div></article><article><span>02</span><div><h3>IT &amp; Non-IT Opportunities</h3><p>Support across technical, HR, voice, non-voice and customer support roles.</p></div></article><article><span>03</span><div><h3>Resume Screening &amp; Shortlisting</h3><p>Profile review and coordination against employer requirements.</p></div></article><article><span>04</span><div><h3>Interview Scheduling &amp; Follow-up</h3><p>Interview communication, scheduling and candidate follow-up.</p></div></article><article><span>05</span><div><h3>Employer &amp; HR Connections</h3><p>Company empanelment and hiring requirement coordination.</p></div></article><article><span>06</span><div><h3>College &amp; Campus Hiring Support</h3><p>Career-readiness, student engagement and campus recruitment coordination.</p></div></article></div></div><p className="apx-netlify-muted">Placement assistance and recruitment coordination do not guarantee an interview, selection or employment. Final hiring decisions rest with the employer.</p><button className="apx-netlify-primary" onClick={() => setPage('company-empanelment')}>Partner with APX <span>→</span></button></section><section className="apx-netlify-about" id="about">
             <div><p className="apx-netlify-eyebrow">ABOUT APX WORKS</p><h2>A practical partner for people, skills and business technology.</h2><img src="https://d31fl6kv41tqjh.cloudfront.net/v2/pages/case-studies/Smiths/Desks-with-a-view-over-the-city-of-London.jpg" alt="Modern collaborative business office" loading="lazy" style={{width:'100%',maxWidth:460,height:210,objectFit:'cover',borderRadius:14,marginTop:18}}/></div>
             <div><p>APX WORKS is a Hyderabad-based services business supporting employers, job seekers, students and growing teams through recruitment support, IT services and practical training.</p><ul><li>Business-focused support</li><li>Practical learning</li><li>Talent connections</li><li>Technology services</li></ul></div>
           </section>
@@ -4372,7 +4390,7 @@ function App() {
           <section className="apx-netlify-section apx-netlify-solutions" id="solutions">
             <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">FOR GROWING TEAMS</p><h2>Technology support shaped around your business.</h2><p>Discuss your requirements with us. Services are scoped according to your needs and agreed project terms.</p></div>
             <div className="apx-netlify-grid apx-netlify-three">
-              <article className="apx-netlify-card"><h3>IT Consultancy</h3><p>Planning, requirements understanding and practical guidance.</p></article>
+              <article className="apx-netlify-card"><h3>IT &amp; Digital Solutions</h3><p>Planning, requirements understanding and practical guidance.</p></article>
               <article className="apx-netlify-card"><h3>Web &amp; Digital Solutions</h3><p>Website planning, basic web presence and digital workflow support based on project scope.</p></article>
               <article className="apx-netlify-card"><h3>Application &amp; Technical Support</h3><p>Technical assistance and coordination for suitable application and computer-related requirements.</p></article>
             </div>
@@ -4567,7 +4585,7 @@ function App() {
 
       <footer className="apx-footer">
         <div className="apx-footer-brands"><strong className="apx-footer-works">APX</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX WORKS</strong></div>
-        <p>Recruitment &amp; Staffing • IT Consultancy • IT Training • Web &amp; Digital Solutions</p>
+        <p>Recruitment &amp; Staffing • IT &amp; Digital Solutions • Training • College Programs</p>
         <p><a href="#privacy-terms">Privacy &amp; Terms</a> · <a href="#contact">Contact</a> · <a href="https://wa.me/919346310811" target="_blank" rel="noreferrer">WhatsApp</a></p>
         <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
       </footer>
