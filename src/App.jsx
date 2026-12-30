@@ -4906,6 +4906,17 @@ function App() {
         <div className="apx-footer-brands"><strong className="apx-footer-works">APX</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX WORKS</strong></div>
         <p>Recruitment &amp; Staffing • IT &amp; Digital Solutions • Training • College Programs</p>
         <p><a href="#privacy-terms">Privacy &amp; Terms</a> · <a href="#contact">Contact</a> · <a href="https://wa.me/919346310811" target="_blank" rel="noreferrer">WhatsApp</a></p>
+        <div className="apx-footer-presence" aria-label="Business registration and presence">
+          <style>{`
+            #root .apx-app .apx-footer-presence{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:20px auto 16px;padding:16px 0;border-top:1px solid #52677b66;border-bottom:1px solid #52677b66;max-width:760px;text-align:center}
+            #root .apx-app .apx-footer-presence>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;font-size:12px;line-height:1.5}
+            #root .apx-app .apx-footer-presence strong{color:#f2f6fc!important;-webkit-text-fill-color:#f2f6fc!important;font-size:12px;letter-spacing:.4px}
+            #root .apx-app .apx-footer-presence span{color:#c7d4e6!important;-webkit-text-fill-color:#c7d4e6!important}
+            @media(max-width:520px){#root .apx-app .apx-footer-presence{flex-direction:column;gap:12px}#root .apx-app .apx-footer-presence>div{gap:5px}}
+          `}</style>
+          <div><strong>🇮🇳 INDIA</strong><span>· Government of India Udyam-registered Micro Enterprise</span></div>
+          <div><strong>🇬🇧 UNITED KINGDOM</strong><span>· Virtual Business Presence</span></div>
+        </div>
         <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
       </footer>
       </div>
