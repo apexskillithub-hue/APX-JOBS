@@ -2536,8 +2536,10 @@ function App() {
     e.preventDefault()
     if (!staffHRMSForm.employee_id) return notice('Select an employee first.', true)
     const payload = { employee_id: staffHRMSForm.employee_id, attendance_date: staffHRMSForm.attendance_date, status: staffHRMSForm.status, check_in: staffHRMSForm.check_in || null, check_out: staffHRMSForm.check_out || null, notes: staffHRMSForm.notes || null, marked_by: session.user.id, updated_at: new Date().toISOString() }
-    const { error } = await supabase.from('apx_staff_attendance').upsert(payload, { onConflict: 'employee_id,attendance_date' })
-    if (error) return notice(error.message, true)
+    const existing = await supabase.from('apx_staff_attendance').select('id').eq('employee_id', payload.employee_id).eq('attendance_date', payload.attendance_date).maybeSingle()
+    if (existing.error) return notice(existing.error.message, true)
+    const result = existing.data ? await supabase.from('apx_staff_attendance').update(payload).eq('id', existing.data.id) : await supabase.from('apx_staff_attendance').insert(payload)
+    if (result.error) return notice(result.error.message, true)
     notice('Staff attendance saved.')
     await loadAdmin({ silent: true })
   }
