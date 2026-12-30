@@ -4577,8 +4577,3 @@ function App() {
 }
 
 export default App
-
-/* APX 2.0 responsive photography layout */
-.apx-course-photo-card,.apx-college-photo-card{overflow:hidden}
-.apx-course-photo-grid,.apx-college-photo-grid{align-items:stretch}
-@media(max-width:760px){.apx-course-photo-card img,.apx-college-photo-card img{height:165px!important}}
