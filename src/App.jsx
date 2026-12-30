@@ -1959,18 +1959,22 @@ function App() {
     loadInternalVacancies(false)
   }, [])
 
-  // Every page navigation starts at the top; enquiry opens directly at its form.
+  // Navigate to the actual page content, not just the document top.
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      if (page === 'enquiry') {
-        document.getElementById('apx-enquiry-form')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        })
+      if (page === 'home' || page === 'thank-you') {
+        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
+        return
+      }
+      const target = page === 'enquiry'
+        ? document.getElementById('apx-enquiry-form')
+        : document.querySelector('.apx-main')
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
       } else {
         window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
       }
-    }, 80)
+    }, 180)
     return () => window.clearTimeout(timer)
   }, [page])
 
@@ -4356,7 +4360,7 @@ function App() {
         </section>
       )}
 
-      <main className="apx-main">
+      <main className="apx-main" style={{ scrollMarginTop: 112 }}>
         {page === 'home' && <>
           <style>{`
 .apx-home-hero-expanded{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);align-items:center;gap:28px;text-align:left!important;padding:clamp(30px,5vw,64px)!important}
