@@ -4619,8 +4619,10 @@ function App() {
   background:#182a40;border-color:#49617c;color:#e8f1ff;
 }
 #root .apx-app[data-theme="dark"] .apx-appearance-control select{background:transparent!important;color:#e8f1ff!important;-webkit-text-fill-color:#e8f1ff!important}
-#root .apx-app .apx-clean-links{min-width:0!important;overflow-x:auto!important}
-@media(max-width:900px){
+#root .apx-app .apx-clean-nav{flex-wrap:nowrap!important;gap:clamp(8px,1.2vw,18px)!important}
+#root .apx-app .apx-clean-links{min-width:0!important;overflow-x:auto!important;flex:1 1 0!important;gap:clamp(3px,.7vw,12px)!important}
+#root .apx-app .apx-clean-links button{flex:0 0 auto!important;padding-inline:clamp(5px,.65vw,12px)!important}
+@media(max-width:1050px){
   #root .apx-app .apx-clean-nav{flex-direction:column!important;justify-content:center!important;gap:8px!important}
   #root .apx-app .apx-clean-brand{align-self:flex-start!important}
   #root .apx-app .apx-clean-links{width:100%!important;flex:0 1 auto!important;justify-content:flex-start!important}
