@@ -4351,7 +4351,7 @@ function App() {
               </div>
               <div className="apx-netlify-hero-note">Hyderabad, India · UK Virtual Business Presence</div><div className="apx-home-hero-points"><span>Recruitment &amp; Staffing</span><span>IT &amp; Non-IT Training</span><span>Business Technology</span></div>
             </div>
-            <div className="apx-netlify-hero-art apx-home-hero-photo"><img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=85" alt="Professionals collaborating around a table in a modern business workspace" loading="eager"/><div className="apx-home-photo-label"><b>Learn · Connect · Grow</b><span>Building skills and business connections</span></div></div>
+            <div className="apx-netlify-hero-art apx-home-hero-photo"><img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=85" alt="Professionals collaborating around a table in a modern business workspace" loading="eager"/><div className="apx-home-photo-label" style={{position:"relative",left:"auto",right:"auto",bottom:"auto",margin:0,borderRadius:0,background:"#f3f6fb",color:"#14233b",padding:"18px 22px",boxShadow:"none"}}><b style={{color:"#14233b"}}>Learn · Connect · Grow</b><span style={{color:"#53647a"}}>Building skills and business connections</span></div></div>
           </section>
 
           <section className="apx-netlify-section" id="services">
