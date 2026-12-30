@@ -3802,7 +3802,7 @@ function App() {
           .apx-uk-hero{display:grid;grid-template-columns:1.22fr .78fr;background:#102d48;border-radius:24px;overflow:hidden;min-height:350px;color:#fff;}
           .apx-uk-hero-copy{padding:clamp(24px,4.8vw,54px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;}
           .apx-uk-kicker{font-size:12px!important;font-weight:800;letter-spacing:1.5px;color:#9bdccc!important;margin:0 0 16px!important;}
-          .apx-uk-page h1{font-size:clamp(33px,5vw,53px)!important;line-height:1.12!important;letter-spacing:-1.5px!important;color:#fff!important;font-weight:800;margin:0 0 16px!important;}
+          #root .apx-app #apx-uk-title{font-size:clamp(33px,5vw,53px)!important;line-height:1.12!important;letter-spacing:-1.5px!important;color:#fff!important;font-weight:800;margin:0 0 16px!important;}
           .apx-uk-hero-copy>p:not(.apx-uk-kicker){max-width:560px;color:#dce9f6;line-height:1.7;font-size:16px;margin:0 0 22px;}
           .apx-uk-hero img{width:100%;height:100%;object-fit:cover;display:block;min-height:300px;}
           .apx-uk-page .apx-uk-action{background:#d8f3ea!important;color:#173652!important;border:0!important;border-radius:10px;padding:13px 19px;font-weight:750;cursor:pointer;margin:0;}
@@ -3814,7 +3814,7 @@ function App() {
           .apx-uk-page h2{font-size:clamp(23px,3vw,31px)!important;font-weight:750;line-height:1.2!important;margin:0 0 16px!important;}
           .apx-uk-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 32px;}
           .apx-uk-cards article,.apx-uk-panel{background:#fff;border:1px solid #d9e5ef;border-radius:16px;padding:22px;color:#20364c;}
-          .apx-uk-cards h3,.apx-uk-panel h3{font-size:18px;line-height:1.3;color:#153751!important;margin:0 0 10px!important;}
+          #root .apx-app .apx-uk-cards h3,#root .apx-app .apx-uk-panel h3{font-size:18px;line-height:1.3;color:#153751!important;margin:0 0 10px!important;}
           .apx-uk-cards p,.apx-uk-panel p{font-size:14px;color:#52677a;line-height:1.65;margin:0 0 12px;}
           .apx-uk-cards ul{padding-left:19px;margin:0;color:#324a60;font-size:14px;line-height:1.7;}
           .apx-uk-panel{margin:0 0 16px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
@@ -3860,7 +3860,8 @@ function App() {
 
   function UKProgrammeBanner() {
     return (
-      <section className="apx-netlify-section" aria-label="UK online programmes">
+      <section className="apx-netlify-section apx-uk-banner" aria-label="UK online programmes">
+        <style>{`#root .apx-app .apx-uk-banner h2{color:#fff!important} #root .apx-app .apx-uk-banner .apx-btn{background:#d8f3ea!important;color:#173652!important;border:0!important}`}</style>
         <div style={{background:'#102d48',color:'#fff',borderRadius:20,padding:'clamp(22px,4vw,42px)',display:'flex',flexWrap:'wrap',gap:24,alignItems:'center',justifyContent:'space-between',textAlign:'left'}}>
           <div style={{flex:'1 1 300px',minWidth:0}}>
             <p style={{color:'#9bdccc',fontSize:12,fontWeight:800,letterSpacing:1.4,margin:'0 0 10px'}}>APX WORK’S · UK PROGRAMMES</p>
