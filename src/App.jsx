@@ -3829,14 +3829,14 @@ function App() {
           <div className="apx-uk-hero-copy">
             <p className="apx-uk-kicker">APX WORK’S · UNITED KINGDOM</p>
             <h1 id="apx-uk-title">Build your IT career.<br/>Learn from anywhere.</h1>
-            <p>Register your interest in our planned instructor-led online IT training for UK students, graduates and career changers. Learn in a small group with practical projects and personalised guidance.</p>
+            <p>Register your interest in our planned instructor-led online IT training for UK students, graduates and career changers. Learn through practical projects and personalised guidance.</p>
             <button type="button" className="apx-uk-action" onClick={() => openUKEnquiry('UK IT Training – Free Demo')}>Request a free demo</button>
           </div>
           <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=85" alt="Learners working together on laptops" loading="lazy"/>
         </div>
         <div className="apx-uk-facts">
           <article><strong>4 months</strong><span>Live online learning</span></article>
-          <article><strong>5 students</strong><span>Pilot batch target</span></article>
+          <article><strong>Live classes</strong><span>Instructor-led learning</span></article>
           <article><strong>£1,000</strong><span>Proposed total training fee</span></article>
         </div>
         <h2>What the training programme includes</h2>
@@ -3866,7 +3866,7 @@ function App() {
           <div style={{flex:'1 1 300px',minWidth:0}}>
             <p style={{color:'#9bdccc',fontSize:12,fontWeight:800,letterSpacing:1.4,margin:'0 0 10px'}}>APX WORK’S · UK PROGRAMMES</p>
             <h2 style={{color:'#fff',fontSize:'clamp(25px,3.5vw,35px)',lineHeight:1.2,margin:'0 0 12px'}}>Online IT training for UK learners</h2>
-            <p style={{color:'#dce9f6',fontSize:15,lineHeight:1.65,margin:0}}>A planned four-month pilot batch with practical learning, interview preparation and career guidance.</p>
+            <p style={{color:'#dce9f6',fontSize:15,lineHeight:1.65,margin:0}}>A planned four-month programme with practical learning, interview preparation and career guidance.</p>
           </div>
           <button type="button" className="apx-btn" style={{background:'#d8f3ea',color:'#173652',border:0,margin:0}} onClick={() => setPage('uk-programmes')}>Explore UK programmes</button>
         </div>
