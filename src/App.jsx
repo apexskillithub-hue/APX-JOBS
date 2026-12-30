@@ -4370,6 +4370,24 @@ function App() {
             <div className="apx-netlify-feature"><div><span className="apx-netlify-pill">PRACTICAL IT TRAINING</span><h3>Learn with purpose. Grow with confidence.</h3><p>Practical, career-focused learning pathways designed around learner goals and the programmes currently available.</p><p className="apx-netlify-muted">Course availability, schedules and fees are shared directly. Contact us for upcoming batches.</p><button className="apx-netlify-primary" onClick={() => setPage('training')}>Ask About Training</button></div><div className="apx-netlify-feature-art" aria-hidden="true">01 <span>LEARN | BUILD | GROW</span></div></div>
           </section>
 
+          <section className="apx-netlify-section apx-netlify-training" id="final-year-projects">
+            <div className="apx-netlify-heading">
+              <p className="apx-netlify-eyebrow">FINAL-YEAR STUDENT SUPPORT</p>
+              <h2>Final-Year Projects &amp; Project Guidance</h2>
+              <p>Build your academic project with structured mentoring, practical implementation support and presentation preparation.</p>
+            </div>
+            <div className="apx-netlify-grid apx-netlify-three">
+              <article className="apx-netlify-card"><span className="apx-netlify-index">01</span><h3>Mini Projects</h3><p>Project planning, guided implementation, testing and demonstration.</p><strong>₹3,000 – ₹5,000</strong></article>
+              <article className="apx-netlify-card"><span className="apx-netlify-index">02</span><h3>Major Projects</h3><p>Structured mentoring for full-stack and other approved academic project topics.</p><strong>₹8,000 – ₹15,000</strong></article>
+              <article className="apx-netlify-card"><span className="apx-netlify-index">03</span><h3>AI / ML Projects</h3><p>Guidance on datasets, model implementation, evaluation and project demonstration.</p><strong>₹10,000 – ₹20,000</strong></article>
+              <article className="apx-netlify-card"><span className="apx-netlify-index">04</span><h3>Full Stack Projects</h3><p>Frontend, backend, database integration, testing and deployment guidance.</p><strong>₹8,000 – ₹18,000</strong></article>
+              <article className="apx-netlify-card"><span className="apx-netlify-index">05</span><h3>Documentation &amp; Presentation</h3><p>Report structure, PPT preparation and viva practice as separate support services.</p><strong>₹500 onwards</strong></article>
+              <article className="apx-netlify-card"><span className="apx-netlify-index">06</span><h3>Project Mentorship</h3><p>Topic selection, code walkthroughs, debugging and technical mentoring.</p><strong>₹2,000 – ₹4,000</strong></article>
+            </div>
+            <p className="apx-netlify-muted">Prices are indicative starting ranges. Final fees depend on project scope, technology and team size. Students are guided to understand, develop and present their own academic work; ready-made submissions are not provided.</p>
+            <div style={{marginTop:24}}><button className="apx-netlify-primary" onClick={() => { setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: 'Final-Year Project Enquiry', qualification: '' }); setPage('enquiry') }}>Enquire About Projects <span>→</span></button></div>
+          </section>
+
           <section className="apx-netlify-section" id="hire">
             <div className="apx-netlify-hire">
               <div><p className="apx-netlify-eyebrow">FOR EMPLOYERS</p><h2>Looking to hire talent?</h2><p>Share your hiring requirements with APX WORKS. Our team can discuss suitable recruitment support.</p></div>
