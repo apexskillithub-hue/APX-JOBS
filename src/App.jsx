@@ -2934,7 +2934,8 @@ function App() {
     setEditingTrainingStudent(null)
     setTrainingStudentEditForm({})
     notice('Student details updated successfully.')
-    await loadAdmin({ silent: true })
+    if (role === 'staff') await loadStaffData()
+    else await loadAdmin({ silent: true })
     setTrainingStudentReturnCategory(returnCategory)
   }
 
@@ -3704,7 +3705,21 @@ function App() {
             <label className="apx-label">Category<select className="apx-input" value={staffCategoryFilter} onChange={e => {setStaffCategoryFilter(e.target.value);setStaffBatchFilter('All')}}><option>IT</option><option>Non-IT</option><option>HR</option></select></label>
             <label className="apx-label">Batch<select className="apx-input" value={staffBatchFilter} onChange={e=>setStaffBatchFilter(e.target.value)}><option>All</option>{staffBatches.map(b=><option key={b}>{b}</option>)}</select></label>
           </div>
-          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>S.No.</th><th>Student</th><th>Mobile</th><th>Course</th><th>Batch</th></tr></thead><tbody>{visibleStudents.map((st,i)=><tr key={st.id}><td>{i+1}</td><td>{st.full_name}</td><td>{st.mobile}</td><td>{st.course_name}</td><td>{st.batch_name||'Unassigned'}</td></tr>)}</tbody></table></div>
+          <div className="apx-tablewrap"><table className="apx-table"><thead><tr><th>S.No.</th><th>Student</th><th>Mobile</th><th>Course</th><th>Batch</th><th>Action</th></tr></thead><tbody>{visibleStudents.map((st,i)=><tr key={st.id}><td>{i+1}</td><td>{st.full_name}</td><td>{st.mobile}</td><td>{st.course_name}</td><td>{st.batch_name||'Unassigned'}</td><td><button type="button" className="apx-btn2" onClick={()=>startEditTrainingStudent(st)}>Edit Student</button></td></tr>)}</tbody></table></div>
+          {editingTrainingStudent && visibleStudents.some(st=>st.id===editingTrainingStudent) && <div className="apx-card" id="apx-edit-training-student-form"><h3>Edit Student</h3><form onSubmit={saveTrainingStudentEdit}><div className="apx-grid">
+            <Field label="Student Full Name" value={trainingStudentEditForm.full_name||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,full_name:v}))} required />
+            <Field label="Mobile Number" value={trainingStudentEditForm.mobile||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,mobile:v}))} required />
+            <Field label="Email" type="email" value={trainingStudentEditForm.email||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,email:v}))} />
+            <label className="apx-label">Category<select className="apx-input" value={trainingStudentEditForm.training_category||'IT'} onChange={e=>setTrainingStudentEditForm(p=>({...p,training_category:e.target.value}))}><option>IT</option><option>Non-IT</option><option>HR</option></select></label>
+            <Field label="Course" value={trainingStudentEditForm.course_name||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,course_name:v}))} required />
+            <Field label="Course Fee (₹)" type="number" value={trainingStudentEditForm.course_fee||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,course_fee:v}))} required />
+            <Field label="Batch" value={trainingStudentEditForm.batch_name||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,batch_name:v}))} />
+            <Field label="Training Start Date" type="date" value={trainingStudentEditForm.training_start_date||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,training_start_date:v}))} />
+            <Field label="Training End Date" type="date" value={trainingStudentEditForm.training_end_date||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,training_end_date:v}))} />
+            <label className="apx-label">Status<select className="apx-input" value={trainingStudentEditForm.status||'Enrolled'} onChange={e=>setTrainingStudentEditForm(p=>({...p,status:e.target.value}))}>{['Enquiry','Enrolled','Active','In Training','Completed','On Hold','Dropped','Withdrawn'].map(v=><option key={v}>{v}</option>)}</select></label>
+            <Field label="Reference" value={trainingStudentEditForm.reference_source||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,reference_source:v}))} />
+            <Field label="Notes" value={trainingStudentEditForm.notes||''} onChange={v=>setTrainingStudentEditForm(p=>({...p,notes:v}))} />
+          </div><button className="apx-btn" type="submit">Update Student</button> <button className="apx-btn2" type="button" onClick={()=>{setEditingTrainingStudent(null);setTrainingStudentEditForm({})}}>Cancel</button></form></div>}
           {!visibleStudents.length && <p className="apx-muted">Ee category / batch lo students leru.</p>}
         </div>
         <div className="apx-card">
@@ -4093,7 +4108,7 @@ function App() {
                   <label>Training End Date<input type="date" value={trainingStudentForm.training_end_date} onChange={e=>setTrainingStudentForm(p=>({...p,training_end_date:e.target.value}))}/></label>
                   <label>Reference Source<input value={trainingStudentForm.reference_source} onChange={e=>setTrainingStudentForm(p=>({...p,reference_source:e.target.value}))}/></label>
                   <label>Assigned Staff<input value={trainingStudentForm.assigned_staff_name||''} onChange={e=>setTrainingStudentForm(p=>({...p,assigned_staff_name:e.target.value}))} placeholder="Trainer / coordinator"/></label>
-                  <label>Status<select value={trainingStudentForm.status} onChange={e=>setTrainingStudentForm(p=>({...p,status:e.target.value}))}><option>Enrolled</option><option>Active</option><option>Completed</option><option>On Hold</option><option>Dropped</option></select></label>
+                  <label>Status<select value={trainingStudentForm.status} onChange={e=>setTrainingStudentForm(p=>({...p,status:e.target.value}))}>{['Enquiry','Enrolled','Active','In Training','Completed','On Hold','Dropped','Withdrawn'].map(v=><option key={v}>{v}</option>)}</select></label>
                   <label className="wide">Notes<textarea rows="2" value={trainingStudentForm.notes} onChange={e=>setTrainingStudentForm(p=>({...p,notes:e.target.value}))}/></label>
                   <div className="wide apx-train-actions"><button className="apx-train-primary">Save Student</button><span className="apx-train-muted">Placement assistance; job is not guaranteed.</span></div>
                 </form></div>
