@@ -1820,8 +1820,26 @@ function App() {
   const [trainingSearch, setTrainingSearch] = useState('')
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
-  const themeOverride = useRef(new URLSearchParams(window.location.search).get('appearance'))
-  const [themeMode, setThemeMode] = useState(() => ['dark','light'].includes(themeOverride.current) ? themeOverride.current : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  const [themePreference, setThemePreference] = useState(() => {
+    const requested = new URLSearchParams(window.location.search).get('appearance')
+    if (['light', 'dark', 'auto'].includes(requested)) return requested
+    try {
+      const saved = localStorage.getItem('apx-appearance')
+      if (['light', 'dark', 'auto'].includes(saved)) return saved
+    } catch {}
+    return 'auto'
+  })
+  const [deviceTheme, setDeviceTheme] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  const themeMode = themePreference === 'auto' ? deviceTheme : themePreference
+  function changeAppearance(value) {
+    setThemePreference(value)
+    try { localStorage.setItem('apx-appearance', value) } catch {}
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('appearance')) {
+      url.searchParams.set('appearance', value)
+      window.history.replaceState(window.history.state, '', url.toString())
+    }
+  }
   const [festivalTheme, setFestivalTheme] = useState(() => getFestivalTheme())
   const [countdownNow, setCountdownNow] = useState(() => Date.now())
   const [session, setSession] = useState(null)
@@ -2048,10 +2066,9 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (['dark','light'].includes(themeOverride.current)) return
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const syncDeviceTheme = event => setThemeMode(event.matches ? 'dark' : 'light')
-    setThemeMode(media.matches ? 'dark' : 'light')
+    const syncDeviceTheme = event => setDeviceTheme(event.matches ? 'dark' : 'light')
+    setDeviceTheme(media.matches ? 'dark' : 'light')
     if (media.addEventListener) media.addEventListener('change', syncDeviceTheme)
     else media.addListener(syncDeviceTheme)
     return () => {
@@ -3538,6 +3555,14 @@ function App() {
             <button onClick={logout}>Logout</button>
           </> : <button className="apx-portal-link" onClick={() => { setPage('auth'); setAuthMode('login'); setEmail(''); setPassword('') }}>Company Portal</button>}
         </nav>
+        <label className="apx-appearance-control">
+          <span className="apx-appearance-icon" aria-hidden="true">{themeMode === 'dark' ? '☾' : '☀'}</span>
+          <select aria-label="Website appearance" value={themePreference} onChange={event => changeAppearance(event.target.value)}>
+            <option value="auto">Auto</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
       </header>
     )
   }
@@ -4575,6 +4600,32 @@ function App() {
 #root .apx-app[data-theme="dark"] .apx-admin-module-detail.is-open{border-color:#80b5ff!important}
 #root .apx-app[data-theme="dark"] .apx-admin-jobs-banner button{background:#dcecff!important;color:#173c70!important;-webkit-text-fill-color:#173c70!important}
 #root .apx-app[data-theme="dark"] .apx-admin-avatar{background:#2a4770!important;color:#e9f3ff!important}
+
+/* Keep appearance controls visible without taking space from the mobile nav. */
+#root .apx-app .apx-appearance-control{
+  display:flex;align-items:center;gap:5px;flex:0 0 auto;height:40px;
+  padding:0 8px;border:1px solid #c5d2e0;border-radius:9px;
+  background:#f5f8fd;color:#17334e;box-sizing:border-box;white-space:nowrap;
+}
+#root .apx-app .apx-appearance-icon{font-size:19px;line-height:1;color:inherit;-webkit-text-fill-color:currentColor}
+#root .apx-app .apx-appearance-control select{
+  min-width:60px;width:auto!important;max-width:85px;height:36px;margin:0!important;padding:0 2px!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+  font:inherit!important;font-size:13px!important;font-weight:700!important;color:inherit!important;
+  -webkit-text-fill-color:currentColor!important;cursor:pointer;
+}
+#root .apx-app .apx-appearance-control select:focus-visible{outline:2px solid #237bdf!important;outline-offset:2px}
+#root .apx-app[data-theme="dark"] .apx-appearance-control{
+  background:#182a40;border-color:#49617c;color:#e8f1ff;
+}
+#root .apx-app[data-theme="dark"] .apx-appearance-control select{background:transparent!important;color:#e8f1ff!important;-webkit-text-fill-color:#e8f1ff!important}
+#root .apx-app .apx-clean-links{min-width:0!important;overflow-x:auto!important}
+@media(max-width:900px){
+  #root .apx-app .apx-clean-nav{flex-direction:column!important;justify-content:center!important;gap:8px!important}
+  #root .apx-app .apx-clean-brand{align-self:flex-start!important}
+  #root .apx-app .apx-clean-links{width:100%!important;flex:0 1 auto!important;justify-content:flex-start!important}
+  #root .apx-app .apx-appearance-control{position:absolute;top:15px;right:15px;z-index:5}
+}
 
 /* Preserve the APX monogram on mobile: the old broad hero-art span rule
    gave its caption an extra circle, distorting the whole brand mark. */
