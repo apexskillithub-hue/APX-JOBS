@@ -1858,6 +1858,9 @@ function App() {
   const [festivalTheme, setFestivalTheme] = useState(() => getFestivalTheme())
   const [countdownNow, setCountdownNow] = useState(() => Date.now())
   const [session, setSession] = useState(null)
+  // Admin sessions are valid only after an explicit login in this page instance.
+  const adminLoginAllowed = useRef(false)
+  const adminLogoutPending = useRef(null)
   const [role, setRole] = useState('')
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
@@ -2116,6 +2119,10 @@ function App() {
   }
 
   function goHome() {
+    if (role === 'admin' || adminLoginAllowed.current) {
+      void logout()
+      return
+    }
     setPage('home')
     // Home may already be active, so the page effect will not run in that case.
     // Reset every possible document scroll root immediately and after React paints.
@@ -2141,7 +2148,11 @@ function App() {
     const handlePageBack = event => {
       const previousPage = event.state?.apxJobsPage
       skipPageHistoryPush.current = true
-      setPage(typeof previousPage === 'string' ? previousPage : 'home')
+      if (adminLoginAllowed.current && previousPage !== 'admin') {
+        void logout()
+        return
+      }
+      setPage(previousPage === 'admin' && !adminLoginAllowed.current ? 'home' : (typeof previousPage === 'string' ? previousPage : 'home'))
     }
 
     window.addEventListener('popstate', handlePageBack)
@@ -2184,9 +2195,18 @@ function App() {
       if (active) setLoading(false)
     }, 8000)
 
+    const isAdminSession = value => value?.user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
     supabase.auth.getSession()
-      .then(({ data }) => {
-        if (active) setSession(data?.session ?? null)
+      .then(async ({ data }) => {
+        if (!active) return
+        const restoredSession = data?.session ?? null
+        if (isAdminSession(restoredSession) && !adminLoginAllowed.current) {
+          // Reloads must not restore admin access. Revoke this browser's session only.
+          await supabase.auth.signOut({ scope: 'local' })
+          if (active) setSession(null)
+          return
+        }
+        if (active) setSession(restoredSession)
       })
       .catch(error => {
         console.error('APX auth session check failed:', error)
@@ -2197,8 +2217,20 @@ function App() {
         if (active) setLoading(false)
       })
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      if (active) setSession(newSession)
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (!active) return
+      if (isAdminSession(newSession) && !adminLoginAllowed.current) {
+        // Never show the admin UI for a persisted or cross-tab session.
+        setSession(null)
+        setRole('')
+        return
+      }
+      if (event === 'SIGNED_OUT') {
+        adminLoginAllowed.current = false
+        setRole('')
+        setFinanceUnlocked(false)
+      }
+      setSession(newSession)
     })
 
     return () => {
@@ -2236,17 +2268,21 @@ function App() {
       return
     }
     identifyUser(session.user)
-  }, [session])
+  }, [session?.user?.id])
+
+  // Covers every in-app public page transition, not just the sidebar button.
+  useEffect(() => {
+    if (role === 'admin' && page !== 'admin') void logout()
+  }, [role, page])
 
   async function identifyUser(user) {
     if (user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      if (!adminLoginAllowed.current) return
       const { data, error } = await supabase.from('app_admins')
         .select('user_id').eq('user_id', user.id).maybeSingle()
+      if (!adminLoginAllowed.current) return
       if (error || !data) {
-        await supabase.auth.signOut()
-        setSession(null)
-        setRole('')
-        setPage('home')
+        await logout()
         notice('Mee account ki Admin access ledu. APX administrator ni contact cheyyandi.', true)
         return
       }
@@ -2421,25 +2457,50 @@ function App() {
   async function login(e) {
     e.preventDefault()
     const normalizedEmail = email.trim().toLowerCase()
+    // Wait for any prior sign-out before accepting new credentials.
+    if (adminLogoutPending.current) await adminLogoutPending.current
+    adminLoginAllowed.current = normalizedEmail === ADMIN_EMAIL.toLowerCase()
     const { error } = await supabase.auth.signInWithPassword({
       email: normalizedEmail,
       password
     })
 
     if (error) {
+      adminLoginAllowed.current = false
       notice(error.message, true)
       return
     }
 
+    setPassword('')
     notice('Login successful.')
   }
 
   async function logout() {
-    await supabase.auth.signOut()
+    if (adminLogoutPending.current) return adminLogoutPending.current
+    const isAdmin = adminLoginAllowed.current || role === 'admin' || session?.user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+    adminLoginAllowed.current = false
     setSession(null)
     setRole('')
     setPage('home')
-    notice('Logged out.')
+    setPassword('')
+    setFinanceUnlocked(false)
+    setFinancePassword('')
+    setFinanceNewPassword('')
+    setFinanceConfirmPassword('')
+    setFinanceChangeOpen(false)
+    setAdminPasswordForm({ password:'', confirm:'' })
+    setDashboardSection('Dashboard')
+    setDashboardSearch('')
+    // 'local' leaves other devices (including the APX mobile app) signed in.
+    const task = supabase.auth.signOut(isAdmin ? { scope: 'local' } : undefined)
+      .then(({ error }) => {
+        if (error) notice('Signed out of the portal. Please reconnect to complete session revocation.', true)
+        else notice('Logged out.')
+      })
+      .catch(() => notice('Signed out of the portal. Please reconnect to complete session revocation.', true))
+      .finally(() => { adminLogoutPending.current = null })
+    adminLogoutPending.current = task
+    return task
   }
 
   async function loadJobs() {
@@ -4401,7 +4462,7 @@ function App() {
             <button className={'apx-admin-nav '+(dashboardSection==='Dashboard'?'active':'')} onClick={()=>goToModule('Dashboard')}><span>⌂</span><span>Dashboard</span></button>
             {dashboardModules.map(item=><button key={item.name} className={'apx-admin-nav '+(dashboardSection===item.name?'active':'')} onClick={()=>goToModule(item.name)}><span aria-hidden="true">{item.icon}</span><span>{item.label}</span></button>)}
           </nav>
-          <div className="apx-admin-side-actions"><button className="apx-admin-nav" onClick={goHome}><span>↗</span><span>Public Website</span></button><button className="apx-admin-nav" onClick={logout}><span>⇥</span><span>Sign out</span></button></div>
+          <div className="apx-admin-side-actions"><button className="apx-admin-nav" onClick={logout}><span>↗</span><span>Public Website</span></button><button className="apx-admin-nav" onClick={logout}><span>⇥</span><span>Sign out</span></button></div>
         </aside>
         <div className="apx-admin-main">
           <div className="apx-admin-topbar">
