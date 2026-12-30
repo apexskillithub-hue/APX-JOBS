@@ -4369,17 +4369,21 @@ function App() {
           </section>
 
           <section className="apx-netlify-section apx-global-mnc" id="global-presence" style={{marginTop:64}}>
-            <div style={{position:'relative',minHeight:440,borderRadius:26,overflow:'hidden',display:'flex',alignItems:'center',backgroundImage:'linear-gradient(90deg,rgba(5,18,43,.94) 0%,rgba(5,24,55,.78) 48%,rgba(5,24,55,.22) 100%),url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=85")',backgroundSize:'cover',backgroundPosition:'center'}}>
-              <div style={{position:'relative',zIndex:1,maxWidth:760,padding:'clamp(28px,6vw,68px)',color:'#fff'}}>
-                <p style={{fontSize:12,fontWeight:800,letterSpacing:3,color:'#9fc5ff',margin:'0 0 18px'}}>APX WORK’S · GLOBAL BUSINESS NETWORK</p>
-                <h2 style={{fontSize:'clamp(34px,5vw,58px)',lineHeight:1.06,letterSpacing:-1.8,margin:'0 0 18px',color:'#fff'}}>One vision.<br/>Connected across borders.</h2>
-                <p style={{fontSize:16,lineHeight:1.8,color:'#e2eaf6',maxWidth:560}}>A virtual-first business model connecting India-based operations with UK business relationships, international talent and employer opportunities.</p>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,340px),1fr))',borderRadius:26,overflow:'hidden',background:'#f3f6fb',border:'1px solid #dce4ef',boxShadow:'0 18px 45px rgba(15,35,65,.08)'}}>
+              <div style={{padding:'clamp(28px,5vw,64px)',background:'#f3f6fb',color:'#14233b',display:'flex',flexDirection:'column',justifyContent:'center'}}>
+                <p style={{fontSize:12,fontWeight:800,letterSpacing:3,color:'#315d99',margin:'0 0 18px'}}>APX WORK’S · GLOBAL BUSINESS NETWORK</p>
+                <h2 style={{fontSize:'clamp(34px,5vw,58px)',lineHeight:1.06,letterSpacing:-1.8,margin:'0 0 18px',color:'#14233b'}}>One vision.<br/>Connected across borders.</h2>
+                <p style={{fontSize:16,lineHeight:1.8,color:'#46566d',maxWidth:560,margin:0}}>A virtual-first business model connecting India-based operations with UK business relationships, international talent and employer opportunities.</p>
                 <div style={{display:'flex',flexWrap:'wrap',gap:10,marginTop:26}}>
-                  <span style={{border:'1px solid rgba(255,255,255,.35)',background:'rgba(255,255,255,.1)',padding:'10px 15px',borderRadius:30,fontSize:13}}>INDIA 🇮🇳 · OPERATIONS</span>
-                  <span style={{border:'1px solid rgba(255,255,255,.35)',background:'rgba(255,255,255,.1)',padding:'10px 15px',borderRadius:30,fontSize:13}}>UNITED KINGDOM 🇬🇧 · VIRTUAL PRESENCE</span>
+                  <span style={{border:'1px solid #cbd7e7',background:'#fff',color:'#19385f',padding:'10px 15px',borderRadius:30,fontSize:13,fontWeight:700}}>INDIA 🇮🇳 · OPERATIONS</span>
+                  <span style={{border:'1px solid #cbd7e7',background:'#fff',color:'#19385f',padding:'10px 15px',borderRadius:30,fontSize:13,fontWeight:700}}>UNITED KINGDOM 🇬🇧 · VIRTUAL PRESENCE</span>
                 </div>
               </div>
-              <div aria-hidden="true" style={{position:'absolute',right:'5%',bottom:24,color:'rgba(255,255,255,.72)',fontSize:12,letterSpacing:2}}>GLOBAL CONNECTIONS · LOCAL COORDINATION</div>
+              <div style={{position:'relative',minHeight:320,background:'#dce5f0'}}>
+                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=85" alt="Modern commercial skyline representing international business connections" loading="lazy" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+                <div aria-hidden="true" style={{position:'absolute',inset:0,background:'linear-gradient(180deg,rgba(10,27,52,0) 45%,rgba(10,27,52,.72) 100%)'}}/>
+                <div aria-hidden="true" style={{position:'absolute',left:24,bottom:22,color:'#fff',fontSize:11,fontWeight:800,letterSpacing:2}}>GLOBAL CONNECTIONS · LOCAL COORDINATION</div>
+              </div>
             </div>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14,marginTop:18}}>
               <article className="apx-netlify-card" style={{padding:0,overflow:'hidden',borderTop:'3px solid #2456a6'}}><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Modern professional office interior" loading="lazy" style={{width:'100%',height:175,objectFit:'cover',display:'block'}}/><div style={{padding:20}}><span className="apx-netlify-index">01 / INDIA</span><h3>Business &amp; Delivery Operations</h3><p>Hyderabad-based administration, training, technology services and candidate coordination.</p></div></article>
