@@ -1867,6 +1867,9 @@ function App() {
   const themeMode = deviceTheme
   const [festivalTheme, setFestivalTheme] = useState(() => getFestivalTheme())
   const [countdownNow, setCountdownNow] = useState(() => Date.now())
+  const newYearMoment = new Date('2027-01-01T00:00:00+05:30').getTime()
+  const showNewYearStrip = countdownNow >= new Date('2026-12-31T00:00:00+05:30').getTime() && countdownNow < new Date('2027-01-04T00:00:00+05:30').getTime()
+  const publicSeasonalPage = !['admin','staff','candidate','company','recruiter','auth','profile-setup','thank-you'].includes(page)
   const [session, setSession] = useState(null)
   // Admin sessions are valid only after an explicit login in this page instance.
   const adminLoginAllowed = useRef(false)
@@ -4959,6 +4962,18 @@ function App() {
 @media(max-width:360px){#root .apx-app.is-admin .apx-admin-side-actions button span:first-child{display:none}#root .apx-app.is-admin .apx-admin-side-actions button{padding:5px!important}}
 
 
+
+/* New Year stays independently visible alongside the Sankranti season. */
+#root .apx-app .apx-newyear-strip{display:flex;justify-content:center;align-items:center;gap:clamp(16px,4vw,56px);padding:13px 24px;background:radial-gradient(ellipse at 15% 20%,#23446a 0%,transparent 60%),linear-gradient(110deg,#101c36,#152747 65%,#102039)!important;border-bottom:1px solid #c99d53;color:#fff3c9!important;text-align:center}
+#root .apx-app .apx-newyear-greeting{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+#root .apx-app .apx-newyear-star{color:#f8c96c!important;-webkit-text-fill-color:#f8c96c!important;font-size:26px}
+#root .apx-app .apx-newyear-strip h2{font-size:clamp(19px,2.35vw,27px)!important;line-height:1.15;color:#ffe6a3!important;-webkit-text-fill-color:#ffe6a3!important;letter-spacing:-.02em;margin:0;font-weight:800}
+#root .apx-app .apx-newyear-strip p{margin:0;font-size:12px;color:#e6edf8!important;-webkit-text-fill-color:#e6edf8!important}
+#root .apx-app .apx-newyear-timer{display:flex;align-items:center;gap:6px}
+#root .apx-app .apx-newyear-timer>span{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:47px;padding:5px 7px;border:1px solid #d1a9556b;border-radius:6px;background:#ffffff0e!important}
+#root .apx-app .apx-newyear-timer b{font-size:18px;line-height:1.12;color:#ffe6a3!important;-webkit-text-fill-color:#ffe6a3!important;font-variant-numeric:tabular-nums}
+#root .apx-app .apx-newyear-timer small{font-size:8px;line-height:1.3;color:#edf2ff!important;-webkit-text-fill-color:#edf2ff!important;text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+@media(max-width:700px){#root .apx-app .apx-newyear-strip{flex-wrap:wrap;gap:9px;padding:13px 12px}#root .apx-app .apx-newyear-greeting{column-gap:7px;row-gap:4px}#root .apx-app .apx-newyear-greeting p{flex-basis:100%;font-size:11px}#root .apx-app .apx-newyear-star{font-size:20px}#root .apx-app .apx-newyear-timer>span{min-width:47px;padding:4px 6px}}
 /* Makara Sankranti: seasonal, self-contained and accessible in both device themes. */
 #root .apx-app .apx-sankranti{
   --sk-ink:#602b12;--sk-wish:#704025;--sk-gold:#e7a229;--sk-seal:#8b3c14;
@@ -5020,7 +5035,19 @@ function App() {
       <div className={'apx-app'+(page==='admin'&&role==='admin'?' is-admin':'')} data-theme={themeMode} data-festival={festivalTheme.key}>
 
       {!(page==='admin'&&role==='admin')&&Header()}
-      {!['admin','staff','candidate','company','recruiter','auth','profile-setup','thank-you'].includes(page) && festivalTheme.key === 'sankranti' && (
+      {publicSeasonalPage && showNewYearStrip && (
+        <section className="apx-newyear-strip" aria-label="New Year 2027 celebration">
+          <div className="apx-newyear-greeting">
+            <span aria-hidden="true" className="apx-newyear-star">✦</span>
+            <h2>{countdownNow < newYearMoment ? 'Welcome 2027!' : 'Happy New Year 2027!'}</h2>
+            <p>New beginnings. New opportunities.</p>
+          </div>
+          {countdownNow < newYearMoment && <div className="apx-newyear-timer" aria-label="Countdown to 2027">
+            {getNewYearCountdown(countdownNow).map(item=><span key={item.label}><b>{String(item.value).padStart(2,'0')}</b><small>{item.label}</small></span>)}
+          </div>}
+        </section>
+      )}
+      {publicSeasonalPage && festivalTheme.key === 'sankranti' && (
         <section className="apx-sankranti" aria-label="Makara Sankranti festival greeting">
           <div className="apx-sankranti-garland" aria-hidden="true"></div>
           <div className="apx-sankranti-art apx-sankranti-left" aria-hidden="true">
@@ -5041,7 +5068,7 @@ function App() {
           </div>
         </section>
       )}
-      {page!=='admin'&&festivalTheme.key === 'new-year' && (
+      {publicSeasonalPage && !showNewYearStrip && festivalTheme.key === 'new-year' && (
         <section className="apx-festive-banner" aria-label="New Year 2027 celebration">
           <div className="apx-festive-inner">
             <div className="apx-festive-icons" aria-hidden="true">🎆 ✨ 🎇</div>
