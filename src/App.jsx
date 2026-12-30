@@ -5026,6 +5026,65 @@ function App() {
 }
 @media(prefers-reduced-motion:reduce){#root .apx-app .apx-sankranti *{animation:none!important;transition:none!important}}
 
+
+/* Royal Festive Night — one premium seasonal banner in both device themes. */
+#root .apx-app .apx-royal-festival{
+  position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+  min-height:305px;text-align:center;padding:27px 15% 29px;color:#f8edcf!important;
+  background:radial-gradient(ellipse at 80% 27%,#1c544b 0%,transparent 59%),radial-gradient(ellipse at 7% 0%,#344961 0%,transparent 63%),linear-gradient(124deg,#0b192c,#123330 85%)!important;
+  border-bottom:3px solid #d9ae60;
+}
+#root .apx-app .apx-royal-copy{position:relative;z-index:3;width:100%;max-width:790px;margin:auto}
+#root .apx-app .apx-royal-brand{color:#e6d19c!important;-webkit-text-fill-color:#e6d19c!important;font-size:clamp(10px,1.2vw,13px);font-weight:800;letter-spacing:.18em;margin:0 0 3px;line-height:1.45}
+#root .apx-app .apx-royal-year{font-family:Georgia,'Times New Roman',serif;font-size:clamp(64px,8vw,108px);font-weight:800;letter-spacing:-.065em;line-height:.99;color:#ffe1a0!important;-webkit-text-fill-color:#ffe1a0!important;text-shadow:0 2px 18px #eeb54a38;margin:4px auto 7px}
+#root .apx-app .apx-royal-newyear{font-size:clamp(23px,3vw,34px)!important;font-weight:700;line-height:1.15;color:#fff7e3!important;-webkit-text-fill-color:#fff7e3!important;margin:0}
+#root .apx-app .apx-royal-rule{height:1px;width:min(80%,520px);background:linear-gradient(90deg,transparent,#e5bc70,transparent);margin:12px auto 11px}
+#root .apx-app .apx-royal-sankranti{font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,4vw,47px)!important;line-height:1.12;color:#ffda83!important;-webkit-text-fill-color:#ffda83!important;font-weight:700;letter-spacing:-.035em;margin:0 0 8px}
+#root .apx-app .apx-royal-wish{font-size:clamp(13px,1.5vw,16px);line-height:1.5;margin:0 auto;color:#e6dec8!important;-webkit-text-fill-color:#e6dec8!important}
+#root .apx-app .apx-royal-timer{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px auto 0}
+#root .apx-app .apx-royal-timer>span{min-width:62px;padding:6px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #e8c37d88;border-radius:7px;background:#ffffff0c!important}
+#root .apx-app .apx-royal-timer b{color:#ffdf95!important;-webkit-text-fill-color:#ffdf95!important;font-size:24px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums}
+#root .apx-app .apx-royal-timer small{color:#fff1d6!important;-webkit-text-fill-color:#fff1d6!important;font-size:9px;letter-spacing:.09em;text-transform:uppercase;line-height:1.2;margin-top:4px}
+#root .apx-app .apx-royal-art{position:absolute;inset:0;z-index:1;pointer-events:none}
+#root .apx-app .apx-royal-spark{position:absolute;line-height:1;color:#ffe4a0!important;-webkit-text-fill-color:#ffe4a0!important;opacity:.87;font-size:clamp(18px,2.5vw,36px)}
+#root .apx-app .royale-star-one{top:12%;left:9%}
+#root .apx-app .royale-star-two{bottom:14%;right:11%;font-size:22px;opacity:.65}
+#root .apx-app .royale-star-three{bottom:9%;left:17%;font-size:15px;opacity:.72}
+#root .apx-app .apx-royal-kite{position:absolute;width:clamp(54px,10vw,130px);aspect-ratio:1;filter:drop-shadow(4px 7px 6px #030f1760)}
+#root .apx-app .apx-royal-kite i{position:absolute;inset:0;display:block;clip-path:polygon(50% 0,100% 43%,50% 100%,0 43%);background:conic-gradient(from 90deg,var(--royal-kite-a) 0 25%,var(--royal-kite-b) 0 50%,var(--royal-kite-a) 0 75%,var(--royal-kite-b) 0)}
+#root .apx-app .apx-royal-kite i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(50% - .7px),#ffefc488 50%,transparent calc(50% + .7px)),linear-gradient(180deg,transparent 42%,#ffefc455 43%,transparent 44%)}
+#root .apx-app .apx-royal-kite:after{content:"";position:absolute;width:36%;height:86%;top:95%;left:49%;border-left:1.5px solid #dcc486;transform:rotate(18deg);border-radius:50%;opacity:.45}
+#root .apx-app .royal-kite-left{--royal-kite-a:#b69b5e;--royal-kite-b:#e6c77a;left:9%;top:34%;transform:rotate(-17deg);opacity:.72}
+#root .apx-app .royal-kite-right{--royal-kite-a:#2a8174;--royal-kite-b:#d1ab57;right:10%;top:12%;transform:rotate(17deg);opacity:.82}
+#root .apx-app .apx-royal-rangoli{position:absolute;right:-2%;bottom:-38%;width:clamp(150px,24vw,330px);aspect-ratio:1;border-radius:50%;border:3px solid #d9b961;background:radial-gradient(circle,#e5bd71 0 10%,transparent 11%),repeating-conic-gradient(from 15deg,#c8b16c 0 15deg,#285a51 15deg 30deg,#9b7c35 30deg 45deg,#388a79 45deg 60deg);box-shadow:0 0 0 5px #ad9653;opacity:.5}
+#root .apx-app .apx-royal-rangoli:before{content:"";position:absolute;inset:13%;border:3px dotted #f2d698;border-radius:50%}
+#root .apx-app .apx-royal-rangoli i{position:absolute;inset:37%;border:3px solid #cfb06a;border-radius:50%;background:#dcb772}
+#root .apx-app .apx-royal-harvest-only{min-height:220px;padding-block:38px}
+#root .apx-app .apx-royal-harvest-only .apx-royal-sankranti{margin-top:12px}
+#root .apx-app .apx-royal-harvest-only .apx-royal-rangoli{bottom:-61%}
+#root .apx-app[data-festival="sankranti"]:not(.is-admin) .apx-clean-nav{border-bottom-color:#cda359!important}
+#root .apx-app[data-festival="sankranti"]:not(.is-admin) footer.apx-footer{border-top-color:#cda359!important}
+@media(max-width:700px){
+  #root .apx-app .apx-royal-festival{min-height:0;padding:23px 16px 25px}
+  #root .apx-app .apx-royal-copy{max-width:440px}
+  #root .apx-app .apx-royal-year{font-size:clamp(58px,16vw,80px)}
+  #root .apx-app .apx-royal-newyear{font-size:24px!important}
+  #root .apx-app .apx-royal-sankranti{font-size:clamp(26px,6.8vw,35px)!important;max-width:360px;margin-inline:auto}
+  #root .apx-app .apx-royal-brand{font-size:10px;letter-spacing:.12em}
+  #root .apx-app .apx-royal-kite{width:45px}
+  #root .apx-app .royal-kite-left{left:2%;top:32%;opacity:.48}
+  #root .apx-app .royal-kite-right{right:2%;top:12%;opacity:.52}
+  #root .apx-app .apx-royal-rangoli{right:-32px;bottom:-66px;width:145px;opacity:.31}
+  #root .apx-app .royale-star-one{left:5%;top:9%;font-size:18px}
+  #root .apx-app .royale-star-two{right:8%;bottom:15%;font-size:16px}
+  #root .apx-app .royale-star-three{display:none}
+  #root .apx-app .apx-royal-timer{gap:6px;margin-top:13px}
+  #root .apx-app .apx-royal-timer>span{min-width:50px;padding:5px 6px}
+  #root .apx-app .apx-royal-timer b{font-size:21px}
+  #root .apx-app .apx-royal-timer small{font-size:8px}
+  #root .apx-app .apx-royal-harvest-only{padding-block:30px}
+}
+
 /* Preserve the APX monogram on mobile: the old broad hero-art span rule
    gave its caption an extra circle, distorting the whole brand mark. */
 #root .apx-app .apx-hero-apx-mark{width:clamp(156px,55%,268px)!important;aspect-ratio:1!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;flex-shrink:0;padding:clamp(14px,3vw,24px)!important;overflow:hidden}
@@ -5035,36 +5094,25 @@ function App() {
       <div className={'apx-app'+(page==='admin'&&role==='admin'?' is-admin':'')} data-theme={themeMode} data-festival={festivalTheme.key}>
 
       {!(page==='admin'&&role==='admin')&&Header()}
-      {publicSeasonalPage && showNewYearStrip && (
-        <section className="apx-newyear-strip" aria-label="New Year 2027 celebration">
-          <div className="apx-newyear-greeting">
-            <span aria-hidden="true" className="apx-newyear-star">✦</span>
-            <h2>{countdownNow < newYearMoment ? 'Welcome 2027!' : 'Happy New Year 2027!'}</h2>
-            <p>New beginnings. New opportunities.</p>
-          </div>
-          {countdownNow < newYearMoment && <div className="apx-newyear-timer" aria-label="Countdown to 2027">
-            {getNewYearCountdown(countdownNow).map(item=><span key={item.label}><b>{String(item.value).padStart(2,'0')}</b><small>{item.label}</small></span>)}
-          </div>}
-        </section>
-      )}
       {publicSeasonalPage && festivalTheme.key === 'sankranti' && (
-        <section className="apx-sankranti" aria-label="Makara Sankranti festival greeting">
-          <div className="apx-sankranti-garland" aria-hidden="true"></div>
-          <div className="apx-sankranti-art apx-sankranti-left" aria-hidden="true">
-            <div className="apx-sankranti-kite kite-one"><span></span></div>
-            <div className="apx-sankranti-kite kite-two"><span></span></div>
-            <div className="apx-sankranti-sun"></div>
+        <section className={'apx-royal-festival'+(showNewYearStrip?'':' apx-royal-harvest-only')} aria-label={showNewYearStrip?'New Year and Makara Sankranti celebration':'Makara Sankranti celebration'}>
+          <div className="apx-royal-art" aria-hidden="true">
+            <span className="apx-royal-spark royale-star-one">✦</span><span className="apx-royal-spark royale-star-two">✧</span><span className="apx-royal-spark royale-star-three">✦</span>
+            <div className="apx-royal-kite royal-kite-left"><i></i></div><div className="apx-royal-kite royal-kite-right"><i></i></div>
+            <div className="apx-royal-rangoli"><i></i></div>
           </div>
-          <div className="apx-sankranti-content">
-            <p className="apx-sankranti-days">{festivalTheme.message}</p>
-            <h2>{festivalTheme.title}</h2>
-            <p className="apx-sankranti-wish">May this harvest festival bring happiness, prosperity and new opportunities.</p>
-            <div className="apx-sankranti-signoff">Warm wishes from <strong>APX WORKS &amp; APX JOBS</strong></div>
-          </div>
-          <div className="apx-sankranti-art apx-sankranti-right" aria-hidden="true">
-            <div className="apx-sankranti-kite kite-three"><span></span></div>
-            <div className="apx-sankranti-kite kite-four"><span></span></div>
-            <div className="apx-sankranti-rangoli"><i></i></div>
+          <div className="apx-royal-copy">
+            <p className="apx-royal-brand">APX WORKS &amp; APX JOBS</p>
+            {showNewYearStrip && <>
+              <div className="apx-royal-year">2027</div>
+              <h2 className="apx-royal-newyear">Happy New Year</h2>
+              <div className="apx-royal-rule" aria-hidden="true"></div>
+            </>}
+            <h2 className="apx-royal-sankranti">{showNewYearStrip?'Happy Makara Sankranti':festivalTheme.title}</h2>
+            <p className="apx-royal-wish">New beginnings. A season of prosperity.</p>
+            {showNewYearStrip && countdownNow < newYearMoment && <div className="apx-royal-timer" aria-label="Countdown to 2027">
+              {getNewYearCountdown(countdownNow).map(item=><span key={item.label}><b>{String(item.value).padStart(2,'0')}</b><small>{item.label}</small></span>)}
+            </div>}
           </div>
         </section>
       )}
