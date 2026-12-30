@@ -940,6 +940,21 @@ export default function App() {
           <>
             <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>HRMS Analytics</Text><Text style={styles.sectionHint}>Live dashboard</Text></View>
             <View style={styles.analyticsCard}>
+              <Text style={styles.analyticsTitle}>Business Trend</Text>
+              <Text style={styles.analyticsSub}>Six-month collected revenue trend · live payment records</Text>
+              <View style={styles.trendGraph}>
+                {dashboardMonths.map(item => {
+                  const level = Math.max(0, Math.min(7, Math.round((item.amount / Math.max(1, maxDashboardRevenue)) * 7)));
+                  const glyphs = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+                  return <View key={item.key} style={styles.trendPoint}>
+                    <Text style={styles.trendGlyph}>{glyphs[level]}</Text>
+                    <Text style={styles.trendMonth}>{item.label}</Text>
+                  </View>;
+                })}
+              </View>
+              <Text style={styles.analyticsSub}>Revenue rises and falls based on recorded collections.</Text>
+            </View>
+            <View style={styles.analyticsCard}>
               <Text style={styles.analyticsTitle}>Attendance Graph — Training Records</Text>
               <Text style={styles.analyticsSub}>Present vs absent vs leave, from saved attendance records.</Text>
               {attendanceSummary.map(item => <View key={item.label} style={styles.analyticsBarRow}><Text style={styles.analyticsLabel}>{item.label}</Text><View style={styles.analyticsTrack}><View style={[styles.analyticsFill, { width: (item.count / maxAttendance * 100) + '%' }]} /></View><Text style={styles.analyticsCount}>{item.count}</Text></View>)}
@@ -1346,6 +1361,10 @@ const styles = StyleSheet.create({
   analyticsTrack: { flex: 1, height: 9, borderRadius: 6, backgroundColor: '#EEEAF8', overflow: 'hidden' },
   analyticsFill: { height: 9, borderRadius: 6, backgroundColor: '#6D3BD1' },
   analyticsCount: { color: '#26314F', fontSize: 10, fontWeight: '900', width: 22, textAlign: 'right' },
+  trendGraph: { height: 76, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-around', paddingHorizontal: 6, paddingTop: 8 },
+  trendPoint: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
+  trendGlyph: { color: '#6D3BD1', fontSize: 34, fontWeight: '900', lineHeight: 42 },
+  trendMonth: { color: '#758197', fontSize: 9, fontWeight: '800', marginTop: 4 },
   revenueChart: { height: 150, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 7, paddingTop: 8 },
   revenueColumn: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
   revenueValue: { color: '#69758B', fontSize: 8, fontWeight: '700', marginBottom: 5 },
