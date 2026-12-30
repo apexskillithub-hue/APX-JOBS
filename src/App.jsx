@@ -1802,6 +1802,7 @@ function App() {
   const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : 'home' })
   const [dashboardSection, setDashboardSection] = useState('Dashboard')
   const [dashboardSearch, setDashboardSearch] = useState('')
+  const [expandedAdminCard, setExpandedAdminCard] = useState(null)
   const [trainingTab, setTrainingTab] = useState('Students')
   const [trainingSearch, setTrainingSearch] = useState('')
   const pageHistoryReady = useRef(false)
@@ -3751,7 +3752,6 @@ function App() {
   }
 
   function AdminDashboard() {
-    const [expandedAdminCard, setExpandedAdminCard] = useState(null)
         const studentsCount = Array.isArray(trainingStudents) ? trainingStudents.length : 0
     const collegesCount = Array.isArray(colleges) ? colleges.length : 0
     const placementCount = Array.isArray(adminCandidates)
