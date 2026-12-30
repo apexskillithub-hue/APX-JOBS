@@ -1820,7 +1820,8 @@ function App() {
   const [trainingSearch, setTrainingSearch] = useState('')
   const pageHistoryReady = useRef(false)
   const skipPageHistoryPush = useRef(false)
-  const [themeMode, setThemeMode] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  const themeOverride = useRef(new URLSearchParams(window.location.search).get('appearance'))
+  const [themeMode, setThemeMode] = useState(() => ['dark','light'].includes(themeOverride.current) ? themeOverride.current : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   const [festivalTheme, setFestivalTheme] = useState(() => getFestivalTheme())
   const [countdownNow, setCountdownNow] = useState(() => Date.now())
   const [session, setSession] = useState(null)
@@ -2047,6 +2048,7 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (['dark','light'].includes(themeOverride.current)) return
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     const syncDeviceTheme = event => setThemeMode(event.matches ? 'dark' : 'light')
     setThemeMode(media.matches ? 'dark' : 'light')
@@ -4472,6 +4474,113 @@ function App() {
   #root .apx-app .apx-clean-brand .apx-brand-name{font-size:30px!important}
   #root .apx-app .apx-clean-brand .apx-brand-tagline{font-size:10px!important;letter-spacing:3px!important}
 }
+`}</style>
+      <style>{`
+/* Theme parity: every surface explicitly pairs its foreground with its background.
+   Scoped to dark mode, preserving light mode and the existing business workflows. */
+#root .apx-app[data-theme="dark"] {
+  --apx-bg:#0b1220; --apx-surface:#142236; --apx-surface-raised:#1a2b42;
+  --apx-text:#f2f6fc; --apx-muted:#b9c9dd; --apx-border:#354b65;
+  --apx-accent:#9cc5ff; --apx-gold:#e5c18c; color-scheme:dark;
+}
+#root .apx-app[data-theme="dark"] :is(.apx-netlify-hero,.apx-netlify-section,.apx-netlify-about,.apx-netlify-pathways,.apx-netlify-legal,.apx-netlify-careers,.apx-netlify-contact) {
+  background:var(--apx-bg)!important;color:var(--apx-text)!important;border-color:var(--apx-border)!important;
+}
+#root .apx-app[data-theme="dark"] :is(.apx-netlify-card,.apx-netlify-step,.apx-netlify-feature,.apx-netlify-hire,.apx-netlify-hire-panel,.apx-netlify-career-panel,.apx-netlify-pathways article,.apx-home-recruitment-list article,.apx-uk-facts article,.apx-uk-cards article,.apx-uk-panel) {
+  background:var(--apx-surface)!important;background-image:none!important;color:var(--apx-text)!important;border-color:var(--apx-border)!important;
+}
+#root .apx-app[data-theme="dark"] :is(.apx-netlify-hero,.apx-netlify-section,.apx-netlify-about,.apx-netlify-pathways,.apx-netlify-legal,.apx-netlify-careers,.apx-netlify-contact,.apx-netlify-feature,.apx-netlify-hire,.apx-home-recruitment-list,.apx-uk-page) :is(h1,h2,h3,h4,strong) {
+  color:var(--apx-text)!important;-webkit-text-fill-color:var(--apx-text)!important;
+}
+#root .apx-app[data-theme="dark"] :is(.apx-netlify-hero,.apx-netlify-section,.apx-netlify-about,.apx-netlify-pathways,.apx-netlify-legal,.apx-netlify-careers,.apx-netlify-contact,.apx-netlify-feature,.apx-netlify-hire,.apx-home-recruitment-list,.apx-uk-page) :is(p,li,.apx-netlify-muted,.apx-netlify-hero-note) {
+  color:var(--apx-muted)!important;-webkit-text-fill-color:var(--apx-muted)!important;
+}
+#root .apx-app[data-theme="dark"] :is(.apx-netlify-eyebrow,.apx-netlify-index,.apx-netlify-pill,.apx-netlify-step>span,.apx-netlify-pathways article>span,.apx-netlify-hero h1 span,.apx-netlify-career-tags,.apx-netlify-contact-details span) {
+  color:var(--apx-gold)!important;-webkit-text-fill-color:var(--apx-gold)!important;
+}
+#root .apx-app[data-theme="dark"] .apx-netlify-pill{border-color:#6f624c!important}
+#root .apx-app[data-theme="dark"] :is(.apx-netlify-primary,.apx-train-primary,.apx-btn){background:#1664c5!important;border-color:#4287e6!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#root .apx-app[data-theme="dark"] :is(.apx-netlify-primary,.apx-train-primary,.apx-btn):hover{background:#1959a7!important}
+#root .apx-app[data-theme="dark"] .apx-netlify-secondary{background:var(--apx-surface-raised)!important;border:1px solid #5a7696!important;color:var(--apx-text)!important;-webkit-text-fill-color:var(--apx-text)!important}
+#root .apx-app[data-theme="dark"] .apx-netlify-secondary:hover{background:#253d58!important}
+#root .apx-app[data-theme="dark"] .apx-netlify-card button{color:var(--apx-accent)!important;-webkit-text-fill-color:var(--apx-accent)!important}
+#root .apx-app[data-theme="dark"] .apx-netlify-faq details{border-color:var(--apx-border)!important}
+#root .apx-app[data-theme="dark"] .apx-netlify-faq summary{color:var(--apx-text)!important;-webkit-text-fill-color:var(--apx-text)!important}
+#root .apx-app[data-theme="dark"] .apx-home-hero-points span{background:var(--apx-surface-raised)!important;color:var(--apx-text)!important;-webkit-text-fill-color:var(--apx-text)!important;border-color:var(--apx-border)!important}
+#root .apx-app[data-theme="dark"] .apx-home-recruitment-list article>span{background:#234064!important;color:#c6e1ff!important;-webkit-text-fill-color:#c6e1ff!important}
+#root .apx-app[data-theme="dark"] .apx-home-hero-photo{background:#18283d!important}
+#root .apx-app[data-theme="dark"] .apx-home-hero-photo:before{background:rgba(11,23,41,.32)!important}
+#root .apx-app[data-theme="dark"] .apx-home-hero-photo img{filter:brightness(.85) saturate(.9)!important;opacity:.85!important}
+#root .apx-app[data-theme="dark"] .apx-hero-apx-mark{background:linear-gradient(145deg,#294667ec,#10243cf2)!important;border-color:#7899bd!important;outline-color:#355777!important;box-shadow:0 20px 50px #030a1655!important}
+#root .apx-app[data-theme="dark"] .apx-hero-apx-mark strong{color:#dcecff!important;-webkit-text-fill-color:#dcecff!important}
+#root .apx-app[data-theme="dark"] .apx-hero-apx-mark span{color:#e0edfc!important;-webkit-text-fill-color:#e0edfc!important;border-color:#577393!important}
+#root .apx-app[data-theme="dark"] .apx-global-mnc>div:first-child,
+#root .apx-app[data-theme="dark"] .apx-global-mnc>div:first-child>div:first-child{background:var(--apx-surface)!important;color:var(--apx-text)!important;border-color:var(--apx-border)!important}
+#root .apx-app[data-theme="dark"] .apx-global-mnc>div:first-child>div:first-child>div span{background:var(--apx-surface-raised)!important;color:var(--apx-text)!important;-webkit-text-fill-color:var(--apx-text)!important;border-color:var(--apx-border)!important}
+#root .apx-app[data-theme="dark"] .apx-global-mnc>div:first-child>div:first-child>p:first-child{color:var(--apx-accent)!important;-webkit-text-fill-color:var(--apx-accent)!important}
+#root .apx-app[data-theme="dark"] .apx-festive-banner{background:linear-gradient(120deg,#13233a,#1b3451)!important;color:var(--apx-text)!important;border-color:var(--apx-border)!important}
+#root .apx-app[data-theme="dark"] .apx-festive-banner :is(h2,p){color:var(--apx-text)!important;-webkit-text-fill-color:var(--apx-text)!important}
+#root .apx-app[data-theme="dark"] .apx-festive-countdown span{background:var(--apx-surface-raised)!important;border-color:var(--apx-border)!important;color:var(--apx-muted)!important;-webkit-text-fill-color:var(--apx-muted)!important}
+#root .apx-app[data-theme="dark"] .apx-festive-countdown b{color:var(--apx-accent)!important;-webkit-text-fill-color:var(--apx-accent)!important}
+#root .apx-app[data-theme="dark"] :is(.apx-uk-facts span,.apx-uk-note){color:var(--apx-muted)!important;-webkit-text-fill-color:var(--apx-muted)!important}
+#root .apx-app[data-theme="dark"] .apx-uk-price{color:#d7eaff!important;-webkit-text-fill-color:#d7eaff!important}
+#root .apx-app[data-theme="dark"] .apx-uk-banner h2{color:#fff!important;-webkit-text-fill-color:#fff!important}
+#root .apx-app[data-theme="dark"] .apx-uk-page .apx-uk-kicker{color:#9bdccc!important;-webkit-text-fill-color:#9bdccc!important}
+#root .apx-app[data-theme="dark"] .apx-uk-banner .apx-btn,#root .apx-app[data-theme="dark"] .apx-uk-page .apx-uk-action{background:#d8f3ea!important;color:#173652!important;-webkit-text-fill-color:#173652!important}
+
+/* Consistent readable login and all admin form controls, including browser autofill. */
+#root .apx-app[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea,.apx-input){
+  background:#0c182a!important;color:#f1f6ff!important;-webkit-text-fill-color:#f1f6ff!important;
+  border-color:#49617c!important;color-scheme:dark;caret-color:#fff;
+}
+#root .apx-app[data-theme="dark"] :is(input,textarea)::placeholder{color:#a3b5ce!important;-webkit-text-fill-color:#a3b5ce!important;opacity:1!important}
+#root .apx-app[data-theme="dark"] :is(input,select,textarea):focus{outline:2px solid #80b5ff!important;outline-offset:2px!important}
+#root .apx-app[data-theme="dark"] :is(input,textarea):-webkit-autofill{-webkit-text-fill-color:#f1f6ff!important;box-shadow:0 0 0 1000px #0c182a inset!important;caret-color:#fff;}
+#root .apx-app[data-theme="dark"] :is(input,select,textarea):disabled{color:#adbed1!important;-webkit-text-fill-color:#adbed1!important}
+#root .apx-app[data-theme="dark"] select option{background:#142236;color:#f2f6fc}
+
+/* Admin dashboard panels, training/placements, HRMS and finance tables. */
+#root .apx-app[data-theme="dark"] :is(.apx-admin-shell,.apx-admin-main,.apx-training-admin,.apx-staff-hrms){
+  background:var(--apx-bg)!important;background-image:none!important;color:var(--apx-text)!important;border-color:var(--apx-border)!important;
+}
+#root .apx-app[data-theme="dark"] :is(.apx-admin-panel,.apx-train-card,.apx-placement-card,.apx-module-card,.hrms-card,.hrms-stat,.apx-train-stat,.apx-admin-date,.apx-admin-module-detail){
+  background:var(--apx-surface)!important;background-image:none!important;color:var(--apx-text)!important;border-color:var(--apx-border)!important;box-shadow:none!important;
+}
+#root .apx-app[data-theme="dark"] :is(.apx-admin-shell,.apx-train-card,.apx-placement-card,.apx-module-card,.hrms-card) :is(h1,h2,h3,h4,legend,label,td,th,b,strong){
+  color:var(--apx-text)!important;-webkit-text-fill-color:var(--apx-text)!important;
+}
+#root .apx-app[data-theme="dark"] :is(.apx-admin-shell,.apx-train-card,.apx-placement-card,.apx-module-card,.hrms-card) :is(p,small,.apx-train-muted,.hrms-muted,.apx-admin-chart-legend,.apx-admin-finance-legend,.apx-admin-empty-activity){
+  color:var(--apx-muted)!important;-webkit-text-fill-color:var(--apx-muted)!important;
+}
+#root .apx-app[data-theme="dark"] :is(.apx-admin-panel,.apx-train-card,.apx-placement-card,.apx-module-card,.hrms-card) :is(table,tbody,tr,td){background:transparent!important;color:var(--apx-text)!important;border-color:var(--apx-border)!important}
+#root .apx-app[data-theme="dark"] :is(.apx-admin-panel,.apx-train-card,.apx-placement-card,.apx-module-card,.hrms-card) th{background:var(--apx-surface-raised)!important;color:var(--apx-text)!important;border-color:var(--apx-border)!important}
+#root .apx-app[data-theme="dark"] .apx-admin-donut:after{background:var(--apx-surface)!important}
+#root .apx-app[data-theme="dark"] .apx-admin-graphic-chart{border-color:var(--apx-border)!important}
+#root .apx-app[data-theme="dark"] .apx-admin-finance-legend span{color:var(--apx-muted)!important;-webkit-text-fill-color:var(--apx-muted)!important}
+#root .apx-app[data-theme="dark"] :is(.apx-train-stat,.hrms-stat) span{color:var(--apx-muted)!important;-webkit-text-fill-color:var(--apx-muted)!important}
+#root .apx-app[data-theme="dark"] .apx-admin-module{background:linear-gradient(145deg,#1b3856,#20334f)!important;border-color:#355475!important;color:#edf5ff!important}
+#root .apx-app[data-theme="dark"] .apx-admin-module:nth-child(2){background:linear-gradient(145deg,#183b36,#1b4540)!important;border-color:#326653!important}
+#root .apx-app[data-theme="dark"] .apx-admin-module:nth-child(3){background:linear-gradient(145deg,#352d5a,#44366d)!important;border-color:#60508c!important}
+#root .apx-app[data-theme="dark"] .apx-admin-module:nth-child(4){background:linear-gradient(145deg,#493323,#60452e)!important;border-color:#78593d!important}
+#root .apx-app[data-theme="dark"] .apx-admin-module:nth-child(5){background:linear-gradient(145deg,#1b3c49,#234e5c)!important;border-color:#397084!important}
+#root .apx-app[data-theme="dark"] .apx-admin-module:nth-child(6){background:linear-gradient(145deg,#482a40,#5b3654)!important;border-color:#84526e!important}
+#root .apx-app[data-theme="dark"] .apx-admin-module :is(b,.module-icon){color:#f2f6fc!important;-webkit-text-fill-color:#f2f6fc!important}
+#root .apx-app[data-theme="dark"] .apx-admin-kpi:nth-child(1){background:linear-gradient(120deg,#124e9d,#1065ba)!important}
+#root .apx-app[data-theme="dark"] .apx-admin-kpi:nth-child(2){background:linear-gradient(120deg,#126044,#118063)!important}
+#root .apx-app[data-theme="dark"] .apx-admin-kpi:nth-child(3){background:linear-gradient(120deg,#5636a2,#7040b9)!important}
+#root .apx-app[data-theme="dark"] .apx-admin-kpi:nth-child(4){background:linear-gradient(120deg,#82550b,#9b640d)!important}
+#root .apx-app[data-theme="dark"] .apx-admin-kpi :is(strong,small,.symbol){color:#fff!important;-webkit-text-fill-color:#fff!important}
+#root .apx-app[data-theme="dark"] :is(.apx-admin-back,.apx-train-tabs button,.hrms-tabs button,.apx-train-pill,.apx-admin-card-symbol,.apx-admin-card-open-state){background:#203854!important;border-color:#426487!important;color:#c4dfff!important;-webkit-text-fill-color:#c4dfff!important}
+#root .apx-app[data-theme="dark"] :is(.apx-train-tabs button.active,.hrms-tabs button.active){background:#1664c5!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#root .apx-app[data-theme="dark"] .apx-admin-module-detail.is-open{border-color:#80b5ff!important}
+#root .apx-app[data-theme="dark"] .apx-admin-jobs-banner button{background:#dcecff!important;color:#173c70!important;-webkit-text-fill-color:#173c70!important}
+#root .apx-app[data-theme="dark"] .apx-admin-avatar{background:#2a4770!important;color:#e9f3ff!important}
+
+/* Preserve the APX monogram on mobile: the old broad hero-art span rule
+   gave its caption an extra circle, distorting the whole brand mark. */
+#root .apx-app .apx-hero-apx-mark{width:clamp(156px,55%,268px)!important;aspect-ratio:1!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;flex-shrink:0;padding:clamp(14px,3vw,24px)!important;overflow:hidden}
+#root .apx-app .apx-hero-apx-mark strong{font-size:clamp(74px,23vw,138px)!important;line-height:.88!important}
+#root .apx-app .apx-hero-apx-mark span{display:block!important;width:auto!important;height:auto!important;max-width:100%;border:0!important;border-top:1px solid #7892ac66!important;border-radius:0!important;box-shadow:none!important;padding-top:10px!important;margin-top:12px!important;font-size:clamp(8px,2.3vw,12px)!important;letter-spacing:.09em!important;line-height:1.25!important;white-space:normal!important;text-align:center!important}
 `}</style>
       <div className="apx-app" data-theme={themeMode} data-festival={festivalTheme.key}>
 
