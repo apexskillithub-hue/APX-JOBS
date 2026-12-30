@@ -4368,16 +4368,30 @@ function App() {
             <div><p>APX WORKS is a Hyderabad-based services business supporting employers, job seekers, students and growing teams through recruitment support, IT services and practical training.</p><ul><li>Business-focused support</li><li>Practical learning</li><li>Talent connections</li><li>Technology services</li></ul></div>
           </section>
 
-          <section className="apx-netlify-section" id="global-presence">
-            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">GLOBAL PRESENCE</p><h2>Connecting India with the United Kingdom.</h2><p>APX WORK’S is building an international business network through cloud-based operations and local coordination.</p></div>
-            <div className="apx-netlify-grid apx-netlify-three">
-              <article className="apx-netlify-card"><img src="https://res.cloudinary.com/jll-global-ods/image/upload/v1734580278/prd/Focus/Property/d6uamf9llwvfpzhvolbw.jpg" alt="Modern commercial office buildings in Hyderabad HITEC City" loading="lazy" style={{width:'100%',height:190,objectFit:'cover',borderRadius:14,marginBottom:16}}/><span className="apx-netlify-index">01</span><h3>India – Head Office</h3><p>Hyderabad, Telangana, India. Business administration, training, technology services and candidate coordination.</p><strong>Primary Operations</strong></article>
-              <article className="apx-netlify-card"><img src="https://productionflexioffices.s3.amazonaws.com/uploads/blog_record/image/827/London_Business_Rates_2026_Early_Preview_for_HQs.webp" alt="Modern London office workspace with city views" loading="lazy" style={{width:'100%',height:190,objectFit:'cover',borderRadius:14,marginBottom:16}}/><span className="apx-netlify-index">02</span><h3>United Kingdom – Virtual Presence</h3><p>Cloud-based international coordination, employer connections and recruitment opportunity sourcing through UK-based local representation.</p><strong>Virtual / Remote Operations</strong></article>
-              <article className="apx-netlify-card"><img src="https://d31fl6kv41tqjh.cloudfront.net/v2/pages/case-studies/Smiths/Desks-with-a-view-over-the-city-of-London.jpg" alt="International business professionals and office workspace" loading="lazy" style={{width:'100%',height:190,objectFit:'cover',borderRadius:14,marginBottom:16}}/><span className="apx-netlify-index">03</span><h3>International Talent Network</h3><p>Exploring employer partnerships and suitable overseas opportunities, subject to employer requirements and applicable work authorisation.</p><strong>Employer &amp; Talent Connections</strong></article>
+          <section className="apx-netlify-section apx-global-mnc" id="global-presence" style={{marginTop:64}}>
+            <div style={{position:'relative',minHeight:440,borderRadius:26,overflow:'hidden',display:'flex',alignItems:'center',backgroundImage:'linear-gradient(90deg,rgba(5,18,43,.94) 0%,rgba(5,24,55,.78) 48%,rgba(5,24,55,.22) 100%),url("https://productionflexioffices.s3.amazonaws.com/uploads/blog_record/image/827/London_Business_Rates_2026_Early_Preview_for_HQs.webp")',backgroundSize:'cover',backgroundPosition:'center'}}>
+              <div style={{position:'relative',zIndex:1,maxWidth:760,padding:'clamp(28px,6vw,68px)',color:'#fff'}}>
+                <p style={{fontSize:12,fontWeight:800,letterSpacing:3,color:'#9fc5ff',margin:'0 0 18px'}}>APX WORK’S · GLOBAL BUSINESS NETWORK</p>
+                <h2 style={{fontSize:'clamp(34px,5vw,58px)',lineHeight:1.06,letterSpacing:-1.8,margin:'0 0 18px',color:'#fff'}}>One vision.<br/>Connected across borders.</h2>
+                <p style={{fontSize:16,lineHeight:1.8,color:'#e2eaf6',maxWidth:560}}>A virtual-first business model connecting India-based operations with UK business relationships, international talent and employer opportunities.</p>
+                <div style={{display:'flex',flexWrap:'wrap',gap:10,marginTop:26}}>
+                  <span style={{border:'1px solid rgba(255,255,255,.35)',background:'rgba(255,255,255,.1)',padding:'10px 15px',borderRadius:30,fontSize:13}}>INDIA 🇮🇳 · OPERATIONS</span>
+                  <span style={{border:'1px solid rgba(255,255,255,.35)',background:'rgba(255,255,255,.1)',padding:'10px 15px',borderRadius:30,fontSize:13}}>UNITED KINGDOM 🇬🇧 · VIRTUAL PRESENCE</span>
+                </div>
+              </div>
+              <div aria-hidden="true" style={{position:'absolute',right:'5%',bottom:24,color:'rgba(255,255,255,.72)',fontSize:12,letterSpacing:2}}>GLOBAL CONNECTIONS · LOCAL COORDINATION</div>
             </div>
-            <p className="apx-netlify-muted">The United Kingdom presence is virtual and cloud-based. APX WORK’S does not currently claim a UK physical office or registered UK branch. Any recruitment opportunity is subject to employer verification, eligibility and applicable immigration rules.</p>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14,marginTop:18}}>
+              <article className="apx-netlify-card" style={{borderTop:'3px solid #2456a6'}}><span className="apx-netlify-index">01 / INDIA</span><h3>Business &amp; Delivery Operations</h3><p>Hyderabad-based administration, training, technology services and candidate coordination.</p></article>
+              <article className="apx-netlify-card" style={{borderTop:'3px solid #2456a6'}}><span className="apx-netlify-index">02 / UNITED KINGDOM</span><h3>Virtual Business Presence</h3><p>Remote coordination, relationship building and employer connections through a UK-based contact.</p></article>
+              <article className="apx-netlify-card" style={{borderTop:'3px solid #2456a6'}}><span className="apx-netlify-index">03 / GLOBAL NETWORK</span><h3>Talent &amp; Employer Connections</h3><p>Exploring recruitment collaboration, talent sourcing and suitable opportunities across markets.</p></article>
+              <article className="apx-netlify-card" style={{borderTop:'3px solid #2456a6'}}><span className="apx-netlify-index">04 / DIGITAL FIRST</span><h3>Cloud-Based Collaboration</h3><p>Online meetings, shared workflows and cross-border coordination without requiring a physical UK office.</p></article>
+            </div>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'center',flexWrap:'wrap',gap:12,margin:'28px 0',padding:'22px 18px',borderRadius:18,background:'linear-gradient(110deg,#eef4ff,#f7f9fc)',border:'1px solid #dce6f5'}}>
+              <strong style={{fontSize:15,color:'#17365f'}}>HYDERABAD, INDIA</strong><span style={{fontSize:22,color:'#3868a8'}}>⟷</span><strong style={{fontSize:15,color:'#17365f'}}>UNITED KINGDOM</strong><span style={{fontSize:12,color:'#64748b'}}>Connected through digital operations</span>
+            </div>
+            <p className="apx-netlify-muted" style={{maxWidth:900,margin:'0 auto',textAlign:'center'}}>The UK presence is currently virtual and cloud-based. APX WORK’S does not claim a UK physical office or registered UK branch. Local representation and recruitment partnerships are subject to formal arrangements, employer verification and applicable laws.</p>
           </section>
-
           <section className="apx-netlify-section apx-netlify-process">
             <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">A CLEAR APPROACH</p><h2>How We Work</h2></div>
             <div className="apx-netlify-grid apx-netlify-three">
