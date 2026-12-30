@@ -1959,6 +1959,18 @@ function App() {
     loadInternalVacancies(false)
   }, [])
 
+  // Bring the enquiry form into view whenever any page action opens it.
+  useEffect(() => {
+    if (page !== 'enquiry') return
+    const timer = window.setTimeout(() => {
+      document.getElementById('apx-enquiry-form')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      })
+    }, 120)
+    return () => window.clearTimeout(timer)
+  }, [page])
+
   useEffect(() => {
     if (!session?.user || role !== 'admin') return
     const handleAdminLockShortcut = event => {
@@ -3701,7 +3713,7 @@ function App() {
 
   function EnquiryPage() {
     return (
-      <div className="apx-card" style={{ maxWidth: 600, margin: '25px auto' }}>
+      <div id="apx-enquiry-form" className="apx-card" style={{ maxWidth: 600, margin: '25px auto', scrollMarginTop: 110 }}>
         <h2>APX Enquiry Form</h2>
         <p className="apx-muted">Course, internship, workshop, recruitment or company empanelment enquiry.</p>
         {Notice()}
