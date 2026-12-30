@@ -938,35 +938,6 @@ export default function App() {
 
         {tab === 'overview' ? (
           <>
-            <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>Business overview</Text><Text style={styles.sectionHint}>Live counts</Text></View>
-            <View style={styles.statGrid}>
-              {STAT_ITEMS.map(item => {
-                const target = {
-                  jobs: 'jobs',
-                  job_applications: 'applications',
-                  training_students: 'training_students',
-                  candidate_profiles: 'candidate_profiles',
-                  company_profiles: 'company_profiles',
-                  apx_colleges: 'apx_colleges',
-                  apx_candidate_submissions: 'empanelment',
-                  apx_staff_employees: 'staff',
-                  course_enquiries: 'course_enquiries',
-                }[item.key];
-                const Card = (
-                  <View style={styles.statCard}>
-                    <View style={[styles.statIcon, { backgroundColor: item.tone }]}><Text style={styles.statIconText}>{item.icon}</Text></View>
-                    <Text style={styles.statValue}>{stats[item.key] ?? (loadingData ? '…' : '—')}</Text>
-                    <Text style={styles.statLabel}>{item.label}</Text>
-                    {!!target && <Text style={styles.statOpenHint}>Tap to open  →</Text>}
-                  </View>
-                );
-                return target ? (
-                  <Pressable key={item.key} style={styles.statCardSlot} onPress={() => setTab(target)} accessibilityRole="button" accessibilityLabel={`Open ${item.label}`}>
-                    {Card}
-                  </Pressable>
-                ) : <View key={item.key} style={styles.statCardSlot}>{Card}</View>;
-              })}
-            </View>
             <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>HRMS Analytics</Text><Text style={styles.sectionHint}>Live dashboard</Text></View>
             <View style={styles.analyticsCard}>
               <Text style={styles.analyticsTitle}>Attendance Graph — Training Records</Text>
