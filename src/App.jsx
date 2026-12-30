@@ -2043,19 +2043,31 @@ function App() {
   useEffect(() => {
     let active = true
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) {
-        setSession(data.session)
-        setLoading(false)
-      }
-    })
+    // Never let a stalled auth request keep the public website on its loading screen.
+    const authFallback = window.setTimeout(() => {
+      if (active) setLoading(false)
+    }, 8000)
+
+    supabase.auth.getSession()
+      .then(({ data }) => {
+        if (active) setSession(data?.session ?? null)
+      })
+      .catch(error => {
+        console.error('APX auth session check failed:', error)
+        if (active) setSession(null)
+      })
+      .finally(() => {
+        window.clearTimeout(authFallback)
+        if (active) setLoading(false)
+      })
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession)
+      if (active) setSession(newSession)
     })
 
     return () => {
       active = false
+      window.clearTimeout(authFallback)
       listener.subscription.unsubscribe()
     }
   }, [])
