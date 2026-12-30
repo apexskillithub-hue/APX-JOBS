@@ -4326,8 +4326,10 @@ function App() {
 .apx-home-hero-expanded{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);align-items:center;gap:28px;text-align:left!important;padding:clamp(30px,5vw,64px)!important}
 .apx-home-hero-expanded .apx-netlify-hero-inner{max-width:none!important}.apx-home-hero-expanded h1{font-size:clamp(38px,5.3vw,66px)!important;line-height:1.04!important}
 .apx-home-hero-expanded .apx-netlify-hero-inner>p:not(.apx-netlify-eyebrow){max-width:620px!important;font-size:16px!important;line-height:1.8}
-.apx-home-hero-photo{position:relative!important;min-height:390px!important;border-radius:24px!important;overflow:hidden!important;background:#dce6f3!important}
-.apx-home-hero-photo:before,.apx-home-hero-photo:after{display:none!important}.apx-home-hero-photo img{width:100%;height:100%;min-height:390px;object-fit:cover;display:block}
+.apx-home-hero-photo{position:relative!important;min-height:390px!important;border-radius:24px!important;overflow:hidden!important;background:#eef3f9!important;display:grid!important;place-items:center!important}
+.apx-home-hero-photo:before{content:"";position:absolute;inset:0;background:rgba(245,249,255,.58);z-index:1;pointer-events:none}.apx-home-hero-photo:after{display:none!important}.apx-home-hero-photo img{position:absolute;inset:0;width:100%;height:100%;min-height:390px;object-fit:cover;display:block;filter:brightness(1.28) saturate(.72);opacity:.55}
+.apx-hero-apx-mark{position:relative;z-index:2;width:clamp(205px,58%,280px);aspect-ratio:1;border:2px solid rgba(255,255,255,.96);outline:1px solid rgba(24,55,91,.22);border-radius:50%;background:rgba(255,255,255,.78);box-shadow:0 18px 55px rgba(22,48,79,.16),inset 0 0 0 8px rgba(255,255,255,.42);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#16385e;backdrop-filter:blur(5px)}
+.apx-hero-apx-mark strong{font-size:clamp(100px,22vw,148px);font-weight:800;line-height:.88;letter-spacing:-.09em;color:#173f70;text-shadow:0 4px 16px rgba(23,63,112,.12);padding-right:.08em}.apx-hero-apx-mark span{margin-top:16px;font-size:clamp(10px,2vw,13px);font-weight:800;letter-spacing:.12em;color:#274c73}
 .apx-home-photo-label{position:absolute;left:18px;right:18px;bottom:18px;padding:16px 18px;border-radius:15px;background:rgba(12,28,48,.82);color:white;display:flex;flex-direction:column;gap:5px}
 .apx-home-photo-label b{font-size:18px}.apx-home-photo-label span{font-size:12px;color:#e0eaf5}
 .apx-home-hero-points{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.apx-home-hero-points span{font-size:11px;font-weight:700;padding:9px 12px;border:1px solid #cbd9e9;border-radius:30px;background:#ffffffb8;color:#24466b}
@@ -4351,7 +4353,7 @@ function App() {
               </div>
               <div className="apx-netlify-hero-note">Hyderabad, India · UK Virtual Business Presence</div><div className="apx-home-hero-points"><span>Recruitment &amp; Staffing</span><span>IT &amp; Non-IT Training</span><span>Business Technology</span></div>
             </div>
-            <div className="apx-netlify-hero-art apx-home-hero-photo"><img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=85" alt="Professionals collaborating around a table in a modern business workspace" loading="eager"/></div>
+            <div className="apx-netlify-hero-art apx-home-hero-photo"><img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=85" alt="Lightened background photo of professionals collaborating in a modern workspace" loading="eager"/><div className="apx-hero-apx-mark" aria-label="APX WORKS — Let’s Work Together"><strong>A</strong><span>LET’S WORK TOGETHER</span></div></div>
           </section>
 
           <section className="apx-netlify-section" id="services">
