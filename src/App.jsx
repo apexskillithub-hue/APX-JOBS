@@ -3449,6 +3449,7 @@ function App() {
           <button onClick={() => setPage('home')}>Home</button>
           <button onClick={() => setPage('services')}>Services</button>
           <button onClick={() => setPage('training')}>Training</button>
+          <button onClick={() => { setPage('home'); setTimeout(() => document.getElementById('global-presence')?.scrollIntoView({ behavior: 'smooth' }), 80) }}>Global Presence</button>
           <button onClick={() => setPage('jobs')}>Careers</button>
           <button onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX Enquiry' }); setPage('enquiry') }}>Contact</button>
           {session ? <>
@@ -4328,7 +4329,7 @@ function App() {
                 <button className="apx-netlify-primary" onClick={() => setPage('services')}>Explore Services</button>
                 <button className="apx-netlify-secondary" onClick={() => setPage('enquiry')}>Talk to APX</button>
               </div>
-              <div className="apx-netlify-hero-note">Hyderabad, Telangana · Serving enquiries online</div>
+              <div className="apx-netlify-hero-note">India Operations · Expanding UK Virtual Presence</div>
             </div>
             <div className="apx-netlify-hero-art" aria-hidden="true"><span>APX</span><i></i><b></b></div>
           </section>
@@ -4345,6 +4346,16 @@ function App() {
           <section className="apx-netlify-about" id="about">
             <div><p className="apx-netlify-eyebrow">ABOUT APX WORKS</p><h2>A practical partner for people, skills and business technology.</h2></div>
             <div><p>APX WORKS is a Hyderabad-based services business supporting employers, job seekers, students and growing teams through recruitment support, IT consultancy and practical training.</p><ul><li>Business-focused support</li><li>Practical learning</li><li>Talent connections</li><li>Technology services</li></ul></div>
+          </section>
+
+          <section className="apx-netlify-section" id="global-presence">
+            <div className="apx-netlify-heading"><p className="apx-netlify-eyebrow">GLOBAL PRESENCE</p><h2>Connecting India with the United Kingdom.</h2><p>APX WORK’S is building an international business network through cloud-based operations and local coordination.</p></div>
+            <div className="apx-netlify-grid apx-netlify-three">
+              <article className="apx-netlify-card"><span className="apx-netlify-index">01</span><h3>India – Head Office</h3><p>Hyderabad, Telangana, India. Business administration, training, technology services and candidate coordination.</p><strong>Primary Operations</strong></article>
+              <article className="apx-netlify-card"><span className="apx-netlify-index">02</span><h3>United Kingdom – Virtual Presence</h3><p>Cloud-based international coordination, employer connections and recruitment opportunity sourcing through UK-based local representation.</p><strong>Virtual / Remote Operations</strong></article>
+              <article className="apx-netlify-card"><span className="apx-netlify-index">03</span><h3>International Talent Network</h3><p>Exploring employer partnerships and suitable overseas opportunities, subject to employer requirements and applicable work authorisation.</p><strong>Employer &amp; Talent Connections</strong></article>
+            </div>
+            <p className="apx-netlify-muted">The United Kingdom presence is virtual and cloud-based. APX WORK’S does not currently claim a UK physical office or registered UK branch. Any recruitment opportunity is subject to employer verification, eligibility and applicable immigration rules.</p>
           </section>
 
           <section className="apx-netlify-section apx-netlify-process">
