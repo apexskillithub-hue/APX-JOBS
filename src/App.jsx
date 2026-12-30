@@ -76,11 +76,11 @@ const collegeServices = [
 const companyOpenings = []
 
 const hiringServices = [
-  { name: 'Job Placement Assistance', description: 'Candidate sourcing, profile preparation, interview coordination and recruitment support.' },
-  { name: 'Company Empanelment', description: 'Onboard companies into the APX hiring network for recruitment collaboration.' },
-  { name: 'Recruitment Services', description: 'Candidate screening, shortlisting, interview coordination and hiring support.' },
-  { name: 'Corporate Training', description: 'Customized IT and non-IT training programs for organizations.' },
-  { name: 'Custom Website Development', description: 'APX designs and develops websites based on each client’s requirements. Charges are quoted after reviewing the required pages, design, features, integrations and overall project scope.' }
+  { name: 'Job Placement Assistance', description: 'Candidate matching, interview coordination and job updates.' },
+  { name: 'Company Empanelment', description: 'Simple company onboarding and hiring partnerships.' },
+  { name: 'Recruitment Services', description: 'Candidate sourcing, screening and shortlisting.' },
+  { name: 'Corporate Training', description: 'Practical training programs for teams.' },
+  { name: 'Custom Website Development', description: 'Business websites built to match your needs.' }
 ]
 
 const css = `
@@ -1959,15 +1959,18 @@ function App() {
     loadInternalVacancies(false)
   }, [])
 
-  // Bring the enquiry form into view whenever any page action opens it.
+  // Every page navigation starts at the top; enquiry opens directly at its form.
   useEffect(() => {
-    if (page !== 'enquiry') return
     const timer = window.setTimeout(() => {
-      document.getElementById('apx-enquiry-form')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      })
-    }, 120)
+      if (page === 'enquiry') {
+        document.getElementById('apx-enquiry-form')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        })
+      } else {
+        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
+      }
+    }, 80)
     return () => window.clearTimeout(timer)
   }, [page])
 
@@ -3491,12 +3494,20 @@ function App() {
       <div className="apx-grid apx-course-photo-grid">
         {courses.map(c => (
           <div className="apx-card apx-course-photo-card" key={c.name}>
-            <img src={/HR/i.test(c.name) ? "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=85" : /Non.?IT|Voice|Process/i.test(c.name) ? "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=85" : "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85"} alt={/HR/i.test(c.name) ? "HR and interview skills workshop" : /Non.?IT|Voice|Process/i.test(c.name) ? "Career readiness and recruitment preparation" : "Students learning practical IT skills in a computer classroom"} loading="lazy" style={{width:'calc(100% + 40px)',height:180,objectFit:'cover',display:'block',margin:'-20px -20px 20px',borderRadius:'12px 12px 0 0'}}/>
+            <img src={({
+              'Java + AI': 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1400&q=85',
+              'Python & AI': 'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?auto=format&fit=crop&w=1400&q=85',
+              'Full Stack Development': 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=85',
+              'Software Testing': 'https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1400&q=85',
+              'AI Content Creation & Video Production': 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1400&q=85',
+              'HR Training': 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=85',
+              'Non-IT Career Training': 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1400&q=85'
+            })[c.name]} alt={c.name + ' training'} loading="lazy" style={{width:'calc(100% + 40px)',height:180,objectFit:'cover',display:'block',margin:'-20px -20px 20px',borderRadius:'12px 12px 0 0'}}/>
             <p className="apx-muted">{c.category} TRAINING</p>
             <h3>{c.name}</h3>
             <p>{c.duration}</p>
             {c.description && <p>{c.description}</p>}
-            <p className="apx-muted">100% Placement Assistance with interview preparation, profile support and recruitment coordination.</p>
+            <p className="apx-muted">Practical learning · Interview preparation · Placement assistance</p>
             <button className="apx-btn" onClick={() => {
               setEnquiryForm({ ...enquiryForm, program_name: c.name })
               setPage('enquiry')
