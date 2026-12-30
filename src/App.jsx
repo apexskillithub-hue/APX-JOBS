@@ -3527,6 +3527,7 @@ function App() {
           <button onClick={goHome}>Home</button>
           <button onClick={() => setPage('services')}>Services</button>
           <button onClick={() => setPage('training')}>Training</button>
+          <button onClick={() => setPage('uk-programmes')}>UK Programmes</button>
           <button onClick={() => { setPage('home'); setTimeout(() => document.getElementById('global-presence')?.scrollIntoView({ behavior: 'smooth' }), 80) }}>Global Presence</button>
           <button onClick={() => setPage('jobs')}>Careers</button>
           <button onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX Enquiry' }); setPage('enquiry') }}>Contact</button>
@@ -3786,11 +3787,98 @@ function App() {
     )
   }
 
+  function openUKEnquiry(program) {
+    setEnquiryForm({ full_name: '', mobile: '', email: '', program_name: program, qualification: '' })
+    setMessage('')
+    setPage('enquiry')
+  }
+
+  function UKProgrammePage() {
+    return (
+      <section className="apx-section apx-uk-page" aria-labelledby="apx-uk-title">
+        <style>{`
+          .apx-uk-page {max-width:1120px;margin:0 auto;padding:32px 18px 48px;text-align:left;box-sizing:border-box;}
+          .apx-uk-page *{box-sizing:border-box;}
+          .apx-uk-hero{display:grid;grid-template-columns:1.22fr .78fr;background:#102d48;border-radius:24px;overflow:hidden;min-height:350px;color:#fff;}
+          .apx-uk-hero-copy{padding:clamp(24px,4.8vw,54px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;}
+          .apx-uk-kicker{font-size:12px!important;font-weight:800;letter-spacing:1.5px;color:#9bdccc!important;margin:0 0 16px!important;}
+          .apx-uk-page h1{font-size:clamp(33px,5vw,53px)!important;line-height:1.12!important;letter-spacing:-1.5px!important;color:#fff!important;font-weight:800;margin:0 0 16px!important;}
+          .apx-uk-hero-copy>p:not(.apx-uk-kicker){max-width:560px;color:#dce9f6;line-height:1.7;font-size:16px;margin:0 0 22px;}
+          .apx-uk-hero img{width:100%;height:100%;object-fit:cover;display:block;min-height:300px;}
+          .apx-uk-page .apx-uk-action{background:#d8f3ea!important;color:#173652!important;border:0!important;border-radius:10px;padding:13px 19px;font-weight:750;cursor:pointer;margin:0;}
+          .apx-uk-page .apx-uk-action:hover{background:#bce9d9!important;}
+          .apx-uk-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 36px;}
+          .apx-uk-facts article{border:1px solid #d9e5ef;border-radius:16px;padding:20px;background:#fff;display:flex;flex-direction:column;gap:5px;color:#14324e;}
+          .apx-uk-facts strong{font-size:clamp(22px,3.5vw,31px);line-height:1.2;color:#163b59;}
+          .apx-uk-facts span{font-size:13px;color:#51677e;}
+          .apx-uk-page h2{font-size:clamp(23px,3vw,31px)!important;font-weight:750;line-height:1.2!important;margin:0 0 16px!important;}
+          .apx-uk-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 32px;}
+          .apx-uk-cards article,.apx-uk-panel{background:#fff;border:1px solid #d9e5ef;border-radius:16px;padding:22px;color:#20364c;}
+          .apx-uk-cards h3,.apx-uk-panel h3{font-size:18px;line-height:1.3;color:#153751!important;margin:0 0 10px!important;}
+          .apx-uk-cards p,.apx-uk-panel p{font-size:14px;color:#52677a;line-height:1.65;margin:0 0 12px;}
+          .apx-uk-cards ul{padding-left:19px;margin:0;color:#324a60;font-size:14px;line-height:1.7;}
+          .apx-uk-panel{margin:0 0 16px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+          .apx-uk-panel>div{flex:1 1 260px;}
+          .apx-uk-panel button{flex:0 0 auto;max-width:100%;}
+          .apx-uk-price{font-size:26px;font-weight:800;color:#163b59;margin:0 0 6px;}
+          .apx-uk-note{color:#63758a;font-size:13px;line-height:1.65;margin:16px 0 0;}
+          @media(max-width:760px){.apx-uk-hero{grid-template-columns:1fr}.apx-uk-hero img{min-height:185px;height:210px}.apx-uk-cards{grid-template-columns:1fr}.apx-uk-facts{gap:7px}.apx-uk-facts article{padding:13px 10px}.apx-uk-page{padding:20px 12px 38px}.apx-uk-panel{gap:12px}}
+          @media(max-width:365px){.apx-uk-facts{grid-template-columns:1fr}.apx-uk-facts article{flex-direction:row;align-items:center;justify-content:space-between}}
+        `}</style>
+        <div className="apx-uk-hero">
+          <div className="apx-uk-hero-copy">
+            <p className="apx-uk-kicker">APX WORK’S · UNITED KINGDOM</p>
+            <h1 id="apx-uk-title">Build your IT career.<br/>Learn from anywhere.</h1>
+            <p>Register your interest in our planned instructor-led online IT training for UK students, graduates and career changers. Learn in a small group with practical projects and personalised guidance.</p>
+            <button type="button" className="apx-uk-action" onClick={() => openUKEnquiry('UK IT Training – Free Demo')}>Request a free demo</button>
+          </div>
+          <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=85" alt="Learners working together on laptops" loading="lazy"/>
+        </div>
+        <div className="apx-uk-facts">
+          <article><strong>4 months</strong><span>Live online learning</span></article>
+          <article><strong>5 students</strong><span>Pilot batch target</span></article>
+          <article><strong>£1,000</strong><span>Proposed total training fee</span></article>
+        </div>
+        <h2>What the training programme includes</h2>
+        <div className="apx-uk-cards">
+          <article><h3>Practical IT skills</h3><ul><li>Instructor-led lessons</li><li>Hands-on coding and projects</li><li>Assignments and assessments</li><li>Course completion certificate, subject to completion</li></ul></article>
+          <article><h3>Career development</h3><ul><li>CV and LinkedIn profile guidance</li><li>Technical interview preparation</li><li>Mock interviews</li><li>Career planning and mentoring</li></ul></article>
+          <article><h3>Career opportunities</h3><ul><li>Guidance on suitable UK vacancy sources</li><li>Job application guidance</li><li>Interview preparation for relevant roles</li><li>Employer eligibility and right-to-work requirements apply</li></ul></article>
+        </div>
+        <div className="apx-uk-panel">
+          <div><h3>Proposed training fee</h3><div className="apx-uk-price">£1,000</div><p>Proposed option: four monthly instalments of £250. The course track, timetable, final price and student training agreement, including cancellation and refund terms, will be confirmed before enrolment. This is an interest form only; no payment is collected online.</p></div>
+          <button type="button" className="apx-btn" onClick={() => openUKEnquiry('UK IT Training – Programme Enquiry')}>Register interest</button>
+        </div>
+        <div className="apx-uk-panel">
+          <div><h3>UK university admissions enquiries</h3><p>Interested in studying in the UK? Tell us about your intended course and intake. Admissions support is exploratory and subject to confirmed arrangements and each university’s official entry rules. No university partnership or admission is guaranteed.</p></div>
+          <button type="button" className="apx-btn" onClick={() => openUKEnquiry('UK University Admissions Enquiry')}>Enquire about admissions</button>
+        </div>
+        <p className="apx-uk-note">APX WORK’S operates from India and is developing virtual UK business relationships. Training is a voluntary standalone service, not a condition of access to job-search assistance. No interview, job, visa or admission is guaranteed. Any candidate job-search support is offered separately without a candidate placement fee and subject to applicable requirements.</p>
+      </section>
+    )
+  }
+
+  function UKProgrammeBanner() {
+    return (
+      <section className="apx-netlify-section" aria-label="UK online programmes">
+        <div style={{background:'#102d48',color:'#fff',borderRadius:20,padding:'clamp(22px,4vw,42px)',display:'flex',flexWrap:'wrap',gap:24,alignItems:'center',justifyContent:'space-between',textAlign:'left'}}>
+          <div style={{flex:'1 1 300px',minWidth:0}}>
+            <p style={{color:'#9bdccc',fontSize:12,fontWeight:800,letterSpacing:1.4,margin:'0 0 10px'}}>APX WORK’S · UK PROGRAMMES</p>
+            <h2 style={{color:'#fff',fontSize:'clamp(25px,3.5vw,35px)',lineHeight:1.2,margin:'0 0 12px'}}>Online IT training for UK learners</h2>
+            <p style={{color:'#dce9f6',fontSize:15,lineHeight:1.65,margin:0}}>A planned four-month pilot batch with practical learning, interview preparation and career guidance.</p>
+          </div>
+          <button type="button" className="apx-btn" style={{background:'#d8f3ea',color:'#173652',border:0,margin:0}} onClick={() => setPage('uk-programmes')}>Explore UK programmes</button>
+        </div>
+      </section>
+    )
+  }
+
   function EnquiryPage() {
     return (
       <div id="apx-enquiry-form" className="apx-card" style={{ maxWidth: 600, margin: '25px auto', scrollMarginTop: 110 }}>
         <h2>APX Enquiry Form</h2>
         <p className="apx-muted">Course, internship, workshop, recruitment or company empanelment enquiry.</p>
+        {enquiryForm.program_name.startsWith('UK ') && <div className="apx-card" style={{background:'#f8fbff',borderColor:'#d2e3fc'}}><h3 style={{marginTop:0}}>UK programme enquiry</h3><p>Share your contact details and qualification so we can follow up. This is an enquiry, not an enrolment or payment. Please do not submit identity documents, passwords or financial details.</p></div>}
         {Notice()}
         {(() => {
           const selectedCourse = courses.find(c => c.name === enquiryForm.program_name)
@@ -4518,6 +4606,8 @@ function App() {
             <div className="apx-netlify-feature"><div><span className="apx-netlify-pill">PRACTICAL IT TRAINING</span><h3>Learn with purpose. Grow with confidence.</h3><p>Practical, career-focused learning pathways designed around learner goals and the programmes currently available.</p><p className="apx-netlify-muted">Course availability, schedules and fees are shared directly. Contact us for upcoming batches.</p><button className="apx-netlify-primary" onClick={() => setPage('training')}>Ask About Training</button></div><div className="apx-netlify-feature-art" style={{padding:0,overflow:'hidden',minHeight:260}}><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=85" alt="Learners practising computer skills in a training lab" loading="lazy" style={{width:'100%',height:'100%',minHeight:260,objectFit:'cover',display:'block'}}/></div></div>
           </section>
 
+          {UKProgrammeBanner()}
+
           <section className="apx-netlify-section apx-netlify-training" id="final-year-projects">
             <div className="apx-netlify-heading">
               <p className="apx-netlify-eyebrow">FINAL-YEAR STUDENT SUPPORT</p>
@@ -4605,12 +4695,14 @@ function App() {
           </section>
         )}
 
+        {page === 'uk-programmes' && UKProgrammePage()}
         {page === 'training' && <section className="apx-section apx-training-page">
           <div className="apx-page-intro">
             <p className="apx-home-eyebrow">LEARN WITH APX</p>
             <h1>Training Programs</h1>
             <p>Explore professional IT and Non-IT training, college workshops and internship opportunities for participating students.</p>
           </div>
+          {UKProgrammeBanner()}
           <h2>Professional Courses</h2>
           <p className="apx-muted">Structured programs for students, freshers and working professionals.</p>
           {CourseCards()}
