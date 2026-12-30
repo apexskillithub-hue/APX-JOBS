@@ -32,6 +32,7 @@ const TABLES = {
   candidate_profiles: { title: 'Candidates', table: 'candidate_profiles', fields: ['full_name', 'email', 'mobile', 'phone', 'qualification', 'experience', 'skills', 'location', 'created_at'] },
   company_profiles: { title: 'Companies', table: 'company_profiles', fields: ['company_name', 'contact_person', 'official_email', 'email', 'mobile', 'industry', 'website', 'created_at'] },
   apx_colleges: { title: 'Colleges', table: 'apx_colleges', fields: ['college_name', 'contact_person', 'official_email', 'mobile', 'email', 'location', 'city', 'created_at'], orderBy: 'college_name' },
+  projects: { title: 'Final-Year Projects', table: 'apx_final_year_projects', fields: ['student_name', 'mobile', 'college_name', 'project_title', 'project_type', 'status', 'target_delivery_date'] },
   apx_staff_employees: { title: 'Staff', table: 'apx_staff_employees', fields: ['employee_code', 'full_name', 'mobile', 'email', 'designation', 'department', 'employment_status', 'monthly_salary', 'created_at'] },
   apx_candidate_submissions: { title: 'Candidate Submissions', table: 'apx_candidate_submissions', fields: ['candidate_name', 'email', 'mobile', 'partner_company', 'position_title', 'submitted_on', 'status', 'company_feedback', 'joining_status'], orderBy: 'submitted_on' },
   onboarding: { title: 'Employee Onboarding', table: 'apx_staff_employees', fields: ['employee_code', 'full_name', 'email', 'mobile', 'designation', 'department', 'joining_date', 'employment_status'] },
@@ -89,6 +90,223 @@ function initials(name, email) {
   const source = (name || email || 'APX').trim();
   const bits = source.split(/[\s@._-]+/).filter(Boolean);
   return ((bits[0]?.[0] || 'A') + (bits[1]?.[0] || bits[0]?.[1] || 'P')).toUpperCase();
+}
+
+
+function FinalYearProjects() {
+  const blankForm = {
+    student_name: '', mobile: '', email: '', college_name: '', branch: '',
+    project_title: '', project_type: 'Major Project', technology: '', scope_notes: '',
+    quoted_fee: '', advance_paid: '', assigned_mentor: '', status: 'Enquiry',
+    target_delivery_date: '', demo_date: '', source_code_url: '', documentation_url: '',
+    presentation_url: '', progress_notes: ''
+  };
+  const [projects, setProjects] = useState([]);
+  const [form, setForm] = useState(blankForm);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [filter, setFilter] = useState('All');
+  const projectTypes = ['Mini Project', 'Major Project', 'AI / ML Project', 'Full Stack Project', 'Project Mentorship'];
+  const statuses = ['Enquiry', 'Confirmed', 'In Progress', 'Testing', 'Demo Ready', 'Delivered', 'On Hold', 'Cancelled'];
+
+  const loadProjects = useCallback(async () => {
+    if (!supabase) return;
+    setLoading(true);
+    const { data, error: queryError } = await supabase.from('apx_final_year_projects')
+      .select('*').order('created_at', { ascending: false }).limit(300);
+    if (queryError) Alert.alert('Projects could not load', queryError.message);
+    else setProjects(data || []);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadProjects();
+    const channel = supabase?.channel('apx-final-year-projects-mobile')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'apx_final_year_projects' }, loadProjects)
+      .subscribe();
+    return () => { if (channel) supabase.removeChannel(channel); };
+  }, [loadProjects]);
+
+  const openNew = () => { setEditingId(null); setForm(blankForm); setModalOpen(true); };
+  const openEdit = (item) => {
+    setEditingId(item.id);
+    const next = { ...blankForm };
+    Object.keys(blankForm).forEach(key => { next[key] = item[key] == null ? '' : String(item[key]); });
+    setForm(next);
+    setModalOpen(true);
+  };
+  const change = (key, value) => setForm(current => ({ ...current, [key]: value }));
+
+  const save = async () => {
+    if (!form.student_name.trim() || !form.project_title.trim()) {
+      Alert.alert('Required details', 'Enter the student name and project title.');
+      return;
+    }
+    const fee = Number(form.quoted_fee || 0);
+    const advance = Number(form.advance_paid || 0);
+    if (!Number.isFinite(fee) || !Number.isFinite(advance) || fee < 0 || advance < 0 || advance > fee) {
+      Alert.alert('Check payment details', 'Advance must be zero or more and cannot exceed the quoted fee.');
+      return;
+    }
+    setSaving(true);
+    const payload = {
+      student_name: form.student_name.trim(), mobile: form.mobile.trim() || null,
+      email: form.email.trim() || null, college_name: form.college_name.trim() || null,
+      branch: form.branch.trim() || null, project_title: form.project_title.trim(),
+      project_type: form.project_type, technology: form.technology.trim() || null,
+      scope_notes: form.scope_notes.trim() || null, quoted_fee: fee, advance_paid: advance,
+      assigned_mentor: form.assigned_mentor.trim() || null, status: form.status,
+      target_delivery_date: form.target_delivery_date.trim() || null,
+      demo_date: form.demo_date.trim() || null, source_code_url: form.source_code_url.trim() || null,
+      documentation_url: form.documentation_url.trim() || null,
+      presentation_url: form.presentation_url.trim() || null,
+      progress_notes: form.progress_notes.trim() || null,
+      updated_at: new Date().toISOString()
+    };
+    let result;
+    if (editingId) {
+      result = await supabase.from('apx_final_year_projects').update(payload).eq('id', editingId);
+    } else {
+      const { data: userData } = await supabase.auth.getUser();
+      result = await supabase.from('apx_final_year_projects').insert({ ...payload, created_by: userData?.user?.id || null });
+    }
+    setSaving(false);
+    if (result.error) { Alert.alert('Save failed', result.error.message); return; }
+    setModalOpen(false);
+    setForm(blankForm);
+    setEditingId(null);
+    await loadProjects();
+    Alert.alert('Saved', editingId ? 'Project details updated.' : 'Project added successfully.');
+  };
+
+  const updateStatus = async (item, status) => {
+    const { error: updateError } = await supabase.from('apx_final_year_projects')
+      .update({ status, updated_at: new Date().toISOString() }).eq('id', item.id);
+    if (updateError) Alert.alert('Status update failed', updateError.message);
+    else await loadProjects();
+  };
+
+  const removeProject = (item) => Alert.alert('Delete project?', 'This project record will be permanently deleted.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: async () => {
+      const { error: deleteError } = await supabase.from('apx_final_year_projects').delete().eq('id', item.id);
+      if (deleteError) Alert.alert('Delete failed', deleteError.message);
+      else await loadProjects();
+    }}
+  ]);
+
+  const filtered = filter === 'All' ? projects : projects.filter(item => item.status === filter);
+  const field = (key, label, keyboardType = 'default', multiline = false) => (
+    <View key={key}>
+      <Text style={styles.inputLabel}>{label.toUpperCase()}</Text>
+      <TextInput
+        style={[styles.inputLight, multiline && { minHeight: 76, textAlignVertical: 'top' }]}
+        value={String(form[key] ?? '')}
+        onChangeText={value => change(key, value)}
+        placeholder={label}
+        keyboardType={keyboardType}
+        autoCapitalize={key === 'email' || key.endsWith('_url') ? 'none' : 'sentences'}
+        multiline={multiline}
+      />
+    </View>
+  );
+
+  return (
+    <View style={{ gap: 13 }}>
+      <View style={styles.financeHero}>
+        <Text style={styles.financeEyebrow}>APX PROJECT DELIVERY</Text>
+        <Text style={styles.financeHeroValue}>{projects.length}</Text>
+        <Text style={styles.financeHeroLabel}>Final-year project records · live sync</Text>
+      </View>
+      <Pressable style={styles.primaryButton} onPress={openNew}><Text style={styles.primaryText}>+ Add Student Project</Text></Pressable>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7, paddingVertical: 2 }}>
+        {['All', ...statuses].map(status => (
+          <Pressable key={status} onPress={() => setFilter(status)} style={[styles.filterChip, filter === status && styles.filterChipActive]}>
+            <Text style={[styles.filterChipText, filter === status && styles.filterChipTextActive]}>{status}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      {loading && !projects.length ? <View style={styles.emptyCard}><ActivityIndicator color="#2459C5" /><Text style={styles.emptyText}>Loading project records…</Text></View> : null}
+      {filtered.length ? filtered.map(item => (
+        <View key={item.id} style={styles.record}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.financeListTitle}>{item.project_title}</Text>
+              <Text style={styles.financeListSub}>{item.student_name} · {item.project_type}</Text>
+            </View>
+            <Text style={{ color: '#2459C5', fontSize: 10, fontWeight: '900' }}>{item.status}</Text>
+          </View>
+          {[
+            ['College', item.college_name], ['Branch', item.branch], ['Mobile', item.mobile],
+            ['Mentor', item.assigned_mentor], ['Technology', item.technology],
+            ['Delivery date', item.target_delivery_date], ['Demo date', item.demo_date],
+            ['Quoted fee', '₹' + Number(item.quoted_fee || 0).toLocaleString('en-IN')],
+            ['Advance paid', '₹' + Number(item.advance_paid || 0).toLocaleString('en-IN')],
+            ['Balance due', '₹' + Number(item.balance_due || 0).toLocaleString('en-IN')],
+            ['Progress', item.progress_notes]
+          ].filter(([, value]) => value !== null && value !== undefined && value !== '').map(([label, value]) => (
+            <View key={label} style={styles.fieldRow}><Text style={styles.fieldName}>{label}</Text><Text style={styles.fieldValue}>{String(value)}</Text></View>
+          ))}
+          <Text style={[styles.inputLabel, { marginTop: 12 }]}>UPDATE PROJECT STATUS</Text>
+          <View style={styles.filterRow}>
+            {statuses.map(status => (
+              <Pressable key={status} onPress={() => updateStatus(item, status)} style={[styles.filterChip, item.status === status && styles.filterChipActive]}>
+                <Text style={[styles.filterChipText, item.status === status && styles.filterChipTextActive]}>{status}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={styles.financeActions}>
+            <Pressable style={styles.financeActionSecondary} onPress={() => openEdit(item)}><Text style={styles.financeActionSecondaryText}>Edit Project</Text></Pressable>
+            <Pressable style={styles.financeActionSecondary} onPress={() => removeProject(item)}><Text style={[styles.financeActionSecondaryText, { color: '#B42318' }]}>Delete</Text></Pressable>
+          </View>
+          {[['Source code', item.source_code_url], ['Documentation', item.documentation_url], ['Presentation', item.presentation_url]].filter(([, value]) => value).map(([label, value]) => (
+            <Text key={label} style={styles.financeListSub}>{label}: {value}</Text>
+          ))}
+        </View>
+      )) : (!loading ? <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No projects found</Text><Text style={styles.emptyText}>Add a student project to start tracking requirements, mentor, payments, progress and delivery.</Text></View> : null)}
+
+      <Modal visible={modalOpen} transparent animationType="slide" onRequestClose={() => setModalOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.profilePanel, { width: '100%', maxHeight: '94%' }]}>
+            <View style={styles.modalTopRow}>
+              <Text style={styles.profileTitle}>{editingId ? 'Edit Student Project' : 'Add Student Project'}</Text>
+              <Pressable onPress={() => setModalOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+            </View>
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+              <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 18 }}>
+                {field('student_name', 'Student name')}
+                {field('mobile', 'Mobile number', 'phone-pad')}
+                {field('email', 'Email address', 'email-address')}
+                {field('college_name', 'College name')}
+                {field('branch', 'Branch / Department')}
+                {field('project_title', 'Project title')}
+                <Text style={styles.inputLabel}>PROJECT TYPE</Text>
+                <View style={styles.filterRow}>{projectTypes.map(type => <Pressable key={type} onPress={() => change('project_type', type)} style={[styles.filterChip, form.project_type === type && styles.filterChipActive]}><Text style={[styles.filterChipText, form.project_type === type && styles.filterChipTextActive]}>{type}</Text></Pressable>)}</View>
+                {field('technology', 'Technology / Tools')}
+                {field('scope_notes', 'Project scope / requirements', 'default', true)}
+                {field('assigned_mentor', 'Assigned mentor')}
+                {field('quoted_fee', 'Quoted fee (INR)', 'decimal-pad')}
+                {field('advance_paid', 'Advance paid (INR)', 'decimal-pad')}
+                {field('target_delivery_date', 'Target delivery date (YYYY-MM-DD)')}
+                {field('demo_date', 'Demo date (YYYY-MM-DD)')}
+                <Text style={styles.inputLabel}>PROJECT STATUS</Text>
+                <View style={styles.filterRow}>{statuses.map(status => <Pressable key={status} onPress={() => change('status', status)} style={[styles.filterChip, form.status === status && styles.filterChipActive]}><Text style={[styles.filterChipText, form.status === status && styles.filterChipTextActive]}>{status}</Text></Pressable>)}</View>
+                {field('progress_notes', 'Progress / testing / delivery notes', 'default', true)}
+                {field('source_code_url', 'Source code link')}
+                {field('documentation_url', 'Documentation link')}
+                {field('presentation_url', 'PPT / Presentation link')}
+                <Pressable style={[styles.primaryButton, saving && styles.disabled]} onPress={save} disabled={saving}>
+                  {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>{editingId ? 'Save Project Changes' : 'Save Student Project'}</Text>}
+                </Pressable>
+              </ScrollView>
+            </KeyboardAvoidingView>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
 }
 
 export default function App() {
@@ -382,7 +600,7 @@ export default function App() {
       'training_payments', 'training_attendance', 'apx_finance_expenses',
       'apx_demo_sessions', 'apx_recycle_bin', 'apx_colleges',
       'apx_college_workshops', 'apx_workshop_registrations',
-      'apx_training_activity', 'apx_internal_vacancies',
+      'apx_training_activity', 'apx_internal_vacancies', 'apx_final_year_projects',
       'apx_company_empanelments', 'apx_candidate_submissions', 'apx_staff_employees',
       'apx_staff_payslips', 'payment_records', 'apx_coordinator_accounts',
       'apx_coordinator_assignments', 'apx_coordinator_call_logs'
@@ -682,7 +900,8 @@ export default function App() {
     { key: 'attendance', label: 'Attendance & Leave', icon: '◷' }, { key: 'finance', label: 'Payroll & Finance', icon: '₹' },
     { key: 'training', label: 'Training Management', icon: '▤' }, { key: 'course_enquiries', label: 'Enquiries', icon: '✉' },
     { key: 'applications', label: 'Placements', icon: '↗' }, { key: 'jobs', label: 'Jobs & Careers', icon: 'J' },
-    { key: 'apx_colleges', label: 'Colleges', icon: '▥' }, { key: 'empanelment', label: 'Empanelment', icon: '⌁' },
+    { key: 'apx_colleges', label: 'Colleges', icon: '▥' },
+  { key: 'projects', label: 'Final-Year Projects', icon: '⌘' }, { key: 'empanelment', label: 'Empanelment', icon: '⌁' },
     { key: 'reports', label: 'Reports', icon: '▦' }, { key: 'recycle', label: 'Recycling Bin', icon: '♲' }
   ];
 
@@ -893,6 +1112,8 @@ export default function App() {
             <View style={styles.financeNotice}><Text style={styles.financeNoticeTitle}>Finance — important information</Text><Text style={styles.financeNoticeText}>For internal record-keeping only. Figures are based on entries saved in APX and may not represent bank balances or audited accounts. Verify every payment, UPI reference and expense against the original receipt or bank statement. Course fees and salary commitments are shown separately and are not treated as cash received or paid. APX WORK'S is not responsible for errors caused by incomplete or incorrect entries. Maintain your official invoices, receipts and statutory records separately.</Text></View>
           </View>
           )
+        ) : tab === 'projects' ? (
+          <FinalYearProjects />
         ) : (
           <>
           {listFilterOptions.length > 0 && <View style={styles.filterRow}>{listFilterOptions.map(option => <Pressable key={option} onPress={() => setListFilter(option)} style={[styles.filterChip, listFilter === option && styles.filterChipActive]}><Text style={[styles.filterChipText, listFilter === option && styles.filterChipTextActive]}>{option}</Text></Pressable>)}</View>}
