@@ -12,5 +12,25 @@
       "source": "/uk-admissions",
       "destination": "/"
     }
+  ],
+  "headers": [
+    {
+      "source": "/enquiry",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/thank-you",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
   ]
 }
