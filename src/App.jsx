@@ -3871,8 +3871,7 @@ function App() {
         <button className="apx-clean-brand" type="button" onClick={goHome} aria-label="APX WORKS Home">
           <img className="apx-brand-mark" src="/apx-logo.svg" alt="APX original logo" />
           <span className="apx-brand-stack">
-            <span className="apx-brand-name">APX</span>
-            <span className="apx-brand-tagline">WORKS</span>
+            <span className="apx-brand-name">APX WORKS</span>
           </span>
         </button>
         <nav className="apx-clean-links" aria-label="Main navigation">
@@ -5039,6 +5038,66 @@ function App() {
 #root .apx-app[data-theme="dark"] .apx-admin-module-detail.is-open{border-color:#80b5ff!important}
 #root .apx-app[data-theme="dark"] .apx-admin-jobs-banner button{background:#dcecff!important;color:#173c70!important;-webkit-text-fill-color:#173c70!important}
 #root .apx-app[data-theme="dark"] .apx-admin-avatar{background:#2a4770!important;color:#e9f3ff!important}
+
+/* Compact, single-line APX WORKS wordmark and navigation. */
+#root .apx-app header.apx-clean-nav{
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr)!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:16px!important;
+  flex-wrap:nowrap!important;
+  min-height:0!important;
+  padding:9px clamp(14px,2.2vw,40px)!important;
+}
+#root .apx-app header.apx-clean-nav .apx-clean-brand{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:10px!important;position:relative!important;align-self:center!important;
+  width:max-content!important;max-width:100%!important;min-height:0!important;
+  padding:0!important;margin:0!important;
+}
+#root .apx-app header.apx-clean-nav .apx-brand-mark{
+  width:44px!important;height:44px!important;flex:0 0 44px!important;max-height:44px!important;
+}
+#root .apx-app header.apx-clean-nav .apx-brand-stack{
+  display:flex!important;flex-direction:row!important;align-items:center!important;line-height:1.1!important;
+}
+#root .apx-app header.apx-clean-nav .apx-brand-name{
+  font-size:clamp(22px,1.75vw,30px)!important;font-weight:900!important;
+  letter-spacing:.055em!important;white-space:nowrap!important;
+}
+#root .apx-app header.apx-clean-nav .apx-clean-links{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  display:flex!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:space-between!important;
+  gap:clamp(1px,.5vw,8px)!important;margin:0!important;padding:0!important;
+  overflow-x:auto!important;scrollbar-width:thin;
+}
+#root .apx-app header.apx-clean-nav .apx-clean-links button{
+  flex:0 0 auto!important;min-height:42px!important;white-space:nowrap!important;
+  font-size:clamp(12px,.92vw,14px)!important;padding:10px clamp(6px,.65vw,12px)!important;
+  margin:0!important;line-height:1.25!important;
+}
+#root .apx-app header.apx-clean-nav .apx-clean-links .apx-portal-link{
+  padding-inline:clamp(10px,1vw,16px)!important;
+}
+@media(max-width:1120px){
+  #root .apx-app header.apx-clean-nav{
+    grid-template-columns:minmax(0,1fr)!important;gap:4px!important;padding:7px 14px 5px!important;
+  }
+  #root .apx-app header.apx-clean-nav .apx-clean-links{
+    justify-content:space-between!important;
+  }
+}
+@media(max-width:650px){
+  #root .apx-app header.apx-clean-nav{gap:3px!important;padding:6px 12px 4px!important}
+  #root .apx-app header.apx-clean-nav .apx-brand-mark{
+    width:36px!important;height:36px!important;flex-basis:36px!important;max-height:36px!important;
+  }
+  #root .apx-app header.apx-clean-nav .apx-brand-name{font-size:22px!important}
+  #root .apx-app header.apx-clean-nav .apx-clean-links{justify-content:flex-start!important;gap:3px!important}
+  #root .apx-app header.apx-clean-nav .apx-clean-links button{min-height:40px!important;padding:9px 11px!important;font-size:12px!important}
+}
 
 /* Keep the mobile navigation scrollable while appearance follows the device. */
 #root .apx-app .apx-clean-links{min-width:0!important;overflow-x:auto!important}
