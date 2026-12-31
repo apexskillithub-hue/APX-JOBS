@@ -5444,7 +5444,26 @@ function App() {
               </div>
               <div className="apx-netlify-hero-note">Hyderabad, India · UK Virtual Business Presence</div><div className="apx-home-hero-points"><span>Recruitment &amp; Staffing</span><span>IT &amp; Non-IT Training</span><span>Business Technology</span></div>
             </div>
-            <div className="apx-netlify-hero-art apx-home-hero-photo"><img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=85" alt="Lightened background photo of professionals collaborating in a modern workspace" loading="eager"/><div className="apx-hero-apx-mark" aria-label="APX WORKS — Let’s Work Together"><strong>A</strong><span>LET’S WORK TOGETHER</span></div></div>
+            <div className="apx-animated-a" role="img" aria-label="APX WORKS animated A monogram">
+              <style>{`
+                .apx-animated-a{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-width:0;min-height:390px;border-radius:24px;background:radial-gradient(ellipse at 65% 25%,#1b487e 0%,#112d4d 42%,#0d1d30 84%);border:1px solid #29435e}
+                .apx-animated-a:before{content:"";position:absolute;width:110%;aspect-ratio:1;right:-45%;top:-70%;border:1px solid #92b9ec26;border-radius:50%;box-shadow:0 0 0 30px #9ec6ff08,0 0 0 65px #9ec6ff06;pointer-events:none}
+                .apx-animated-a .apx-a-orbit{position:absolute;width:min(76%,340px);aspect-ratio:1;border:1px solid #b7d3f547;border-radius:50%;pointer-events:none}
+                .apx-animated-a .apx-a-orbit--two{width:min(86%,385px);aspect-ratio:1.52;animation:apx-a-elliptic 22s linear infinite}
+                .apx-animated-a .apx-a-orbit--one{animation:apx-a-circle 16s linear infinite}
+                .apx-animated-a .apx-a-orbit:after{content:"";position:absolute;top:12%;right:12%;width:12px;height:12px;border-radius:50%;background:#9fc7ff;box-shadow:0 0 18px #9fc7ffb3}
+                .apx-animated-a .apx-a-orbit--two:after{top:auto;right:auto;bottom:9%;left:12%;width:8px;height:8px}
+                .apx-animated-a .apx-a-tile{position:relative;z-index:2;width:min(48%,224px);aspect-ratio:1;display:grid;place-items:center;border:1px solid #a3bdde;box-sizing:border-box;border-radius:3px;background:linear-gradient(145deg,#1e6fd1,#0c2e58);color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:clamp(100px,12vw,178px);font-weight:900;line-height:1;letter-spacing:-.06em;padding-right:.06em;box-shadow:19px 23px 0 #ffffff13,0 30px 65px #030c1b55;animation:apx-a-float 7s ease-in-out infinite}
+                @keyframes apx-a-float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+                @keyframes apx-a-circle{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+                @keyframes apx-a-elliptic{from{transform:rotate(-32deg)}to{transform:rotate(328deg)}}
+                @media(max-width:850px){.apx-animated-a{min-height:300px}.apx-animated-a .apx-a-tile{width:min(45%,168px);font-size:clamp(92px,14vw,130px)}.apx-animated-a .apx-a-orbit--one{width:min(72%,250px)}.apx-animated-a .apx-a-orbit--two{width:min(86%,285px)}}
+                @media(prefers-reduced-motion:reduce){.apx-animated-a .apx-a-tile,.apx-animated-a .apx-a-orbit{animation:none!important}.apx-animated-a .apx-a-tile{transform:rotate(-6deg)}.apx-animated-a .apx-a-orbit--two{transform:rotate(-32deg)}}
+              `}</style>
+              <div className="apx-a-orbit apx-a-orbit--one" aria-hidden="true"></div>
+              <div className="apx-a-orbit apx-a-orbit--two" aria-hidden="true"></div>
+              <div className="apx-a-tile" aria-hidden="true">A</div>
+            </div>
           </section>
 
           <section className="apx-netlify-section" id="services">
