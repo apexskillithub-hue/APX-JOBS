@@ -1936,6 +1936,21 @@ function ApxEmployeeIdCard({employee,card}) {
 
 function App() {
   const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : path === '/uk-admissions' ? 'uk-admissions' : 'home' })
+  // Page-specific SEO metadata. The deployed sitemap's existing host remains canonical.
+  useEffect(() => {
+    const path = page === 'uk-admissions' ? '/uk-admissions' : '/'
+    const title = page === 'uk-admissions' ? 'UK Admissions Guidance | APX WORKS' : "APX WORKS | Recruitment, IT Training & Business Solutions"
+    const description = page === 'uk-admissions' ? 'Explore UK university courses and intakes, registration guidance and application support with APX WORKS. Submit an admissions enquiry.' : "APX WORKS is a Hyderabad-based cloud-first business offering recruitment support, IT and Non-IT training, college programmes, business technology and UK admissions guidance."
+    document.title = title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', description)
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', "https://apx-jobs.vercel.app" + path)
+    let canonical = document.querySelector('link[rel="canonical"]')
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }
+    canonical.href = "https://apx-jobs.vercel.app" + path
+  }, [page])
+
   const [dashboardSection, setDashboardSection] = useState('Dashboard')
   const [dashboardSearch, setDashboardSearch] = useState('')
   const [expandedAdminCard, setExpandedAdminCard] = useState('Employee Management')
