@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
+import UKAdmissions from './UKAdmissions'
 
 const ADMIN_EMAIL = 'manjunadh@apxworks.onmicrosoft.com'
 
@@ -1934,7 +1935,7 @@ function ApxEmployeeIdCard({employee,card}) {
 }
 
 function App() {
-  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : 'home' })
+  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : path === '/uk-admissions' ? 'uk-admissions' : 'home' })
   const [dashboardSection, setDashboardSection] = useState('Dashboard')
   const [dashboardSearch, setDashboardSearch] = useState('')
   const [expandedAdminCard, setExpandedAdminCard] = useState('Employee Management')
@@ -2268,7 +2269,7 @@ function App() {
     window.history.pushState(
       { ...(window.history.state || {}), apxJobsPage: page },
       '',
-      page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : (['/thank-you', '/enquiry'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
+      page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : page === 'uk-admissions' ? '/uk-admissions' : (['/thank-you', '/enquiry', '/uk-admissions'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
     )
   }, [page])
 
@@ -3879,6 +3880,7 @@ function App() {
           <button onClick={() => setPage('services')}>Services</button>
           <button onClick={() => setPage('training')}>Training</button>
           <button onClick={() => setPage('uk-programmes')}>UK Programmes</button>
+          <button onClick={() => { setMessage(''); setPage('uk-admissions') }}>UK Admissions</button>
           <button onClick={() => { setPage('home'); setTimeout(() => document.getElementById('global-presence')?.scrollIntoView({ behavior: 'smooth' }), 80) }}>Global Presence</button>
           <button onClick={() => setPage('jobs')}>Careers</button>
           <button onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX Enquiry' }); setPage('enquiry') }}>Contact</button>
@@ -4202,7 +4204,7 @@ function App() {
         </div>
         <div className="apx-uk-panel">
           <div><h3>UK university admissions enquiries</h3><p>Interested in studying in the UK? Tell us about your intended course and intake. Admissions support is exploratory and subject to confirmed arrangements and each university’s official entry rules. No university partnership or admission is guaranteed.</p></div>
-          <button type="button" className="apx-btn" onClick={() => openUKEnquiry('UK University Admissions Enquiry')}>Enquire about admissions</button>
+          <button type="button" className="apx-btn" onClick={() => { setMessage(''); setPage('uk-admissions') }}>Explore UK admissions</button>
         </div>
         <p className="apx-uk-note">APX WORK’S operates from India and is developing virtual UK business relationships. Training is a voluntary standalone service, not a condition of access to job-search assistance. No interview, job, visa or admission is guaranteed. Any candidate job-search support is offered separately without a candidate placement fee and subject to applicable requirements.</p>
       </section>
@@ -5523,6 +5525,7 @@ function App() {
         )}
 
         {page === 'uk-programmes' && UKProgrammePage()}
+        {page === 'uk-admissions' && <UKAdmissions onSuccess={() => { setMessage(''); setPage('thank-you') }} onTraining={() => setPage('uk-programmes')} />}
         {page === 'training' && <section className="apx-section apx-training-page">
           <div className="apx-page-intro">
             <p className="apx-home-eyebrow">LEARN WITH APX</p>
