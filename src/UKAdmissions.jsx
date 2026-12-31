@@ -86,15 +86,15 @@ export default function UKAdmissions({ onSuccess, onTraining }) {
       <figure className="adm-campus"><img src={campusPhoto} width="1000" height="1250" alt="Illustrative British university campus with students and a plane in the sky"/><figcaption className="adm-campus-caption"><strong>Explore the world.<br/>Shape your future.</strong><small>Illustrative UK campus</small></figcaption></figure>
     </div>
     <div className="adm-content">
-      <h2>How we can help</h2>
+      <h2>How we help with registration</h2>
       <div className="adm-steps">
         <article className="adm-step"><span>PLAN</span><h3>University & course guidance</h3><p>Discuss your qualifications, subject interests and preferred intake to explore suitable options.</p></article>
-        <article className="adm-step"><span>PREPARE</span><h3>Application support</h3><p>Get guidance on the application process and the university information you need to review.</p></article>
+        <article className="adm-step"><span>PREPARE</span><h3>Registration &amp; application support</h3><p>Share your preferred course and intake. We can guide you through the registration and application steps.</p></article>
         <article className="adm-step"><span>REVIEW</span><h3>Document checklist</h3><p>Understand the documents usually required, with requirements confirmed against the university's official instructions.</p></article>
       </div>
     </div>
     <div className="adm-enquire" ref={formRef} id="uk-intake-enquiry">
-      <div><h2>Register your interest</h2><aside><h3>Before you apply</h3><p>Intake dates, course availability, fees and eligibility vary by university. We will discuss your interests and confirm the next steps before any formal application.</p><p>Do not share passport, bank, identity or payment details in this enquiry.</p></aside></div>
+      <div><h2>UK admissions enquiry</h2><aside><h3>Before you apply</h3><p>Intake dates, course availability, fees and eligibility vary by university. We will discuss your interests and confirm the next steps before any formal application.</p><p>Do not share passport, bank, identity or payment details in this enquiry.</p></aside></div>
       <form className="adm-form" onSubmit={submit}>
         <div className="adm-fields">
           <label className="adm-label full">Full name *<input autoComplete="name" required maxLength={150} value={form.name} onChange={field('name')} placeholder="Your full name"/></label>
@@ -106,7 +106,7 @@ export default function UKAdmissions({ onSuccess, onTraining }) {
         </div>
         <p className="adm-consent">By submitting, you agree to be contacted by APX WORKS about this enquiry. No payment is required to submit it.</p>
         {error&&<p role="alert" className="adm-error">{error}</p>}
-        <button className="adm-submit" type="submit" disabled={busy}>{busy?'Submitting…':'Submit admissions enquiry'}</button>
+        <button className="adm-submit" type="submit" disabled={busy}>{busy?'Submitting…':'Submit enquiry'}</button>
       </form>
     </div>
     <p className="adm-footnote">APX WORKS is developing UK business relationships. Admissions support is subject to confirmed arrangements and university requirements. No university partnership, admission, visa or employment is guaranteed.</p>
