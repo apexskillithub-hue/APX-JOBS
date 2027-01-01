@@ -79,10 +79,45 @@ const courses = [
   { name: 'Non-IT Career Training', fee: 9999, payment: '₹4,999 first instalment + ₹5,000 balance', duration: '3 Weeks Training', category: 'Non-IT' }
 ]
 
-const collegeServices = [
-  { name: 'IT College Workshop', fee: 4999, category: 'IT', duration: 'As per college schedule', description: 'Practical workshops covering coding, web development, AI tools, AI content creation, website creation and career-ready technical skills. Internship opportunities will be provided to participating students after the workshop.' },
-  { name: 'Non-IT College Workshop', fee: 3499, category: 'Non-IT', duration: 'As per college schedule', description: 'Practical workshops covering communication, resume building, interview preparation, HR and recruitment basics, digital skills and career guidance. Internship opportunities will be provided to participating students after the workshop.' }
+const campusTracks = [
+  ['Civil', 'AutoCAD & Construction Planning', 399],
+  ['ECE', 'Embedded Systems & IoT', 399],
+  ['EEE', 'Solar Energy & Electrical Design', 399],
+  ['Mechanical', 'AutoCAD & Manufacturing', 399],
+  ['CSE / IT', 'Python & Web Development', 499],
+  ['AI & ML', 'Artificial Intelligence Fundamentals', 599],
+  ['Data Science', 'Data Science Fundamentals', 599],
+  ['MBA / HR', 'HR & Digital Marketing', 300],
+  ['B.Com', 'Accounting & Excel', 300]
 ]
+const campusFormats = [
+  {
+    "name": "Recorded classes",
+    "price": "From ₹300 · 3 months",
+    "description": "Watch pre-recorded lessons online at your own pace. Includes a digital enrolment certificate. No live classes or mentoring.",
+    "cta": "Ask about recordings"
+  },
+  {
+    "name": "Live workshops",
+    "price": "From ₹300",
+    "description": "Join a live online class with an instructor. Choose your branch below and ask for the next session date.",
+    "cta": "Ask for dates"
+  },
+  {
+    "name": "Internships",
+    "price": "From ₹300",
+    "description": "Ask about project work, supervision and eligibility before enrolling. Recorded classes alone do not qualify for an internship certificate.",
+    "cta": "Ask about internships"
+  }
+]
+const campusPriceNote = "Prices are per student for either a recorded course or a live workshop, booked separately. Select a fee to enquire."
+const collegeServices = [
+  ...campusFormats.map(item => ({ ...item, kind:'College program' })),
+  ...campusTracks.map(([category, topic, fee]) => ({name:category+' — '+topic, category, fee, kind:'College program', description:campusPriceNote}))
+]
+
+
+
 
 const companyOpenings = []
 
@@ -1935,7 +1970,7 @@ function ApxEmployeeIdCard({employee,card}) {
 }
 
 function App() {
-  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/careers' ? 'jobs' : path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : path === '/uk-admissions' ? 'uk-admissions' : 'home' })
+  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/college-programs' ? 'college' : path === '/careers' ? 'jobs' : path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : path === '/uk-admissions' ? 'uk-admissions' : 'home' })
   // Page-specific SEO metadata. The deployed sitemap's existing host remains canonical.
   useEffect(() => {
     const path = page === 'uk-admissions' ? '/uk-admissions' : '/'
@@ -2284,7 +2319,7 @@ function App() {
     window.history.pushState(
       { ...(window.history.state || {}), apxJobsPage: page },
       '',
-      page === 'jobs' ? '/careers' : page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : page === 'uk-admissions' ? '/uk-admissions' : (['/careers', '/thank-you', '/enquiry', '/uk-admissions'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
+      page === 'college' ? '/college-programs' : page === 'jobs' ? '/careers' : page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : page === 'uk-admissions' ? '/uk-admissions' : (['/college-programs', '/careers', '/thank-you', '/enquiry', '/uk-admissions'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
     )
   }, [page])
 
@@ -3871,7 +3906,7 @@ function App() {
   const siteSearchTerm = siteSearch.trim().toLowerCase()
   const siteSearchResults = siteSearchTerm ? [
     ...courses.map(item => ({ ...item, kind: 'Training', target: 'courses', summary: item.duration })),
-    ...collegeServices.map(item => ({ ...item, kind: item.name.toLowerCase().includes('workshop') ? 'Workshop' : 'Internship', target: 'college', summary: item.description || item.duration })),
+    ...collegeServices.map(item => ({ ...item, target: 'college', summary: item.description })),
     ...hiringServices.map(item => ({ ...item, kind: 'Business Service', target: 'services', summary: item.description })),
     ...jobs.filter(item => item.status === 'active').map(item => ({ ...item, name: item.title, kind: 'Job', target: 'jobs', summary: [item.company_name, item.location, item.job_type, item.description].filter(Boolean).join(' · ') }))
   ].filter(item => `${item.name} ${item.kind} ${item.category || ''} ${item.summary || ''} ${item.company_name || ''} ${item.location || ''}`.toLowerCase().includes(siteSearchTerm)).slice(0, 12) : []
@@ -3939,22 +3974,57 @@ function App() {
   }
 
   function CollegeCards() {
+    function ask(program_name) {
+      setEnquiryForm({ ...enquiryForm, program_name })
+      setMessage('')
+      setPage('enquiry')
+    }
     return (
-      <div className="apx-grid apx-college-photo-grid">
-        {collegeServices.map(c => (
-          <div className="apx-card apx-college-photo-card" key={c.name}>
-            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85" alt="College students attending a practical technology workshop" loading="lazy" style={{width:'calc(100% + 40px)',height:180,objectFit:'cover',display:'block',margin:'-20px -20px 20px',borderRadius:'12px 12px 0 0'}}/>
-            <p className="apx-muted">{c.category}</p>
-            <h3>{c.name}</h3>
-            <div className="apx-price">₹{c.fee.toLocaleString('en-IN')}</div>
-            <p><b>Duration:</b> {c.duration}</p>
-            <p>{c.description}</p>
-            <button className="apx-btn" onClick={() => {
-              setEnquiryForm({ ...enquiryForm, program_name: c.name })
-              setPage('enquiry')
-            }}>College Enquiry</button>
+      <div className="campus-offer">
+        <style>{`
+#root .apx-app .campus-offer{--paper:#fff;--ink:#112443;--secondary:#425979;--edge:#d7e2f0;--blue:#0956b8;--tint:#eef5ff;text-align:left;margin:24px auto;max-width:1120px}
+#root .apx-app[data-theme="dark"] .campus-offer{--paper:#132138;--ink:#f3f7ff;--secondary:#c5d4e9;--edge:#354765;--blue:#93c5fd;--tint:#1b3151}
+#root .apx-app .campus-offer .campus-formats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+#root .apx-app .campus-offer article{display:flex;flex-direction:column;gap:10px;padding:clamp(15px,2vw,24px);border:1px solid var(--edge);border-radius:16px;background:var(--paper);min-width:0}
+#root .apx-app .campus-offer article:before{content:"";width:36px;height:4px;background:#2783ec;border-radius:3px}
+#root .apx-app .campus-offer article:nth-child(2):before{background:#00a586}
+#root .apx-app .campus-offer article:last-child:before{background:#e69d22}
+#root .apx-app .campus-offer .campus-name{font-size:20px!important;line-height:1.25!important;font-weight:750;margin:0!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+#root .apx-app .campus-offer .campus-copy{color:var(--secondary)!important;-webkit-text-fill-color:var(--secondary)!important;font-size:15px!important;line-height:1.55!important;margin:0 0 8px!important}
+#root .apx-app .campus-offer .campus-fee{font-weight:750;font-size:17px;color:var(--blue)!important;-webkit-text-fill-color:var(--blue)!important}
+#root .apx-app .campus-offer button{background:#1258b8!important;color:white!important;-webkit-text-fill-color:white!important;border:0!important;font:inherit;font-weight:650;font-size:14px!important;cursor:pointer;min-height:44px;padding:10px 14px;border-radius:9px;margin-top:auto}
+#root .apx-app .campus-offer button:hover{background:#0a4390!important}
+#root .apx-app .campus-offer .campus-prices{margin-top:26px;border:1px solid var(--edge);background:var(--paper);border-radius:16px;overflow:hidden}
+#root .apx-app .campus-offer .campus-intro{padding:18px;background:var(--tint)}
+#root .apx-app .campus-offer .campus-row{align-items:center;display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 18px;border-top:1px solid var(--edge);color:var(--ink);overflow-wrap:anywhere}
+#root .apx-app .campus-offer .campus-row .campus-copy{margin:3px 0 0!important;font-size:14px!important}
+#root .apx-app .campus-offer .campus-row button{background:var(--tint)!important;color:var(--blue)!important;-webkit-text-fill-color:var(--blue)!important;margin:auto 0}
+@media(max-width:520px){#root .apx-app .campus-offer .campus-row{padding:12px;gap:6px}#root .apx-app .campus-offer .campus-row button{padding:8px}}
+`}</style>
+        <div className="campus-formats">
+          {campusFormats.map(({name,price,description,cta}) => (
+            <article key={name}>
+              <h3 className="campus-name">{name}</h3>
+              <div className="campus-fee">{price}</div>
+              <p className="campus-copy">{description}</p>
+              <button type="button" onClick={() => ask(name)}>{cta} →</button>
+            </article>
+          ))}
+        </div>
+        <div className="campus-prices">
+          <div className="campus-intro">
+            <h3 className="campus-name">Fees by branch</h3>
+            <p className="campus-copy">{campusPriceNote}</p>
           </div>
-        ))}
+          {campusTracks.map(([branch,topic,fee]) => (
+            <div key={branch} className="campus-row">
+              <div><div style={{fontWeight:750}}>{branch}</div>
+                <div className="campus-copy">{topic}</div>
+              </div>
+              <button type="button" aria-label={`Enquire about ${branch} for ₹${fee}`} onClick={() => ask(`${branch} — ${topic} (₹${fee})`)}>₹{fee} ↗</button>
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
@@ -5624,14 +5694,14 @@ function App() {
           <div className="apx-page-intro">
             <p className="apx-home-eyebrow">LEARN WITH APX</p>
             <h1>Training Programs</h1>
-            <p>Explore professional IT and Non-IT training, college workshops and internship opportunities for participating students.</p>
+            <p>Explore professional training or compare online options for college students.</p><button className="apx-btn" onClick={() => setPage('college')}>College Programs &amp; Fees →</button>
           </div>
           {UKProgrammeBanner()}
           <h2>Professional Courses</h2>
           <p className="apx-muted">Structured programs for students, freshers and working professionals.</p>
           {CourseCards()}
-          <h2 style={{ marginTop: 42 }}>College Workshops & Internship Opportunities</h2>
-          <p className="apx-muted">Hands-on learning, technology exposure and career-readiness programs for campus groups.</p>
+          <h2 style={{ marginTop: 42 }}>College Programs</h2>
+
           {CollegeCards()}
         </section>}
         {page === 'courses' && <section className="apx-section apx-courses-page">
@@ -5639,6 +5709,7 @@ function App() {
             <p className="apx-home-eyebrow">FIND YOUR NEXT SKILL</p>
             <h1>Explore All Courses</h1>
             <p>Choose a course to view details and send an enquiry to APX.</p>
+            <button className="apx-btn" onClick={() => setPage('college')}>College Programs &amp; Fees →</button>
           </div>
           {CourseCards()}
         </section>}
@@ -5681,7 +5752,7 @@ function App() {
 
         {page === 'college' && (
           <section className="apx-section">
-            <h2>College Workshops</h2><p>Practical IT and Non-IT workshops for college students, with internship opportunities for participating students.</p>
+            <h1>College Programs</h1><p>Choose a learning format or select your branch fee to send an enquiry.</p>
             {CollegeCards()}
             <div className="apx-card"><h3>For Colleges</h3><p>Contact APX to discuss campus programs, student batches and workshop scheduling.</p>
               <button className="apx-btn" onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'College Partnership Enquiry' }); setPage('enquiry') }}>College Partnership Enquiry</button>
@@ -5726,7 +5797,7 @@ function App() {
           </div>
         </div>
         <p>Recruitment &amp; Staffing • IT &amp; Digital Solutions • Training • College Programs</p>
-        <p><a href="#privacy-terms">Privacy &amp; Terms</a> · <a href="#contact">Contact</a> · <a href="https://wa.me/919346310811" target="_blank" rel="noreferrer">WhatsApp</a> · <a href="https://www.linkedin.com/company/apxworksorg/" target="_blank" rel="noopener noreferrer">APX WORKS on LinkedIn</a></p>
+        <p><a href="/college-programs">College Programs</a> · <a href="#privacy-terms">Privacy &amp; Terms</a> · <a href="#contact">Contact</a> · <a href="https://wa.me/919346310811" target="_blank" rel="noreferrer">WhatsApp</a> · <a href="https://www.linkedin.com/company/apxworksorg/" target="_blank" rel="noopener noreferrer">APX WORKS on LinkedIn</a></p>
         <div className="apx-footer-presence" aria-label="Business registration and presence">
           <style>{`
             #root .apx-app .apx-footer-presence{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:20px auto 16px;padding:16px 0;border-top:1px solid #52677b66;border-bottom:1px solid #52677b66;max-width:760px;text-align:center}
