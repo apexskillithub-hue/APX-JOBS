@@ -5433,18 +5433,18 @@ function App() {
 @media(max-width:820px){.apx-home-hero-expanded{grid-template-columns:1fr!important;text-align:left!important}.apx-home-hero-photo,.apx-home-hero-photo img{min-height:270px!important}.apx-home-recruitment-layout{grid-template-columns:1fr}.apx-home-recruitment-photo img{min-height:300px}}
 @media(max-width:560px){.apx-home-recruitment-list{grid-template-columns:1fr}.apx-home-hero-expanded{padding:28px 20px!important}.apx-home-hero-expanded h1{font-size:38px!important}}
 `}</style>
-          <section className="apx-netlify-hero apx-home-hero-expanded" id="home">
+          <section className="apx-netlify-hero" id="home">
             <div className="apx-netlify-hero-inner">
               <p className="apx-netlify-eyebrow">TALENT · TECHNOLOGY · TRAINING</p>
-              <h1>People. Possibilities.<br/><span>Progress with APX.</span></h1>
-              <p>APX WORK’S brings recruitment support, career-focused training, college programs, final-year project guidance and practical technology services together in one place.</p>
+              <h1>Connecting talent.<br/><span>Enabling technology.</span></h1>
+              <p>APX WORKS helps businesses connect with talent and technology while supporting learners through practical, career-focused IT training.</p>
               <div className="apx-netlify-actions">
-                <button className="apx-netlify-primary" onClick={() => setPage('services')}>Explore Our Services</button>
+                <button className="apx-netlify-primary" onClick={() => setPage('services')}>Explore Services</button>
                 <button className="apx-netlify-secondary" onClick={() => setPage('enquiry')}>Talk to APX</button>
               </div>
-              <div className="apx-netlify-hero-note">Hyderabad, India · UK Virtual Business Presence</div><div className="apx-home-hero-points"><span>Recruitment &amp; Staffing</span><span>IT &amp; Non-IT Training</span><span>Business Technology</span></div>
+              <div className="apx-netlify-hero-note">Hyderabad, Telangana · Serving enquiries online</div>
             </div>
-            <div className="apx-netlify-hero-art apx-home-hero-photo"><img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=85" alt="Lightened background photo of professionals collaborating in a modern workspace" loading="eager"/><div className="apx-hero-apx-mark" aria-label="APX WORKS — Let’s Work Together"><strong>A</strong><span>LET’S WORK TOGETHER</span></div></div>
+            <div className="apx-netlify-hero-art" aria-hidden="true"><span>APX</span><i></i><b></b></div>
           </section>
 
           <section className="apx-netlify-section" id="services">
@@ -5699,7 +5699,7 @@ function App() {
       {!(page==='admin'&&role==='admin')&&<footer className="apx-footer">
         <div className="apx-footer-brands"><strong className="apx-footer-works">APX WORKS</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
         <p>Recruitment &amp; Staffing • IT &amp; Digital Solutions • Training • College Programs</p>
-        <p><a href="#privacy-terms">Privacy &amp; Terms</a> · <a href="#contact">Contact</a> · <a href="https://wa.me/919346310811" target="_blank" rel="noreferrer">WhatsApp</a></p>
+        <p><a href="#privacy-terms">Privacy &amp; Terms</a> · <a href="#contact">Contact</a> · <a href="https://wa.me/919346310811" target="_blank" rel="noreferrer">WhatsApp</a> · <a href="https://www.linkedin.com/company/apxworksorg/" target="_blank" rel="noopener noreferrer">APX WORKS on LinkedIn</a></p>
         <div className="apx-footer-presence" aria-label="Business registration and presence">
           <style>{`
             #root .apx-app .apx-footer-presence{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:20px auto 16px;padding:16px 0;border-top:1px solid #52677b66;border-bottom:1px solid #52677b66;max-width:760px;text-align:center}
