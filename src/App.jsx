@@ -1935,7 +1935,7 @@ function ApxEmployeeIdCard({employee,card}) {
 }
 
 function App() {
-  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : path === '/uk-admissions' ? 'uk-admissions' : 'home' })
+  const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/careers' ? 'jobs' : path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : path === '/uk-admissions' ? 'uk-admissions' : 'home' })
   // Page-specific SEO metadata. The deployed sitemap's existing host remains canonical.
   useEffect(() => {
     const path = page === 'uk-admissions' ? '/uk-admissions' : '/'
@@ -1964,7 +1964,7 @@ function App() {
   const [countdownNow, setCountdownNow] = useState(() => Date.now())
   const newYearMoment = new Date('2027-01-01T00:00:00+05:30').getTime()
   const showNewYearStrip = countdownNow >= new Date('2026-12-31T00:00:00+05:30').getTime() && countdownNow < new Date('2027-01-04T00:00:00+05:30').getTime()
-  const publicSeasonalPage = !['admin','staff','candidate','company','recruiter','auth','profile-setup','thank-you'].includes(page)
+  const publicSeasonalPage = page !== 'jobs' && !['admin','staff','candidate','company','recruiter','auth','profile-setup','thank-you'].includes(page)
   const [session, setSession] = useState(null)
   // Admin sessions are valid only after an explicit login in this page instance.
   const adminLoginAllowed = useRef(false)
@@ -2284,7 +2284,7 @@ function App() {
     window.history.pushState(
       { ...(window.history.state || {}), apxJobsPage: page },
       '',
-      page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : page === 'uk-admissions' ? '/uk-admissions' : (['/thank-you', '/enquiry', '/uk-admissions'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
+      page === 'jobs' ? '/careers' : page === 'thank-you' ? '/thank-you' : page === 'enquiry' ? '/enquiry' : page === 'uk-admissions' ? '/uk-admissions' : (['/careers', '/thank-you', '/enquiry', '/uk-admissions'].includes(window.location.pathname.replace(/\/+$/, '')) ? '/' : window.location.href)
     )
   }, [page])
 
