@@ -5127,6 +5127,15 @@ function App() {
 
 /* Keep the mobile navigation scrollable while appearance follows the device. */
 #root .apx-app .apx-clean-links{min-width:0!important;overflow-x:auto!important}
+#root .apx-app footer.apx-footer .apx-brand-registration{display:flex;max-width:100%;align-items:center;justify-content:center;gap:16px 28px;flex-wrap:wrap;margin-bottom:6px}
+#root .apx-app footer.apx-footer .apx-brand-registration .apx-footer-brands{width:auto!important;gap:8px;flex-wrap:wrap;font-size:clamp(16px,4vw,25px)!important}
+#root .apx-app footer.apx-footer .apx-msme-badge{background:#fff;border:1px solid #dce4ef;border-radius:12px;padding:8px 14px;text-align:center;max-width:100%;box-sizing:border-box}
+#root .apx-app footer.apx-footer .apx-msme-badge :is(b,div,small){display:block;color:#0b1b38!important;-webkit-text-fill-color:#0b1b38!important;font:700 15px/1.25 Arial,sans-serif;letter-spacing:0;text-transform:none}
+#root .apx-app footer.apx-footer .apx-msme-badge b{font-size:29px;line-height:1.05;font-weight:900}
+#root .apx-app footer.apx-footer .apx-msme-badge b::before,#root .apx-app footer.apx-footer .apx-msme-badge b::after{content:"";display:inline-block;vertical-align:middle;width:23px;height:4px;border-radius:4px;background:#ff8a00;margin:0 7px 5px}
+#root .apx-app footer.apx-footer .apx-msme-badge b::after{background:#148a37}
+#root .apx-app footer.apx-footer .apx-msme-badge small{font-size:11px;margin-top:2px;font-weight:600}
+@media(max-width:580px){#root .apx-app footer.apx-footer .apx-brand-registration{flex-direction:column}}
 #root .apx-app footer.apx-footer{background:#101f32!important;color:#f4f7fc!important}
 #root .apx-app footer.apx-footer .apx-footer-brands :is(strong,span){color:#f4f7fc!important;-webkit-text-fill-color:#f4f7fc!important}
 #root .apx-app footer.apx-footer .apx-footer-brands .apx-footer-divider{color:#96b0ce!important;-webkit-text-fill-color:#96b0ce!important}
@@ -5708,7 +5717,14 @@ function App() {
       </main>
 
       {!(page==='admin'&&role==='admin')&&<footer className="apx-footer">
-        <div className="apx-footer-brands"><strong className="apx-footer-works">APX WORKS</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
+        <div className="apx-brand-registration">
+          <div className="apx-footer-brands"><img src="/apx-logo.svg" width="33" height="35" alt="" /><strong className="apx-footer-works">APX WORKS</strong><span className="apx-footer-divider">|</span><strong className="apx-footer-jobs">APX JOBS</strong></div>
+          <div className="apx-msme-badge">
+            <b>MSME</b>
+            <div>Udyam Registered</div>
+            <small>APX · Micro Enterprise · India</small>
+          </div>
+        </div>
         <p>Recruitment &amp; Staffing • IT &amp; Digital Solutions • Training • College Programs</p>
         <p><a href="#privacy-terms">Privacy &amp; Terms</a> · <a href="#contact">Contact</a> · <a href="https://wa.me/919346310811" target="_blank" rel="noreferrer">WhatsApp</a> · <a href="https://www.linkedin.com/company/apxworksorg/" target="_blank" rel="noopener noreferrer">APX WORKS on LinkedIn</a></p>
         <div className="apx-footer-presence" aria-label="Business registration and presence">
