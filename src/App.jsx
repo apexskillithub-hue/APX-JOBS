@@ -3863,7 +3863,7 @@ function App() {
   const filteredJobs = jobs.filter(j =>
     `${j.title} ${j.company_name} ${j.description || ''}`.toLowerCase().includes(search.toLowerCase()) &&
     (j.location || '').toLowerCase().includes(location.toLowerCase()) &&
-    (jobType === 'All' || j.job_type === jobType)
+    (jobType === 'All' || (['Freshers','Experienced'].includes(j.job_type) ? j.job_type : 'Other openings') === jobType)
   )
 
   const siteSearchTerm = siteSearch.trim().toLowerCase()
@@ -3871,7 +3871,7 @@ function App() {
     ...courses.map(item => ({ ...item, kind: 'Training', target: 'courses', summary: item.duration })),
     ...collegeServices.map(item => ({ ...item, kind: item.name.toLowerCase().includes('workshop') ? 'Workshop' : 'Internship', target: 'college', summary: item.description || item.duration })),
     ...hiringServices.map(item => ({ ...item, kind: 'Business Service', target: 'services', summary: item.description })),
-    ...jobs.filter(item => item.status === 'active').map(item => ({ ...item, name: item.title, kind: 'Job', target: 'services', summary: [item.company_name, item.location, item.job_type, item.description].filter(Boolean).join(' · ') }))
+    ...jobs.filter(item => item.status === 'active').map(item => ({ ...item, name: item.title, kind: 'Job', target: 'jobs', summary: [item.company_name, item.location, item.job_type, item.description].filter(Boolean).join(' · ') }))
   ].filter(item => `${item.name} ${item.kind} ${item.category || ''} ${item.summary || ''} ${item.company_name || ''} ${item.location || ''}`.toLowerCase().includes(siteSearchTerm)).slice(0, 12) : []
 
   function Notice() {
@@ -3984,8 +3984,11 @@ function App() {
         <h2>Careers</h2>
         <p className="apx-muted">Latest hiring requirements shared with APX. Select a role to send your interest.</p>
         <div className="apx-card apx-grid">
-          <input className="apx-input" placeholder="Search job title, skill or company" value={search} onChange={e => setSearch(e.target.value)} />
+          <input className="apx-input" placeholder="Search job title or skill" value={search} onChange={e => setSearch(e.target.value)} />
           <input className="apx-input" placeholder="Location" value={location} onChange={e => setLocation(e.target.value)} />
+        </div>
+        <div role="group" aria-label="Filter by experience" style={{display:'flex',flexWrap:'wrap',gap:10,marginTop:16}}>
+          {['All','Freshers','Experienced','Other openings'].map(group => <button key={group} type="button" aria-pressed={jobType===group} className={jobType===group?'apx-btn':'apx-btn2'} onClick={()=>setJobType(group)}>{group}</button>)}
         </div>
         {matchingCompanyOpenings.length ? matchingCompanyOpenings.map(j => (
           <div className="apx-card" key={j.id}>
@@ -4013,10 +4016,14 @@ function App() {
               setPage('enquiry')
             }}>Apply / Enquire</button>
           </div>
-        )) : <div className="apx-card apx-empty">No matching company openings. Try another search.</div>}
-        {filteredJobs.length > 0 && <>
-          <h3>Other Active Jobs</h3>
-          {filteredJobs.map(j => {
+        )) : null}
+        {!matchingCompanyOpenings.length && !filteredJobs.length && <p className="apx-card apx-empty">No openings match your search.</p>}
+        {['Freshers','Experienced','Other openings'].map(group => {
+          const roles = filteredJobs.filter(j => (['Freshers','Experienced'].includes(j.job_type) ? j.job_type : 'Other openings') === group)
+          if (!roles.length) return null
+          return <section key={group} aria-label={group} style={{marginTop:32}}>
+          <h3 style={{fontSize:23,marginBottom:16}}>{group} ({roles.length})</h3>
+          {roles.map(j => {
             const descriptionParts = String(j.description || '').split(/(?=(?:Position|Company Name|Work Mode|Training Duration|Working Hours|Salary During Training|After Training|Eligibility|Required Skills|Roles & Responsibilities|Responsibilities|Benefits)\\s*:)/i).filter(Boolean)
             const hasStructuredDescription = descriptionParts.some(part => /^(Position|Work Mode|Training Duration|Working Hours|Salary During Training|After Training|Eligibility|Required Skills|Roles & Responsibilities|Responsibilities|Benefits)\\s*:/i.test(part))
             return (
@@ -4026,7 +4033,7 @@ function App() {
                   <span className="apx-job-location">{j.location || 'Location not specified'}</span>
                 </div>
                 <h3 className="apx-job-title">{j.title}</h3>
-                <p className="apx-job-company">Company Name: Confidential</p>
+                <p className="apx-job-company"><b>We Are Hiring</b> · Company Name: Confidential</p>
                 <div className="apx-job-salary">
                   <span>Salary</span>
                   <strong>{j.salary || 'As per company norms'}</strong>
@@ -4057,7 +4064,8 @@ function App() {
               </article>
             )
           })}
-        </>}
+          </section>
+        })}
       </section>
     )
   }
@@ -4587,7 +4595,7 @@ function App() {
       {adminJobTab==='Applications'?<section className="apx-admin-panel"><h3>Applications</h3><div className="apx-module-table"><table><thead><tr><th>Candidate</th><th>Role</th><th>Applied</th><th>Stage</th></tr></thead><tbody>{adminApplications.map(a=><tr key={a.id}><td>{adminCandidates.find(c=>c.user_id===a.candidate_user_id)?.full_name||'Candidate'}</td><td>{allJobs.find(j=>j.id===a.job_id)?.title||'Job'}</td><td>{apxDate(a.created_at)}</td><td><select value={a.application_status} onChange={e=>updateApplication(a.id,e.target.value)}>{['submitted','reviewing','shortlisted','rejected','selected'].map(x=><option key={x}>{x}</option>)}</select></td></tr>)}</tbody></table>{!adminApplications.length&&<ApxEmpty/>}</div></section>:adminJobTab==='Employers'?<section className="apx-admin-panel"><div className="apx-workspace-toolbar"><h3>Registered employers</h3><button className="apx-admin-back" onClick={()=>setDashboardSection('Empanelment')}>Company Empanelment</button></div><div className="apx-module-table"><table><thead><tr><th>Company</th><th>Jobs</th></tr></thead><tbody>{companies.map(c=><tr key={c.user_id}><td>{c.company_name}</td><td>{allJobs.filter(j=>j.company_user_id===c.user_id).length}</td></tr>)}</tbody></table>{!companies.length&&<ApxEmpty/>}</div></section>:<div className="apx-analytics-grid apx-jobs-layout"><section className="apx-admin-panel"><div className="apx-workspace-toolbar"><h3>Job Openings</h3><button className="apx-train-primary" onClick={()=>openAdminJob()}>＋ Add Job</button></div><input className="apx-workspace-search" value={adminJobSearch} onChange={e=>setAdminJobSearch(e.target.value)} placeholder="Search title, employer or location"/><div className="apx-module-table"><table><thead><tr><th>Role</th><th>Employer (internal)</th><th>Location</th><th>Applications</th><th>Status</th><th>Actions</th></tr></thead><tbody>{list.map(j=><tr key={j.id}><td><b>{j.title}</b><br/><small>{j.job_type}</small></td><td>{employerName(j)}</td><td>{j.location||'—'}</td><td>{adminApplications.filter(a=>a.job_id===j.id).length}</td><td><span className="apx-train-pill">{j.status}</span></td><td><div className="apx-train-actions"><button className="apx-admin-back" onClick={()=>openAdminJob(j)}>Edit</button>{j.status!=='active'&&<button className="apx-admin-back" onClick={()=>updateJob(j.id,'active')}>Approve</button>}{j.status==='active'&&<button className="apx-admin-back" onClick={()=>updateJob(j.id,'closed')}>Close</button>}<button className="apx-admin-back" onClick={()=>moveToRecycleBin('jobs',j.id,'Job: '+j.title)}>Delete</button></div></td></tr>)}</tbody></table>{!list.length&&<ApxEmpty text="No jobs in this section."/>}</div></section><ApxChartPanel title="Public listing preview"><div className="apx-public-job-preview"><strong>We Are Hiring</strong><p>Company Name: Confidential</p></div><p>Employer names are displayed only inside authorised workspaces. <button className="apx-admin-back" onClick={()=>setPage('jobs')}>Open public careers</button></p></ApxChartPanel></div>}
       {adminJobEdit&&<div className="apx-admin-drawer" role="dialog" aria-label="Job editor"><div className="apx-workspace-toolbar"><h3>{adminJobEdit.id?'Edit Job':'Create pending job'}</h3><button className="apx-admin-back" onClick={()=>setAdminJobEdit(null)}>Close</button></div><form className="apx-module-form" onSubmit={saveAdminJob}>
         <label>Employer (internal)<select required value={adminJobEdit.company_user_id} onChange={e=>setAdminJobEdit(p=>({...p,company_user_id:e.target.value}))}><option value="">Select registered employer</option>{companies.map(c=><option key={c.user_id} value={c.user_id}>{c.company_name}</option>)}</select></label>
-        <label>Job title<input required value={adminJobEdit.title} onChange={e=>setAdminJobEdit(p=>({...p,title:e.target.value}))}/></label><label>Location<input value={adminJobEdit.location||''} onChange={e=>setAdminJobEdit(p=>({...p,location:e.target.value}))}/></label><label>Salary<input value={adminJobEdit.salary||''} onChange={e=>setAdminJobEdit(p=>({...p,salary:e.target.value}))}/></label><label>Job type<select value={adminJobEdit.job_type||'Full Time'} onChange={e=>setAdminJobEdit(p=>({...p,job_type:e.target.value}))}>{['Full Time','Part Time','Internship','Contract'].map(v=><option key={v}>{v}</option>)}</select></label><label>Openings<input type="number" min="1" value={adminJobEdit.openings||1} onChange={e=>setAdminJobEdit(p=>({...p,openings:e.target.value}))}/></label><label>Public description (do not include employer name)<textarea rows="5" value={adminJobEdit.description||''} onChange={e=>setAdminJobEdit(p=>({...p,description:e.target.value}))}/></label><button className="apx-train-primary">Save Job</button>
+        <label>Job title<input required value={adminJobEdit.title} onChange={e=>setAdminJobEdit(p=>({...p,title:e.target.value}))}/></label><label>Location<input value={adminJobEdit.location||''} onChange={e=>setAdminJobEdit(p=>({...p,location:e.target.value}))}/></label><label>Salary<input value={adminJobEdit.salary||''} onChange={e=>setAdminJobEdit(p=>({...p,salary:e.target.value}))}/></label><label>Job type<select value={adminJobEdit.job_type||'Full Time'} onChange={e=>setAdminJobEdit(p=>({...p,job_type:e.target.value}))}>{['Full Time','Part Time','Internship','Contract','Freshers','Experienced','Experience not specified'].map(v=><option key={v}>{v}</option>)}</select></label><label>Openings<input type="number" min="1" value={adminJobEdit.openings||1} onChange={e=>setAdminJobEdit(p=>({...p,openings:e.target.value}))}/></label><label>Public description (do not include employer name)<textarea rows="5" value={adminJobEdit.description||''} onChange={e=>setAdminJobEdit(p=>({...p,description:e.target.value}))}/></label><button className="apx-train-primary">Save Job</button>
       </form></div>}
     </div>
   }
