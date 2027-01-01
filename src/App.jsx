@@ -3791,6 +3791,7 @@ function App() {
         <p><strong>LEARN | BUILD | GROW</strong></p>
         <p>Careers • Training • Internships • Workshops • Recruitment • Company Empanelment</p>
         <p><strong>Government Registered MSME</strong> · Udyam Registration No.: UDYAM-TS-02-0401934</p>
+        <p><a href="https://www.linkedin.com/company/apxworksorg/" style={{ color: 'inherit', textDecoration: 'underline' }}>APX WORKS on LinkedIn</a></p>
         <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
       </footer>
       </div>
