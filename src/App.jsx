@@ -2778,7 +2778,9 @@ function App() {
         applications: a.count ?? 0
       })
       setEnquiries(e.data || [])
-      setAllJobs(jobData.data || [])
+      const {data: hiringSources} = await supabase.from('apx_job_sources').select('job_id,employer_name')
+      const sourcesById = new Map((hiringSources || []).map(row => [row.job_id,row.employer_name]))
+      setAllJobs((jobData.data || []).map(job => sourcesById.has(job.id) ? {...job,sourceEmployer:sourcesById.get(job.id) || 'Employer pending'} : job))
       setCompanies(companyData.data || [])
       setAdminCandidates(candidateData.data || [])
       setAdminApplications(applicationData.data || [])
@@ -3844,7 +3846,7 @@ function App() {
   <Style ss:ID="Body"><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="0"/><Font ss:FontName="Arial" ss:Size="10"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E5E5E5"/></Borders></Style>
  </Styles>
  ${sheet('Enquiries', ['Name', 'Mobile', 'Email', 'Course / Service', 'Qualification / Organization', 'Status', 'Submitted Date'], enquiries.map(e => [e.full_name, e.mobile, e.email, e.program_name, e.qualification, e.status, dateText(e.created_at)]))}
- ${sheet('Jobs', ['Company', 'Job Title', 'Location', 'Salary', 'Job Type', 'Openings', 'Status', 'Created Date'], allJobs.map(j => [companyName(j.company_user_id), j.title, j.location, j.salary, j.job_type, j.openings, j.status, dateText(j.created_at)]))}
+ ${sheet('Jobs', ['Company', 'Job Title', 'Location', 'Salary', 'Job Type', 'Openings', 'Status', 'Created Date'], allJobs.map(j => [j.sourceEmployer || companyName(j.company_user_id), j.title, j.location, j.salary, j.job_type, j.openings, j.status, dateText(j.created_at)]))}
  ${sheet('Candidates', ['Full Name', 'Mobile', 'Email', 'Qualification', 'Skills', 'Preferred Location', 'Created Date'], adminCandidates.map(p => [p.full_name, p.mobile, p.email, p.qualification, p.skills, p.preferred_location, dateText(p.created_at)]))}
  ${sheet('Companies', ['Company', 'Contact Person', 'Email', 'Mobile', 'Location', 'Created Date'], companies.map(p => [p.company_name, p.contact_person, p.official_email, p.mobile, p.location, dateText(p.created_at)]))}
  ${sheet('Applications', ['Candidate', 'Mobile', 'Email', 'Job Title', 'Company', 'Status', 'Applied Date'], adminApplications.map(a => { const p = candidateFor(a.candidate_user_id); const j = jobFor(a.job_id); return [p.full_name, p.mobile, p.email, j.title, companyName(j.company_user_id), a.application_status, dateText(a.created_at)] }))}
@@ -3861,7 +3863,7 @@ function App() {
   }
 
   const filteredJobs = jobs.filter(j =>
-    `${j.title} ${j.company_name} ${j.description || ''}`.toLowerCase().includes(search.toLowerCase()) &&
+    `${j.title} ${j.job_type || ''} ${j.company_name} ${j.description || ''}`.toLowerCase().includes(search.toLowerCase()) &&
     (j.location || '').toLowerCase().includes(location.toLowerCase()) &&
     (jobType === 'All' || (['Freshers','Experienced'].includes(j.job_type) ? j.job_type : 'Other openings') === jobType)
   )
@@ -4525,7 +4527,8 @@ function App() {
     if(role!=='admin'||!adminJobEdit)return
     const f=adminJobEdit
     if(!f.company_user_id||!f.title.trim())return notice('Select a registered employer and enter a job title.',true)
-    const employer=companies.find(c=>c.user_id===f.company_user_id)
+    const sourceJob=allJobs.find(j=>j.id===f.id && j.company_user_id===f.company_user_id && j.sourceEmployer)
+    const employer=sourceJob ? {company_name:sourceJob.sourceEmployer} : companies.find(c=>c.user_id===f.company_user_id)
     if(!employer)return notice('Choose a registered employer.',true)
     if(employer.company_name&&String(f.description||'').toLowerCase().includes(employer.company_name.toLowerCase()))return notice('Remove the employer name from the public job description. It is stored separately.',true)
     const payload={company_user_id:f.company_user_id,title:f.title.trim(),description:f.description||'',location:f.location||'',salary:f.salary||'',job_type:f.job_type,openings:Math.max(1,Number(f.openings)||1)}
@@ -4587,14 +4590,14 @@ function App() {
   }
   function AdminJobsWorkspace() {
     const selectedStatus=adminJobTab==='Active Jobs'?'active':adminJobTab==='Drafts'?'pending':'closed'
-    const employerName=j=>companies.find(c=>c.user_id===j.company_user_id)?.company_name||'Employer not linked'
+    const employerName=j=>j.sourceEmployer||companies.find(c=>c.user_id===j.company_user_id)?.company_name||'Employer not linked'
     const list=allJobs.filter(j=>j.status===selectedStatus&&[j.title,j.location,employerName(j)].join(' ').toLowerCase().includes(adminJobSearch.toLowerCase()))
     const apps=allJobs.map(j=>({label:j.title,value:adminApplications.filter(a=>a.job_id===j.id).length})).sort((a,b)=>b.value-a.value).slice(0,6)
     return <div className="apx-workspace-stack"><nav className="apx-workspace-tabs" aria-label="Jobs workspaces">{['Active Jobs','Drafts','Applications','Employers','Archived'].map(t=><button key={t} className={adminJobTab===t?'active':''} onClick={()=>setAdminJobTab(t)}>{t}</button>)}</nav>
       <div className="apx-analytics-grid"><ApxChartPanel title="Applications by role" subtitle="Applications from the shared jobs database"><ApxBars items={apps} horizontal/></ApxChartPanel><ApxChartPanel title="Job status"><ApxRing items={[{label:'Active',value:allJobs.filter(j=>j.status==='active').length},{label:'Pending',value:allJobs.filter(j=>j.status==='pending').length},{label:'Closed',value:allJobs.filter(j=>j.status==='closed').length}]} totalLabel="Job records"/></ApxChartPanel></div>
       {adminJobTab==='Applications'?<section className="apx-admin-panel"><h3>Applications</h3><div className="apx-module-table"><table><thead><tr><th>Candidate</th><th>Role</th><th>Applied</th><th>Stage</th></tr></thead><tbody>{adminApplications.map(a=><tr key={a.id}><td>{adminCandidates.find(c=>c.user_id===a.candidate_user_id)?.full_name||'Candidate'}</td><td>{allJobs.find(j=>j.id===a.job_id)?.title||'Job'}</td><td>{apxDate(a.created_at)}</td><td><select value={a.application_status} onChange={e=>updateApplication(a.id,e.target.value)}>{['submitted','reviewing','shortlisted','rejected','selected'].map(x=><option key={x}>{x}</option>)}</select></td></tr>)}</tbody></table>{!adminApplications.length&&<ApxEmpty/>}</div></section>:adminJobTab==='Employers'?<section className="apx-admin-panel"><div className="apx-workspace-toolbar"><h3>Registered employers</h3><button className="apx-admin-back" onClick={()=>setDashboardSection('Empanelment')}>Company Empanelment</button></div><div className="apx-module-table"><table><thead><tr><th>Company</th><th>Jobs</th></tr></thead><tbody>{companies.map(c=><tr key={c.user_id}><td>{c.company_name}</td><td>{allJobs.filter(j=>j.company_user_id===c.user_id).length}</td></tr>)}</tbody></table>{!companies.length&&<ApxEmpty/>}</div></section>:<div className="apx-analytics-grid apx-jobs-layout"><section className="apx-admin-panel"><div className="apx-workspace-toolbar"><h3>Job Openings</h3><button className="apx-train-primary" onClick={()=>openAdminJob()}>＋ Add Job</button></div><input className="apx-workspace-search" value={adminJobSearch} onChange={e=>setAdminJobSearch(e.target.value)} placeholder="Search title, employer or location"/><div className="apx-module-table"><table><thead><tr><th>Role</th><th>Employer (internal)</th><th>Location</th><th>Applications</th><th>Status</th><th>Actions</th></tr></thead><tbody>{list.map(j=><tr key={j.id}><td><b>{j.title}</b><br/><small>{j.job_type}</small></td><td>{employerName(j)}</td><td>{j.location||'—'}</td><td>{adminApplications.filter(a=>a.job_id===j.id).length}</td><td><span className="apx-train-pill">{j.status}</span></td><td><div className="apx-train-actions"><button className="apx-admin-back" onClick={()=>openAdminJob(j)}>Edit</button>{j.status!=='active'&&<button className="apx-admin-back" onClick={()=>updateJob(j.id,'active')}>Approve</button>}{j.status==='active'&&<button className="apx-admin-back" onClick={()=>updateJob(j.id,'closed')}>Close</button>}<button className="apx-admin-back" onClick={()=>moveToRecycleBin('jobs',j.id,'Job: '+j.title)}>Delete</button></div></td></tr>)}</tbody></table>{!list.length&&<ApxEmpty text="No jobs in this section."/>}</div></section><ApxChartPanel title="Public listing preview"><div className="apx-public-job-preview"><strong>We Are Hiring</strong><p>Company Name: Confidential</p></div><p>Employer names are displayed only inside authorised workspaces. <button className="apx-admin-back" onClick={()=>setPage('jobs')}>Open public careers</button></p></ApxChartPanel></div>}
       {adminJobEdit&&<div className="apx-admin-drawer" role="dialog" aria-label="Job editor"><div className="apx-workspace-toolbar"><h3>{adminJobEdit.id?'Edit Job':'Create pending job'}</h3><button className="apx-admin-back" onClick={()=>setAdminJobEdit(null)}>Close</button></div><form className="apx-module-form" onSubmit={saveAdminJob}>
-        <label>Employer (internal)<select required value={adminJobEdit.company_user_id} onChange={e=>setAdminJobEdit(p=>({...p,company_user_id:e.target.value}))}><option value="">Select registered employer</option>{companies.map(c=><option key={c.user_id} value={c.user_id}>{c.company_name}</option>)}</select></label>
+        <label>Employer (internal)<select required value={adminJobEdit.company_user_id} onChange={e=>setAdminJobEdit(p=>({...p,company_user_id:e.target.value}))}><option value="">Select registered employer</option>{adminJobEdit.sourceEmployer && <option value={allJobs.find(j=>j.id===adminJobEdit.id)?.company_user_id}>{adminJobEdit.sourceEmployer}</option>}{companies.map(c=><option key={c.user_id} value={c.user_id}>{c.company_name}</option>)}</select></label>
         <label>Job title<input required value={adminJobEdit.title} onChange={e=>setAdminJobEdit(p=>({...p,title:e.target.value}))}/></label><label>Location<input value={adminJobEdit.location||''} onChange={e=>setAdminJobEdit(p=>({...p,location:e.target.value}))}/></label><label>Salary<input value={adminJobEdit.salary||''} onChange={e=>setAdminJobEdit(p=>({...p,salary:e.target.value}))}/></label><label>Job type<select value={adminJobEdit.job_type||'Full Time'} onChange={e=>setAdminJobEdit(p=>({...p,job_type:e.target.value}))}>{['Full Time','Part Time','Internship','Contract','Freshers','Experienced','Experience not specified'].map(v=><option key={v}>{v}</option>)}</select></label><label>Openings<input type="number" min="1" value={adminJobEdit.openings||1} onChange={e=>setAdminJobEdit(p=>({...p,openings:e.target.value}))}/></label><label>Public description (do not include employer name)<textarea rows="5" value={adminJobEdit.description||''} onChange={e=>setAdminJobEdit(p=>({...p,description:e.target.value}))}/></label><button className="apx-train-primary">Save Job</button>
       </form></div>}
     </div>
