@@ -11,6 +11,10 @@
     {
       "source": "/uk-admissions",
       "destination": "/"
+    },
+    {
+      "source": "/careers",
+      "destination": "/"
     }
   ],
   "headers": [
