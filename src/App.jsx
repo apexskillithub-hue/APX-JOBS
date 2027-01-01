@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
@@ -1969,6 +1970,63 @@ function ApxEmployeeIdCard({employee,card}) {
   </div>
 }
 
+function UKMenu({page, navigate}) {
+  const trigger = useRef(null)
+  const panel = useRef(null)
+  const [position, setPosition] = useState(null)
+  const open = !!position
+  function place() {
+    const rect = trigger.current.getBoundingClientRect()
+    const width = Math.min(216, window.innerWidth - 24)
+    setPosition({top: rect.bottom + 6, left: Math.max(12, Math.min(rect.left, window.innerWidth-width-12)), width})
+  }
+  useEffect(() => {
+    if (!open) return
+    panel.current.querySelector('button')?.focus({preventScroll:true})
+    const close = () => setPosition(null)
+    function outside(e) {
+      if (!trigger.current?.contains(e.target) && !panel.current?.contains(e.target)) close()
+    }
+    function escape(e) {
+      if (e.key === 'Escape') {
+        close()
+        trigger.current?.focus({preventScroll:true})
+      }
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('keydown', escape)
+    window.addEventListener('resize', close)
+    const bar = trigger.current.parentElement
+    bar.addEventListener('scroll', close)
+    window.addEventListener('scroll', close)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+      document.removeEventListener('keydown', escape)
+      window.removeEventListener('resize', close)
+      window.removeEventListener('scroll', close)
+      bar.removeEventListener('scroll', close)
+    }
+  }, [open])
+  return <>
+    <button ref={trigger} type="button" aria-expanded={open} aria-controls={open?'apx-uk-options':undefined}
+      onClick={() => open ? setPosition(null) : place()}>UK <span aria-hidden="true">{open?'▴':'▾'}</span></button>
+    {open && createPortal(
+      <div ref={panel} id="apx-uk-options" role="group" aria-label="UK" style={{...position,position:'fixed',zIndex:2147483646,maxHeight:'calc(100dvh - '+(position.top+10)+'px)',overflowY:'auto'}}>
+        <style>{`
+          #apx-uk-options{background:#fff;padding:6px;border:1px solid #cdd8e5;box-sizing:border-box;border-radius:12px;box-shadow:0 12px 34px #07182d33}
+          #apx-uk-options button{display:block;width:100%;margin:0;text-align:left;cursor:pointer;color:#102640;background:transparent;border:0;border-radius:7px;font:600 14px/1.4 system-ui;padding:13px}
+          #apx-uk-options button:is(:hover,:focus-visible,[aria-current=page]){background:#e7effc;color:#094b9b}
+          @media(prefers-color-scheme:dark){#apx-uk-options{background:#11233a;border-color:#394e68}#apx-uk-options button{color:#edf5ff}#apx-uk-options button:is(:hover,:focus-visible,[aria-current=page]){background:#254261;color:white}}
+        `}</style>
+        {[['uk-programmes','UK Programmes'],['uk-admissions','UK Admissions']].map(([key,label])=>
+          <button key={key} type="button" aria-current={page===key?'page':undefined} onClick={()=>{setPosition(null);navigate(key)}}>{label}</button>
+        )}
+      </div>,document.body)}
+  </>
+}
+
 function App() {
   const [page, setPage] = useState(() => { const path = window.location.pathname.replace(/\/+$/, ''); return path === '/college-programs' ? 'college' : path === '/careers' ? 'jobs' : path === '/thank-you' ? 'thank-you' : path === '/enquiry' ? 'enquiry' : path === '/uk-admissions' ? 'uk-admissions' : 'home' })
   // Page-specific SEO metadata. The deployed sitemap's existing host remains canonical.
@@ -3930,8 +3988,8 @@ function App() {
           <button onClick={goHome}>Home</button>
           <button onClick={() => setPage('services')}>Services</button>
           <button onClick={() => setPage('training')}>Training</button>
-          <button onClick={() => setPage('uk-programmes')}>UK Programmes</button>
-          <button onClick={() => { setMessage(''); setPage('uk-admissions') }}>UK Admissions</button>
+          <UKMenu page={page} navigate={key => { setMessage(''); setPage(key) }} />
+          <button type="button" aria-current={page==='college'?'page':undefined} onClick={() => { setMessage(''); setPage('college') }}>College Programs</button>
           <button onClick={() => { setPage('home'); setTimeout(() => document.getElementById('global-presence')?.scrollIntoView({ behavior: 'smooth' }), 80) }}>Global Presence</button>
           <button onClick={() => setPage('jobs')}>Careers</button>
           <button onClick={() => { setEnquiryForm({ ...enquiryForm, program_name: 'General APX Enquiry' }); setPage('enquiry') }}>Contact</button>
