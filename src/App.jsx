@@ -5576,7 +5576,7 @@ function App() {
             <details><summary>How can an employer share hiring requirements?</summary><p>Use the hiring requirement form or email our HR team at <a href="mailto:hr@apxworks.onmicrosoft.com">hr@apxworks.onmicrosoft.com</a>.</p></details>
             <details><summary>Can APX discuss custom technology services?</summary><p>Yes, suitable services can be discussed and scoped according to project requirements.</p></details>
             <details><summary>Does the website store form entries?</summary><p>Enquiries submitted through the APX portal are handled by the relevant APX form workflow. You choose what information to provide. Do not submit passwords, identity document numbers, bank details or sensitive personal information.</p></details>
-            <details><summary>Is Udyam registration a recruitment licence or job guarantee?</summary><p>APX WORKS is a Udyam-registered Micro Enterprise. Udyam registration is not a recruitment licence, government empanelment or guarantee of any job outcome.</p></details>
+            <details><summary>Is Udyam registration a recruitment licence or job guarantee?</summary><p>APX WORKS operates under APX, a Udyam-registered MSME (Micro Enterprise) in India. Udyam registration is not a recruitment licence, government empanelment or guarantee of any job outcome.</p></details>
           </section>
 
           <section className="apx-netlify-contact" id="contact">
@@ -5591,7 +5591,7 @@ function App() {
           </section>
 
           <section className="apx-netlify-legal" id="privacy-terms">
-            <div><p className="apx-netlify-eyebrow">COMPANY INFORMATION</p><h2>APX WORKS</h2><p>Services-focused proprietary enterprise · Hyderabad, Telangana, India · Udyam Registered · Micro Enterprise.</p><p className="apx-netlify-muted">Udyam registration is not a recruitment licence, government empanelment or guarantee of any job outcome.</p></div>
+            <div><p className="apx-netlify-eyebrow">COMPANY INFORMATION</p><h2>APX WORKS</h2><p>Services-focused proprietary enterprise · Hyderabad, Telangana, India · Registered under Udyam as APX (MSME · Micro Enterprise).</p><p className="apx-netlify-muted">Udyam registration is not a recruitment licence, government empanelment or guarantee of any job outcome.</p></div>
             <div><h3>Privacy</h3><p>APX WORKS may use information you submit to respond to enquiries and discuss relevant services or opportunities. Do not send passwords, identity document numbers, bank details or sensitive personal information.</p><p>Privacy questions: <a href="mailto:admin@apxworks.onmicrosoft.com">admin@apxworks.onmicrosoft.com</a></p></div>
             <div><h3>Terms</h3><p>Website content is general information and services, jobs and training availability may change. Candidate registration is not a job offer or guarantee of interview or selection. Any engagement is subject to separately agreed terms.</p></div>
           </section>
@@ -5719,7 +5719,7 @@ function App() {
             #root .apx-app .apx-footer-presence span{color:#c7d4e6!important;-webkit-text-fill-color:#c7d4e6!important}
             @media(max-width:520px){#root .apx-app .apx-footer-presence{flex-direction:column;gap:12px}#root .apx-app .apx-footer-presence>div{gap:5px}}
           `}</style>
-          <div><strong>🇮🇳 INDIA</strong><span>· Government of India Udyam-registered Micro Enterprise</span></div>
+          <div><strong>🇮🇳 INDIA</strong><span>· APX · Udyam-registered MSME (Micro Enterprise)</span></div>
           <div><strong>🇬🇧 UNITED KINGDOM</strong><span>· Virtual Business Presence</span></div>
         </div>
         <p>© {new Date().getFullYear()} APX WORKS. All rights reserved.</p>
