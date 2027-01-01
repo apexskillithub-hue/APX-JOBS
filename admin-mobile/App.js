@@ -1,4 +1,6 @@
-// APX Admin 2.2.4 build trigger: dated Recent Enquiries and Home/Staff/Finance navigation.
+import Dashboard, {Mark} from './Dashboard';
+import {Feather} from '@expo/vector-icons';
+import {useColorScheme} from 'react-native';
 import 'react-native-url-polyfill/auto';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -19,9 +21,10 @@ const supabase = supabaseUrl && supabaseKey
   : null;
 
 const NAV = [
-  { key: 'overview', label: 'Home', icon: '⌂' },
-  { key: 'staff', label: 'Staff', icon: '♙' },
-  { key: 'finance', label: 'Finance', icon: '₹' }
+  {key:'overview', label:'Home', icon:'home'},
+  {key:'candidate_profiles', label:'Candidates', icon:'users'},
+  {key:'reports', label:'Reports', icon:'bar-chart-2'},
+  {key:'more', label:'More', icon:'more-horizontal'}
 ];
 
 const TABLES = {
@@ -310,6 +313,8 @@ function FinalYearProjects() {
 }
 
 export default function App() {
+  const night = useColorScheme()==='dark';
+  const [details,setDetails]=useState(false);
   const [session, setSession] = useState(null);
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState('');
@@ -404,7 +409,7 @@ export default function App() {
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
-      if (!nextSession) { setRoleOk(false); setDisplayName(''); }
+      if (!nextSession) { setRoleOk(false); setFinanceUnlocked(false); setDetails(false); setDisplayName(''); }
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, [verifyAdmin]);
@@ -485,6 +490,7 @@ export default function App() {
     ]);
     setAnalytics({
       attendance: attendanceRes.data || [], payments: paymentsRes.data || [],
+      failed: !!applicationsRes.error, limited: applicationsRes.data?.length >= 500,
       applications: applicationsRes.data || [], employees: employeesRes.data || [], activity: activityRes.data || []
     });
     setLoadingData(false);
@@ -549,7 +555,7 @@ export default function App() {
     const expenses = (expensesRes.data || []).reduce((sum, x) => sum + Number(x.amount || 0), 0);
     const outstanding = students.reduce((sum, x) => sum + Math.max(0, Number(x.course_fee || 0) - (paidByStudent[x.id] || 0)), 0);
     const monthlySalary = (staffRes.data || []).reduce((sum, x) => sum + Number(x.monthly_salary || 0), 0);
-    setFinance({ enrolledFees, received: trainingReceived + companyReceived, expenses, outstanding, monthlySalary, students: students.length });
+    setFinance({ ready: !studentsRes.error && !trainingPaymentsRes.error, enrolledFees, received: trainingReceived + companyReceived, expenses, outstanding, monthlySalary, students: students.length });
     setLoadingData(false);
   }, [roleOk]);
 
@@ -584,7 +590,7 @@ export default function App() {
 
   useEffect(() => {
     if (!roleOk) return;
-    if (tab === 'overview') { loadOverview(); loadStaff(); loadEnquiries(); loadCoordinatorCalls(); }
+    if (tab === 'overview') { loadOverview(); if(financeUnlocked) loadFinance(); loadStaff(); loadEnquiries(); loadCoordinatorCalls(); }
     else if (tab === 'empanelment') loadCandidateSubmissions();
     else if (tab === 'staff') loadStaff();
     else if (tab === 'finance') { if (financeUnlocked) loadFinance(); }
@@ -614,7 +620,7 @@ export default function App() {
         loadEnquiries();
         loadCoordinatorCalls();
         if (tab === 'empanelment') loadCandidateSubmissions();
-        else if (tab === 'finance' && financeUnlocked) loadFinance();
+        else if ((tab === 'finance' || tab === 'overview') && financeUnlocked) loadFinance();
         else if (tab !== 'overview') loadTable(tab);
       }, 250);
     };
@@ -814,7 +820,7 @@ export default function App() {
 
   async function signOut() {
     await supabase.auth.signOut();
-    setSession(null); setRoleOk(false); setTab('overview'); setRows([]);
+    setSession(null); setRoleOk(false); setTab('overview'); setRows([]); setFinanceUnlocked(false); setDetails(false);
     setProfileOpen(false);
   }
 
@@ -870,7 +876,7 @@ export default function App() {
     </SafeAreaView>
   );
 
-  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries()]) : tab === 'empanelment' ? loadCandidateSubmissions() : tab === 'staff' ? loadStaff() : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
+  const refresh = () => tab === 'overview' ? Promise.all([loadOverview(), loadStaff(), loadEnquiries(), loadCoordinatorCalls(), financeUnlocked && loadFinance()]) : tab === 'empanelment' ? loadCandidateSubmissions() : tab === 'staff' ? loadStaff() : tab === 'finance' ? (financeUnlocked ? loadFinance() : Promise.resolve()) : loadTable(tab);
   const title = tab === 'overview' ? 'Overview' : tab === 'empanelment' ? 'Empanelment' : tab === 'staff' ? 'Staff' : tab === 'finance' ? 'Finance' : TABLES[tab]?.title;
   const listFilterOptions = tab === 'training_students' || tab === 'course_enquiries' ? ['All', 'IT', 'Non-IT'] : tab === 'jobs' ? ['All', 'Freshers', 'Experienced'] : [];
   const filteredRows = rows.filter(item => {
@@ -905,41 +911,43 @@ export default function App() {
     { key: 'reports', label: 'Reports', icon: '▦' }, { key: 'recycle', label: 'Recycling Bin', icon: '♲' }
   ];
 
+  const dark = night && tab==='overview';
+  const surface = dark?'#16263e':'#fff';
+  const ink = dark?'#f1f6ff':'#0c2044';
   return (
-    <SafeAreaView style={styles.screen}>
-      <StatusBar barStyle="light-content" backgroundColor="#0B1424" translucent={false} />
-      <View style={styles.header}>
-        <View style={styles.headerBrandRow}>
-          <Pressable style={styles.menuButton} onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="Open workspace menu"><Text style={styles.menuButtonText}>☰</Text></Pressable>
-          <View style={styles.headerLogo}><Text style={styles.headerLogoText}>A</Text></View>
-          <View><Text style={styles.headerBrand}>APX WORK'S</Text><Text style={styles.headerSub}>ADMIN WORKSPACE</Text></View>
+    <SafeAreaView style={[styles.screen,dark && {backgroundColor:'#091629'}]}>
+      <StatusBar barStyle={dark?'light-content':'dark-content'} backgroundColor={surface} translucent={false}/>
+      <View style={[styles.header,{backgroundColor:surface,paddingHorizontal:14}]}>
+        <View style={{flexDirection:'row',alignItems:'center',gap:7}}>
+          <Mark/><Text style={{fontWeight:'900',color:ink,fontSize:20}}>APX WORKS</Text>
         </View>
-        <Pressable onPress={() => { setNameDraft(userName === 'Administrator' ? '' : userName); setProfileOpen(true); }} style={styles.avatarButton}>
-          <Text style={styles.avatarText}>{initials(userName, userEmail)}</Text>
-        </Pressable>
+        <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
+          <Pressable accessibilityLabel="Open enquiries" accessibilityRole="button" hitSlop={8} onPress={()=>setTab('course_enquiries')}><Feather name="bell" size={22} color={ink}/></Pressable>
+        <Pressable onPress={() => { setNameDraft(userName === 'Administrator' ? '' : userName); setProfileOpen(true); }} accessibilityLabel="Profile" style={[styles.avatarButton,{backgroundColor:'#112e59'}]}>
+          <Text style={[styles.avatarText,{color:'white'}]}>{initials(userName, userEmail)}</Text>
+        </Pressable></View>
       </View>
 
-      <ScrollView style={styles.mainScroll} contentContainerStyle={styles.mainContent} refreshControl={<RefreshControl refreshing={loadingData} onRefresh={refresh} tintColor="#2563EB" />}>
-        <View style={styles.pageTop}>
+      <ScrollView key={tab} style={styles.mainScroll} contentContainerStyle={styles.mainContent} refreshControl={<RefreshControl refreshing={loadingData} onRefresh={refresh} tintColor="#2563EB" />}>
+        {tab !== 'overview' && (        <View style={styles.pageTop}>
           <View style={styles.pageTopText}>
             <Text style={styles.overline}>APX WORK'S  /  ADMIN</Text>
             <Text style={styles.pageTitle}>{title}</Text>
             <Text style={styles.pageSubtitle}>{tab === 'overview' ? 'Your business at a glance.' : 'Manage and review your records.'}</Text>
           </View>
           <View style={styles.livePill}><View style={styles.liveDot} /><Text style={styles.liveText}>LIVE DATA</Text></View>
-        </View>
+        </View>)}
 
-        {welcomeVisible && tab === 'overview' && (
-          <Animated.View style={[styles.welcomeCard, { opacity: welcomeOpacity, transform: [{ translateY: welcomeOffset }] }]}>
-            <View style={styles.welcomeIcon}><Text style={styles.welcomeIconText}>✦</Text></View>
-            <View style={styles.welcomeCopy}><Text style={styles.welcomeTitle}>Welcome back, {firstName}</Text><Text style={styles.welcomeSub}>Your APX workspace is ready.</Text></View>
-          </Animated.View>
-        )}
 
         {tab === 'overview' ? (
           <>
+            <Dashboard dark={dark} analytics={analytics} finance={finance} unlocked={financeUnlocked} open={setTab} loading={loadingData}/>
+            <Pressable style={{paddingVertical:14,flexDirection:'row',justifyContent:'space-between'}} accessibilityRole="button" accessibilityState={{expanded:details}} onPress={()=>setDetails(!details)}>
+              <Text style={{fontSize:16,fontWeight:'700',color:ink}}>Analytics & recent activity</Text><Feather name={details?'chevron-up':'chevron-down'} size={20} color={ink}/>
+            </Pressable>
+            {details && <View style={{backgroundColor:'#f5f7fb',padding:8,borderRadius:14}}>
             <View style={styles.sectionHeadingRow}><Text style={styles.sectionTitle}>HRMS Analytics</Text><Text style={styles.sectionHint}>Live dashboard</Text></View>
-            <View style={styles.analyticsCard}>
+            {financeUnlocked && (            <View style={styles.analyticsCard}>
               <Text style={styles.analyticsTitle}>Business Trend</Text>
               <Text style={styles.analyticsSub}>Six-month collected revenue trend · live payment records</Text>
               <View style={styles.trendGraph}>
@@ -953,17 +961,17 @@ export default function App() {
                 })}
               </View>
               <Text style={styles.analyticsSub}>Revenue rises and falls based on recorded collections.</Text>
-            </View>
+            </View>)}
             <View style={styles.analyticsCard}>
               <Text style={styles.analyticsTitle}>Attendance Graph — Training Records</Text>
               <Text style={styles.analyticsSub}>Present vs absent vs leave, from saved attendance records.</Text>
               {attendanceSummary.map(item => <View key={item.label} style={styles.analyticsBarRow}><Text style={styles.analyticsLabel}>{item.label}</Text><View style={styles.analyticsTrack}><View style={[styles.analyticsFill, { width: (item.count / maxAttendance * 100) + '%' }]} /></View><Text style={styles.analyticsCount}>{item.count}</Text></View>)}
             </View>
-            <View style={styles.analyticsCard}>
+            {financeUnlocked && (            <View style={styles.analyticsCard}>
               <Text style={styles.analyticsTitle}>Finance & Revenue — Last 6 Months</Text>
               <Text style={styles.analyticsSub}>Collected training fees from saved payment records.</Text>
               <View style={styles.revenueChart}>{dashboardMonths.map(item => <View key={item.key} style={styles.revenueColumn}><Text style={styles.revenueValue}>{item.amount ? '₹' + (Math.round(item.amount / 100) / 10) + 'k' : '₹0'}</Text><View style={styles.revenueTrack}><View style={[styles.revenueFill, { height: (item.amount / maxDashboardRevenue * 100) + '%' }]} /></View><Text style={styles.revenueMonth}>{item.label}</Text></View>)}</View>
-            </View>
+            </View>)}
             <View style={styles.analyticsCard}>
               <Text style={styles.analyticsTitle}>Recruitment Overview</Text>
               {recruitmentSummary.map(item => <View key={item.label} style={styles.analyticsBarRow}><Text style={styles.analyticsLabel}>{item.label}</Text><View style={styles.analyticsTrack}><View style={[styles.analyticsFill, { width: (item.count / Math.max(1, ...recruitmentSummary.map(x => x.count)) * 100) + '%' }]} /></View><Text style={styles.analyticsCount}>{item.count}</Text></View>)}
@@ -1019,7 +1027,7 @@ export default function App() {
               <View style={styles.infoIcon}><Text style={styles.infoIconText}>✓</Text></View>
               <View style={styles.infoCopy}><Text style={styles.infoTitle}>Connected to APX-JOBS</Text><Text style={styles.infoText}>Dashboard counts are read live from your existing APX database.</Text></View>
             </View>
-            <Text style={styles.bottomNote}>Pull down to refresh your dashboard.</Text>
+            <Text style={styles.bottomNote}>Pull down to refresh your dashboard.</Text></View>}
           </>
         ) : tab === 'empanelment' ? (
           <>
@@ -1118,13 +1126,15 @@ export default function App() {
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
 
-      <View style={styles.bottomNav}>
-        {NAV.map(item => (
-          <Pressable key={item.key} onPress={() => setTab(item.key)} style={styles.navButton}>
-            <View style={[styles.navIconWrap, tab === item.key && styles.navIconActive]}><Text style={[styles.navIcon, tab === item.key && styles.navIconSelected]}>{item.icon}</Text></View>
-            <Text numberOfLines={1} style={[styles.navText, tab === item.key && styles.navTextActive]}>{item.label}</Text>
-          </Pressable>
-        ))}
+      <View style={[styles.bottomNav,{backgroundColor:surface,borderTopColor:dark?'#263851':'#e7ecf3'}]}>
+        {NAV.map(item=>{
+          const active=tab===item.key || (item.key==='more' && !NAV.some(t=>t.key===tab));
+          const color=active?(dark?'#71baff':'#095fdf'):(dark?'#bdcde3':'#505a6e');
+          return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{selected:active}} onPress={()=>item.key==='more'?setMenuOpen(true):setTab(item.key)} style={styles.navButton}>
+            <Feather name={item.icon} size={21} color={color}/>
+            <Text style={[styles.navText,{fontSize:11,color,marginTop:4}]}>{item.label}</Text>
+          </Pressable>;
+        })}
       </View>
 
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
