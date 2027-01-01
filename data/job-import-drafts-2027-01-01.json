@@ -1,0 +1,107 @@
+{
+  "note": "Internal preparation only. Do not publish without validating role details and active vacancies. Employer names must not appear in public job descriptions.",
+  "created_on": "2027-01-01",
+  "jobs": [
+    {
+      "id": "apx-import-20270101-01",
+      "title": "Manual Testing + Automation/Playwright",
+      "employer_internal": null,
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true
+    },
+    {
+      "id": "apx-import-20270101-02",
+      "title": "Cybersecurity",
+      "employer_internal": "Capgemini",
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true
+    },
+    {
+      "id": "apx-import-20270101-03",
+      "title": "Java/Python",
+      "employer_internal": "Adobe",
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true
+    },
+    {
+      "id": "apx-import-20270101-04",
+      "title": "Java/Python",
+      "employer_internal": "CGI",
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true
+    },
+    {
+      "id": "apx-import-20270101-05",
+      "title": "Azure Data Engineer",
+      "employer_internal": "Capgemini",
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true
+    },
+    {
+      "id": "apx-import-20270101-06",
+      "title": "Associate System Engineer",
+      "employer_internal": "IBM",
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true
+    },
+    {
+      "id": "apx-import-20270101-07",
+      "title": "Associate Support",
+      "employer_internal": "Tech Mahindra",
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true
+    },
+    {
+      "id": "apx-import-20270101-08",
+      "title": "International Voice Process",
+      "employer_internal": "Tech Mahindra",
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true
+    },
+    {
+      "id": "apx-import-20270101-09",
+      "title": "HR Recruiter Intern",
+      "employer_internal": "APX WORK’S",
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true
+    },
+    {
+      "id": "apx-import-20270101-10",
+      "title": "HR Recruiter",
+      "employer_internal": "Waterleaf Consultants",
+      "public_company": "Confidential",
+      "public_heading": "We Are Hiring",
+      "status": "draft",
+      "verification_required": true,
+      "location": "Punjagutta, Hyderabad",
+      "freshers": {
+        "salary": "₹13,000–₹15,000 in-hand + incentives",
+        "shift": "Day Shift",
+        "timings": "10:00 AM–7:00 PM",
+        "working_days": 6
+      },
+      "experienced": {
+        "salary": "N/A"
+      },
+      "eligibility": "10+2 / Graduate / Postgraduate; English communication required"
+    }
+  ]
+}
