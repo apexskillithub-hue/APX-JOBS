@@ -87,25 +87,25 @@ const campusTracks = [
   ['CSE / IT', 'Python & Web Development', 499],
   ['AI & ML', 'Artificial Intelligence Fundamentals', 599],
   ['Data Science', 'Data Science Fundamentals', 599],
-  ['MBA / HR', 'HR & Digital Marketing', 300],
-  ['B.Com', 'Accounting & Excel', 300]
+  ['MBA / HR', 'HR & Digital Marketing', 399],
+  ['B.Com', 'Accounting & Excel', 399]
 ]
 const campusFormats = [
   {
     "name": "Recorded classes",
-    "price": "From ₹300 · 3 months",
+    "price": "From ₹399 · 3 months",
     "description": "Watch pre-recorded lessons online at your own pace. Includes a digital enrolment certificate. No live classes or mentoring.",
     "cta": "Ask about recordings"
   },
   {
     "name": "Live workshops",
-    "price": "From ₹300",
+    "price": "From ₹399",
     "description": "Join a live online class with an instructor. Choose your branch below and ask for the next session date.",
     "cta": "Ask for dates"
   },
   {
     "name": "Internships",
-    "price": "From ₹300",
+    "price": "From ₹399",
     "description": "Ask about project work, supervision and eligibility before enrolling. Recorded classes alone do not qualify for an internship certificate.",
     "cta": "Ask about internships"
   }
