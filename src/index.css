@@ -259,3 +259,51 @@ body {
   box-shadow: none !important;
   background: transparent !important;
 }
+
+/* Pair the salary panel and its text with the active dark palette. */
+#root .apx-app[data-theme="dark"] .apx-job-card .apx-job-salary {
+  background: var(--apx-surface-raised);
+  border-color: var(--apx-border);
+}
+#root .apx-app[data-theme="dark"] .apx-job-card .apx-job-location,
+#root .apx-app[data-theme="dark"] .apx-job-card .apx-job-salary span {
+  color: var(--apx-muted) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+#root .apx-app[data-theme="dark"] .apx-job-card .apx-job-salary strong {
+  color: var(--apx-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+#root .apx-app[data-theme="dark"] .apx-netlify-hero-art > span {
+  color: var(--apx-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  border-color: var(--apx-gold);
+}
+#root .apx-app[data-theme="dark"] .apx-netlify-hero-art > :is(i, b) {
+  border-color: #e5c18c88;
+  color: var(--apx-gold);
+}
+.apx-netlify-hero-art > :is(i, b)::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+  transform: scaleX(1.72);
+}
+.apx-netlify-hero-art > b::before {
+  top: auto;
+  bottom: -4px;
+}
+/* Rotate independently of the existing tilted ellipse transforms. */
+@media (prefers-reduced-motion: no-preference) {
+  .apx-netlify-hero-art > i { animation: apx-ring-turn 15s linear infinite; }
+  .apx-netlify-hero-art > b { animation: apx-ring-turn 21s linear infinite reverse; }
+  .apx-netlify-hero-art > span { animation: apx-mark-pulse 4s ease-in-out infinite; }
+}
+@keyframes apx-ring-turn { to { rotate: 1turn; } }
+@keyframes apx-mark-pulse { 50% { scale: 1.045; } }
