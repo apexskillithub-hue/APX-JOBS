@@ -5,8 +5,13 @@ export default function WebyNestPartner() {
     <section id="partnerships" aria-labelledby="partner-heading" className="apx-netlify-section">
       <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-evenly',gap:'22px 40px',padding:'28px 16px',borderBlock:'1px solid var(--apx-border,#cad6e1)',textAlign:'center'}}>
         <div>
-          <p className="apx-netlify-eyebrow">OUR PARTNER</p>
+          <p className="apx-netlify-eyebrow">OUR DIGITAL NETWORK</p>
           <h2 id="partner-heading" style={{fontSize:'clamp(22px,3vw,34px)',lineHeight:1.25,margin:'8px 0 0'}}>Weby Nest.in</h2>
+          <p style={{margin:'10px 0 0',fontSize:'1rem',lineHeight:1.5}}>Digital Marketing &amp; Creative Services</p>
+          <p style={{display:'flex',alignItems:'center',justifyContent:'center',gap:6,margin:'6px 0 0',fontSize:'0.94rem',lineHeight:1.5,color:'var(--apx-muted,inherit)'}}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            Kurnool, Andhra Pradesh
+          </p>
         </div>
         <div style={{width:'min(100%,250px)',aspectRatio:'5 / 3',position:'relative',overflow:'hidden',background:'#fff',borderRadius:14}}>
           <img src={logo} alt="Weby Nest.in — Our Creation. Your Solution." width="1536" height="1536" loading="lazy" style={{position:'absolute',maxWidth:'none',width:'142%',height:'auto',left:'-18.8%',top:'-59%'}} />
